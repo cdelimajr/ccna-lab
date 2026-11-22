@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>window.APP_VERSION="2.22.0";/*CCNA_APP_VERSION="2.22.0"*/
+<script>window.APP_VERSION="2.23.0";/*CCNA_APP_VERSION="2.23.0"*/
 (function(){try{if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent))return;var v=localStorage.getItem('ccna.upd.v');if(!v)return;
 var c=function(a,b){a=a.split('.');b=b.split('.');for(var i=0;i<3;i++){var d=(+a[i]||0)-(+b[i]||0);if(d)return d;}return 0;};var d=c(v,window.APP_VERSION);
 if(d<0){localStorage.removeItem('ccna.upd.html');localStorage.removeItem('ccna.upd.v');return;}if(d===0)return;
@@ -2029,6 +2029,35 @@ body.tour-on .bot-fab, body.tour-on .zfab { visibility: hidden; }
 .dz-madd { margin-left: 6px; padding: 2px 8px; font-size: .74rem; }
 /* v2.22: phones: the open panel sheet sits above its dim backdrop (it was under it, so taps did not reach it) */
 @media (max-width: 899px) { body.dz-dropopen .dz .dz-top { z-index: 96; } }
+/* ---------- v2.23: the device bar sits under the floor plan (like Packet Tracer); its list opens upward ---------- */
+.dz .dz-bot { position: relative; z-index: 40; margin-top: 8px; container-type: inline-size; }
+.dz .dz-bot .dz-tb { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+.dz .dz-bot .dz-pal { top: auto; bottom: calc(100% + 6px); box-shadow: 0 -14px 40px rgba(15,23,42,.22), 0 -2px 8px rgba(15,23,42,.08); }
+@container (min-width: 900px) { .dz-bot .dz-cats .dz-cat:not(.on) > span { display: inline; } .dz-bot .dz-cats .dz-cat:not(.on) { padding: 5px 8px 5px 6px; } }
+/* the device list: smaller one-line rows (icon, name, short note) */
+.dz .dz-pal { gap: 4px; padding: 8px; }
+.dz .dz-pal .dz-pi { grid-template-columns: 26px minmax(0, 1fr); grid-template-rows: auto; padding: 3px 8px; min-height: 0; column-gap: 7px; border-radius: 8px; }
+.dz .dz-pal .dz-pi svg { width: 26px; height: 22px; grid-row: auto; }
+.dz .dz-pal .dz-pi b { font-size: .8rem; display: flex; gap: 6px; align-items: baseline; min-width: 0; }
+.dz .dz-pal .dz-pi span { grid-column: 2; font-size: .66rem; line-height: 1.15; margin-top: -1px; }
+.dz .dz-pal .dz-pal-h { font-size: .66rem; }
+@media (max-width: 899px) {
+  .dz .dz-bot .dz-pal { max-height: min(300px, 44vh); max-height: min(300px, 44dvh); }
+  .dz .dz-bot .dz-cats { flex-wrap: nowrap; width: 100%; justify-content: space-between; }
+  .dz .dz-bot .dz-cats .dz-cat { flex: 1; justify-content: center; }
+  .dz .dz-pal .dz-pi span { display: none; }
+}
+@media (min-width: 900px) {
+  .dz .dz-pal .dz-pi { grid-template-columns: 22px auto minmax(0, 1fr); align-items: center; padding: 4px 8px; }
+  .dz .dz-pal .dz-pi svg { width: 22px; height: 19px; }
+  .dz .dz-pal .dz-pi span { grid-column: 3; margin: 0; }
+}
+/* v2.23: wizard: four answers per pair (both ways, one way either side, blocked) and the templates */
+.dz-wz-q4 { flex-wrap: wrap; }
+.dz-wz-q4 .seg { flex-wrap: wrap; }
+.dz-wz-q4 .seg button { padding: 4px 8px; font-size: .76rem; }
+.dz-wz-q4 > small { flex-basis: 100%; }
+.dz-wz-tpls .row { gap: 6px; flex-wrap: wrap; }
 
 </style>
 </head>
@@ -3413,6 +3442,9 @@ const IOS = (() => {
       if (e.proto !== 'ip' && e.proto !== pkt.proto) continue;
       if (!addrMatch(e.src, pkt.src) || !addrMatch(e.dst, pkt.dst)) continue;
       if (!portMatch(e.dport, pkt.dport) || !portMatch(e.sport, pkt.sport)) continue;
+      // v2.23: "established" matches only TCP replies; icmp echo / echo-reply tell a request from its answer
+      if (e.est && !pkt.reply) continue;
+      if (e.icmpType && pkt.proto === 'icmp' && ((e.icmpType === 'echo-reply' && !pkt.reply) || (e.icmpType === 'echo' && pkt.reply))) continue;
       if (pkt.count) e.hits++;
       return e.action === 'permit';
     }
@@ -3883,7 +3915,7 @@ const IOS = (() => {
     const opts = { count, dry: !count };
     const f = forward(net, from, { src: null, dst, proto, dport }, opts);
     if (!f.ok) return f;
-    const back = forward(net, f.at, { src: f.pkt.dst, dst: f.pkt.src, proto: proto === 'tcp' ? 'tcp' : proto, sport: dport, dport: null }, opts);
+    const back = forward(net, f.at, { src: f.pkt.dst, dst: f.pkt.src, proto: proto === 'tcp' ? 'tcp' : proto, sport: dport, dport: null, reply: true }, opts);
     if (!back.ok) return { ok: false, reason: back.reason, hops: f.hops, back: true, at: back.at };
     return { ok: true, hops: f.hops };
   }
@@ -4002,6 +4034,26 @@ const IOS = (() => {
       return ['', { t: `DHCP request successful.`, c: 'ok' }, `   IP Address......: ${ip}`, `   Subnet Mask.....: ${p.mask}`, `   Default Gateway.: ${p.gw || '0.0.0.0'}`, `   DNS Server......: ${h.dns || '0.0.0.0'}`, ''];
     }
     return ['', err(snoopBlocked ? 'DHCP request failed. (DHCPOFFER dropped by DHCP snooping: the server is on an untrusted port)' : 'DHCP request failed. (No DHCP server or relay answered on this network)'), ''];
+  }
+
+  // v2.23: DHCP client on a routed port (e.g. a TP-Link router's WAN cabled to an office LAN)
+  function dhcpIf(net, devName, ifn) {
+    const dv = net.devs[devName], ii = dv && dv.ifs[ifn]; if (!ii) return null;
+    const key = 'if:' + devName + ':' + ifn;
+    for (const ep of segment(net, devName, ifn)) {
+      if (ep.host || !ep.ip || ep.dev === devName) continue;
+      const d = net.devs[ep.dev], i = d.ifs[ep.ifn];
+      const p = Object.values(d.dhcp.pools).find(p => p.net && sameNet(i.ip, p.net, p.mask)); if (!p) continue;
+      const taken = new Set(Object.entries(d.dhcp.bind).filter(([m]) => m !== key).map(([, b]) => b.ip));
+      let ip = (d.dhcp.bind[key] || {}).ip || null;
+      if (!ip) { const lo = ip2n(p.net) + 1, hi = ip2n(bcastOf(p.net, p.mask)) - 1;
+        for (let k = lo; k <= hi; k++) { const c = n2ip(k); if (taken.has(c) || d.dhcp.excl.some(([a, b]) => k >= ip2n(a) && k <= ip2n(b))) continue; if (Object.values(net.devs).some(x => Object.values(x.ifs).some(q => q.ip === c)) || Object.values(net.hosts).some(h => h.ip === c)) continue; ip = c; break; } }
+      if (!ip) return null;
+      d.dhcp.bind[key] = { ip, pool: Object.keys(d.dhcp.pools).find(k => d.dhcp.pools[k] === p) };
+      ii.ip = ip; ii.mask = p.mask; ii.dhcpClient = true; net.touch && net.touch();
+      return { ip, mask: p.mask, gw: p.gw || i.ip };
+    }
+    return null;
   }
 
   // =====================================================================
@@ -4638,7 +4690,7 @@ const IOS = (() => {
   }
 
   return {
-    Net, exec, pcExec, vtpSync, help, complete, prompt, compute, reach, segment, ifUp, physUp, operMode, portCarries, bundled, ospfNbrs, hsrpState, ntpSynced, aclPermits,
+    Net, exec, pcExec, dhcpIf, vtpSync, help, complete, prompt, compute, reach, segment, ifUp, physUp, operMode, portCarries, bundled, ospfNbrs, hsrpState, ntpSynced, aclPermits,
     runningConfig, normIf, shortIf, isIp, isMask, ip2n, n2ip, p2m, m2p, netOf, bcastOf, sameNet, wcMatch, v6expand, v6compress, v6net, neighborsOf, eff, stpRoot, bridgeId, adjacencies
   };
 })();
@@ -11719,16 +11771,20 @@ SW1# show vtp status`)}`),
   // cat: sw (Switching & VLANs), rt (Routing), svc (IP Services), sec (Security), ts (Troubleshooting)
   function ch(fam, i, cat, ttlF, ttlE, o) {
     const c = ctx(), n = num++;
-    add(`cx-${fam}-${i + 1}`, Object.assign({ challenge: true, cat, level: 'Challenge', title: L(`Challenge ${n}: ${ttlF} (${c.f})`, `Challenge ${n}: ${ttlE} (${c.e})`), free: i === 0 }, o(c)));
+    add(`cx-${fam}-${i + 1}`, Object.assign({ challenge: true, cat, level: 'Challenge', gen: i >= (fam === 'hsrp' ? 7 : 8), title: L(`Challenge ${n}: ${ttlF} (${c.f})`, `Challenge ${n}: ${ttlE} (${c.e})`), free: i === 0 }, o(c)));
   }
   const pcs = (list) => list.map((h, k) => Object.assign({ name: 'PC' + (k + 1) }, h));
   const VIDS = [[10, 20], [11, 21, 31], [100, 200], [15, 25, 35], [40, 50], [110, 120, 130], [60, 70], [2, 3, 4]];
   const VNAMES = [['STAFF', 'GUEST'], ['DOCTORS', 'NURSES', 'FRONTDESK'], ['FACULTY', 'STUDENTS'], ['KITCHEN', 'CASHIER', 'WIFI'], ['TELLERS', 'ATM'], ['OFFICE', 'FLOOR', 'CCTV'], ['AGENTS', 'SUPPORT'], ['ADMIN', 'LAB', 'GUESTS']];
+  // v2.23: 1000 challenges: the families run again with new, seeded numbers (VLANs, names, process IDs, pools)
+  let sd3 = 4242; const rnd3 = () => { sd3 = (sd3 * 1103515245 + 12345) % 2147483648; return sd3 / 2147483648; }, R3 = (a, b) => a + Math.floor(rnd3() * (b - a + 1));
+  const DEPN = ['SALES', 'HR', 'FINANCE', 'ADMIN', 'IT', 'GUEST', 'VOICE', 'CCTV', 'LAB', 'CLINIC', 'STAFF', 'OPS', 'TEACHERS', 'STUDENTS', 'CASHIER', 'KITCHEN', 'WAREHOUSE', 'PRINTERS', 'MGMT', 'SERVERS', 'NURSES', 'DOCTORS', 'LEGAL', 'MARKETING', 'SUPPORT', 'DEV', 'QA', 'FRONTDESK', 'LOBBY', 'AUDIT'];
+  while (VIDS.length < 100) { const k = R3(2, 3), v = new Set(); while (v.size < k) { const x = R3(2, 250); if (x !== 99) v.add(x); } const nm = new Set(); while (nm.size < k) nm.add(DEPN[R3(0, DEPN.length - 1)]); VIDS.push([...v]); VNAMES.push([...nm]); }
   const vlist = (V, Nm) => V.map((v, k) => `VLAN ${v} ${Nm[k]}`).join(', ');
   const spread = (k, cnt, w) => Math.round(w / (cnt + 1) * (k + 1));
 
   // ---------- Family 1: Router-on-a-stick (8) ----------
-  for (let i = 0; i < 8; i++) {
+  const fam1 = i => {
     const V = VIDS[i], Nm = VNAMES[i], net = v => `10.${i + 1}.${v}`, nat = i % 3 === 2;
     const hosts = pcs(V.map(v => ({ ip: net(v) + '.10', mask: M24, gw: net(v) + '.1' })));
     ch('roas', i, 'sw', 'Router-on-a-Stick', 'Router-on-a-Stick', c => ({
@@ -11749,11 +11805,12 @@ SW1# show vtp status`)}`),
         PC1: hosts.slice(1).map(h => 'ping ' + h.ip).join('\n')
       }
     }));
-  }
+  };
+  for (let i = 0; i < 8; i++) fam1(i);
 
   // ---------- Family 2: Layer 3 switch (8) ----------
-  for (let i = 0; i < 8; i++) {
-    const V = VIDS[(i + 3) % 8], Nm = VNAMES[(i + 3) % 8], net = v => `172.${16 + i}.${v}`, dh = i % 2 === 1;
+  const fam2 = i => {
+    const V = VIDS[i < 8 ? (i + 3) % 8 : i], Nm = VNAMES[i < 8 ? (i + 3) % 8 : i], net = v => i < 16 ? `172.${16 + i}.${v}` : `10.${100 + i}.${v}`, dh = i % 2 === 1;
     const hosts = pcs(V.map(v => dh ? { dhcp: true } : { ip: net(v) + '.10', mask: M24, gw: net(v) + '.1' }));
     ch('svi', i, 'sw', dh ? 'Layer 3 Switch at DHCP' : 'Inter-VLAN gamit ang Layer 3 Switch', dh ? 'Layer 3 Switch and DHCP' : 'Inter-VLAN with a Layer 3 Switch', c => ({
       desc: L(`Isang multilayer switch (DSW1) lang ang meron sa ${c.f}. Gamitin ang SVIs para mag-route sa ${vlist(V, Nm)}${dh ? ' at gawin din itong DHCP server' : ''}.`, `The ${c.e} has a single multilayer switch (DSW1). Use SVIs to route ${vlist(V, Nm)}${dh ? ' and make it the DHCP server too' : ''}.`),
@@ -11771,7 +11828,8 @@ SW1# show vtp status`)}`),
         DSW1: V.map((v, k) => `vlan ${v}\n name ${Nm[k]}`).join('\n') + '\n' + V.map((v, k) => `interface g1/0/${k + 1}\n switchport mode access\n switchport access vlan ${v}`).join('\n') + '\nip routing\n' + V.map(v => `interface vlan ${v}\n ip address ${net(v)}.1 255.255.255.0\n no shutdown`).join('\n') + (dh ? '\n' + V.map((v, k) => `ip dhcp excluded-address ${net(v)}.1 ${net(v)}.9\nip dhcp pool ${Nm[k]}\n network ${net(v)}.0 255.255.255.0\n default-router ${net(v)}.1\n dns-server 8.8.8.8`).join('\n') : '')
       }, dh ? Object.fromEntries(hosts.slice(1).map(h => [h.name, 'ipconfig /renew'])) : {}, { PC1: (dh ? 'ipconfig /renew\n' : '') + hosts.slice(1).map(h => dh ? `ping <IP ng ${h.name}>` : 'ping ' + h.ip).join('\n') })
     }));
-  }
+  };
+  for (let i = 0; i < 8; i++) fam2(i);
 
   // ---------- Family 3: Static routing across three routers (8) ----------
   const r3p = (i, x = ['', '', '']) => {
@@ -11789,7 +11847,7 @@ SW1# show vtp status`)}`),
       }
     };
   };
-  for (let i = 0; i < 8; i++) {
+  const fam3 = i => {
     const p = r3p(i), def = i % 2 === 1, sum = i % 4 === 2;
     ch('static', i, 'rt', def ? 'Default Route sa mga Stub Router' : 'Static Routing sa Tatlong Router', def ? 'Default Routes on Stub Routers' : 'Static Routing Across Three Routers', c => ({
       desc: L(`Walang routing protocol sa ${c.f}. Gamitin ang ${def ? 'default route' : 'static route'}${sum ? ' at summary route' : ''} para magkausap ang ${p.A}.0/24 at ${p.Cn}.0/24.`, `No routing protocol at the ${c.e}. Use ${def ? 'default routes' : 'static routes'}${sum ? ' and a summary route' : ''} so ${p.A}.0/24 and ${p.Cn}.0/24 can talk.`),
@@ -11808,11 +11866,12 @@ SW1# show vtp status`)}`),
         PC1: `ping ${p.Cn}.10`
       }
     }));
-  }
+  };
+  for (let i = 0; i < 8; i++) fam3(i);
 
   // ---------- Family 4: OSPF (8) ----------
-  const PIDS = [1, 10, 100, 7, 25, 50, 2, 99];
-  for (let i = 0; i < 8; i++) {
+  const PIDS = [1, 10, 100, 7, 25, 50, 2, 99]; while (PIDS.length < 100) PIDS.push(R3(1, 500));
+  const fam4 = i => {
     const pid = PIDS[i], p = r3p(i + 10), ifm = i % 2 === 1, rb = i % 4 === 2, lo = i % 4 === 3;
     const rid = k => i % 3 === 0 ? `${k}.${k}.${k}.${k}` : `10.255.${i}.${k}`;
     const x2 = lo ? `interface loopback0\nip address 10.200.${i}.1 255.255.255.255` : '';
@@ -11842,13 +11901,15 @@ SW1# show vtp status`)}`),
         PC1: `ping ${p.Cn}.10`
       }
     }));
-  }
+  };
+  for (let i = 0; i < 8; i++) fam4(i);
 
   // ---------- Family 5: Internet edge (DHCP + PAT) (8) ----------
   const POOLS = ['LAN', 'USERS', 'OFFICE', 'CLIENTS', 'STAFF-POOL', 'DESKS', 'HOME', 'BRANCH'];
   const EXCL = [10, 20, 50, 9, 30, 15, 25, 40];
-  for (let i = 0; i < 8; i++) {
-    const lan = `192.168.${60 + i}`, w1 = `203.0.113.${4 * i + 2}`, w0 = `203.0.113.${4 * i + 1}`, pool = POOLS[i], ex = EXCL[i], dns = i % 2 ? '1.1.1.1' : '8.8.8.8', named = i % 2 === 1, acl = named ? 'NAT-LAN' : String(i + 1);
+  { const PN = ['LAN', 'USERS', 'OFFICE', 'CLIENTS', 'STAFF', 'DESKS', 'BRANCH', 'FLOOR', 'WIFI', 'CAMPUS', 'SHOP', 'STORE']; while (POOLS.length < 100) { POOLS.push(PN[R3(0, PN.length - 1)] + (R3(0, 1) ? '-' + R3(1, 9) : '')); EXCL.push(R3(5, 60)); } }
+  const fam5 = i => {
+    const lan = `192.168.${60 + i}`, w1 = i < 63 ? `203.0.113.${4 * i + 2}` : `198.51.100.${4 * (i - 63) + 2}`, w0 = i < 63 ? `203.0.113.${4 * i + 1}` : `198.51.100.${4 * (i - 63) + 1}`, pool = POOLS[i], ex = EXCL[i], dns = i % 2 ? '1.1.1.1' : '8.8.8.8', named = i % 2 === 1, acl = named ? 'NAT-LAN' : String((i % 99) + 1);
     ch('edge', i, 'svc', 'Internet para sa LAN (DHCP + PAT)', 'Internet for the LAN (DHCP + PAT)', c => ({
       desc: L(`Bagong internet line sa ${c.f}. Gawing DHCP server (pool ${pool}, ${lan}.0/24) at NAT router ang R1 para makapag-internet ang lahat.`, `New internet line at the ${c.e}. Make R1 the DHCP server (pool ${pool}, ${lan}.0/24) and NAT router so everyone can get online.`),
       scenario: L(`Naka-configure na ang IP ng R1: G0/0 (LAN) = ${lan}.1/24, G0/1 (ISP) = ${w1}/30. Gumawa ng DHCP pool <code>${pool}</code> para sa ${lan}.0/24 (gateway ${lan}.1, DNS ${dns}) at i-exclude ang ${lan}.1 hanggang ${lan}.${ex}. Default route papunta sa ISP (${w0}). Gamitin ang PAT (overload sa G0/1) gamit ang ${named ? 'named standard ACL <code>NAT-LAN</code>' : `standard ACL ${acl}`} na nagpe-permit sa LAN. Kumuha ng IP ang mga PC at dapat maka-ping sila sa 8.8.8.8.`, `R1's IPs are already set: G0/0 (LAN) = ${lan}.1/24, G0/1 (ISP) = ${w1}/30. Create DHCP pool <code>${pool}</code> for ${lan}.0/24 (gateway ${lan}.1, DNS ${dns}) and exclude ${lan}.1 to ${lan}.${ex}. Add a default route to the ISP (${w0}). Use PAT (overload on G0/1) with ${named ? 'the named standard ACL <code>NAT-LAN</code>' : `standard ACL ${acl}`} permitting the LAN. Have the PCs get an address; they must be able to ping 8.8.8.8.`),
@@ -11871,11 +11932,13 @@ SW1# show vtp status`)}`),
         PC1: 'ipconfig /renew\nping 8.8.8.8'
       }
     }));
-  }
+  };
+  for (let i = 0; i < 8; i++) fam5(i);
 
   // ---------- Family 6: HSRP (7) ----------
   const GRP = [1, 10, 5, 20, 50, 2, 100], PRI = [110, 150, 120, 200, 105, 130, 140];
-  for (let i = 0; i < 7; i++) {
+  while (GRP.length < 100) { GRP.push(R3(1, 255)); PRI.push(R3(101, 250)); }
+  const fam6 = i => {
     const lan = `192.168.${80 + i}`, vip = lan + (i % 2 ? '.254' : '.1'), g = GRP[i], pr = PRI[i], v2 = i % 3 === 1, act = i % 4 === 3 ? 'R2' : 'R1', stb = act === 'R1' ? 'R2' : 'R1';
     const ip1 = lan + (i % 2 ? '.1' : '.2'), ip2 = lan + (i % 2 ? '.2' : '.3');
     ch('hsrp', i, 'rt', 'HSRP Gateway Redundancy', 'HSRP Gateway Redundancy', c => ({
@@ -11895,13 +11958,16 @@ SW1# show vtp status`)}`),
         PC1: 'ping ' + vip
       }
     }));
-  }
+  };
+  for (let i = 0; i < 7; i++) fam6(i);
 
   // ---------- Family 7: Secure access switch (8) ----------
   const HN = ['ACC-SW1', 'FLOOR2-SW', 'LAB-SW', 'CLINIC-SW', 'TELLER-SW', 'PROD-SW', 'OPS-SW', 'ADMIN-SW'];
   const USERS = [['netadmin', 'N3t@dmin'], ['itops', 'It0ps!23'], ['labtech', 'L@bT3ch'], ['support', 'Supp0rt#1'], ['secops', 'S3c0ps!'], ['engr', 'Engr#2026'], ['noc', 'N0c@ccess'], ['root', 'R00t!Pass']];
   const VIOL = ['shutdown', 'restrict', 'protect'];
-  for (let i = 0; i < 8; i++) {
+  { const P1_ = ['ACC', 'FLOOR', 'LAB', 'CLINIC', 'TELLER', 'PROD', 'OPS', 'ADMIN', 'LOBBY', 'BLDG', 'WING', 'ROOM', 'DESK', 'STORE'], U_ = ['netadmin', 'itops', 'labtech', 'support', 'secops', 'engr', 'noc', 'admin', 'tech', 'helpdesk', 'sysad', 'netops'], CH = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+    while (HN.length < 100) { HN.push(`${P1_[R3(0, P1_.length - 1)]}${R3(1, 9)}-SW`); const pw = Array.from({ length: 7 }, () => CH[R3(0, CH.length - 1)]).join('') + '!' + R3(1, 9); USERS.push([U_[R3(0, U_.length - 1)], pw]); } }
+  const fam7 = i => {
     const hn = HN[i], [un, pw] = USERS[i], mx = 1 + (i % 3), vi = VIOL[i % 3], st = i % 2 === 0, park = i % 2 === 1, mg = `10.99.${i + 1}`, dom = ['ccna.lab', 'office.local', 'corp.ph', 'lan.local'][i % 4];
     ch('secsw', i, 'sec', 'Secure na Access Switch', 'Secure Access Switch', c => ({
       desc: L(`Bagong switch (${hn}) para sa ${c.f}. SSH, port security (${vi}) at ${park ? 'parking VLAN' : 'shutdown'} sa mga bakanteng port.`, `A new switch (${hn}) for the ${c.e}. SSH, port security (${vi}) and ${park ? 'a parking VLAN' : 'shutdown'} on unused ports.`),
@@ -11921,46 +11987,52 @@ SW1# show vtp status`)}`),
         PC1: 'ping 192.168.1.12'
       }
     }));
-  }
+  };
+  for (let i = 0; i < 8; i++) fam7(i);
 
   // ---------- Family 8: ACL policies (8) ----------
+  const aclSet = (A1, A2, SN) => {
   const aclTopo = () => ({
-    devices: [routerSpec('R1', 'hostname R1\ninterface g0/0\n' + ipL('192.168.10.1', M24) + '\ninterface g0/1\n' + ipL('192.168.20.1', M24) + '\ninterface g0/2\n' + ipL('172.16.1.1', M24))],
-    hosts: [{ name: 'PC1', ip: '192.168.10.10', mask: M24, gw: '192.168.10.1' }, { name: 'PC2', ip: '192.168.20.10', mask: M24, gw: '192.168.20.1' }, { name: 'SERVER', ip: '172.16.1.100', mask: M24, gw: '172.16.1.1', cli: false }],
+    devices: [routerSpec('R1', 'hostname R1\ninterface g0/0\n' + ipL(`${A1}.1`, M24) + '\ninterface g0/1\n' + ipL(`${A2}.1`, M24) + '\ninterface g0/2\n' + ipL(`${SN}.1`, M24))],
+    hosts: [{ name: 'PC1', ip: `${A1}.10`, mask: M24, gw: `${A1}.1` }, { name: 'PC2', ip: `${A2}.10`, mask: M24, gw: `${A2}.1` }, { name: 'SERVER', ip: `${SN}.100`, mask: M24, gw: `${SN}.1`, cli: false }],
     links: [['R1', 'g0/0', 'PC1', 'eth0'], ['R1', 'g0/1', 'PC2', 'eth0'], ['R1', 'g0/2', 'SERVER', 'eth0']]
   });
   const aclDiag = { w: 520, h: 200, nodes: { PC1: [90, 150], PC2: [260, 170], R1: [260, 70], SERVER: [430, 150] } };
-  const SRV = '172.16.1.100', P1 = '192.168.10.10', P2 = '192.168.20.10';
+  const SRV = `${SN}.100`, P1 = `${A1}.10`, P2 = `${A2}.10`;
   const perm = (n, a, o) => !!D(n, 'R1').acls[a] && IOS.aclPermits(D(n, 'R1'), a, Object.assign({ proto: 'ip' }, o));
   const ACLV = [
     { tf: 'Standard ACL: I-block ang Isang Host', te: 'Standard ACL: Block One Host', a: '15', sf: `Bawal na makarating ang PC2 (${P2}) sa SERVER, pero ok ang PC1 at lahat ng iba pa. Gumamit ng numbered standard ACL 15 at ilagay ito malapit sa destination (outbound sa G0/2).`, se: `PC2 (${P2}) must not reach the SERVER, but PC1 and everything else is fine. Use numbered standard ACL 15 and place it close to the destination (outbound on G0/2).`,
       cfg: `access-list 15 deny host ${P2}\naccess-list 15 permit any\ninterface g0/2\n ip access-group 15 out`, apply: n => IF(n, 'R1', 'g0/2').aclOut === '15',
       res: n => ping(n, 'PC1', SRV) && !ping(n, 'PC2', SRV) && ping(n, 'PC2', P1) },
-    { tf: 'Named Standard ACL para sa Buong LAN', te: 'Named Standard ACL for a Whole LAN', a: 'BLOCK-LAN2', sf: 'Bawal sa SERVER ang buong 192.168.20.0/24. Gumamit ng named standard ACL <code>BLOCK-LAN2</code>, outbound sa G0/2.', se: 'The whole 192.168.20.0/24 is not allowed to the SERVER. Use the named standard ACL <code>BLOCK-LAN2</code>, outbound on G0/2.',
-      cfg: 'ip access-list standard BLOCK-LAN2\n deny 192.168.20.0 0.0.0.255\n permit any\ninterface g0/2\n ip access-group BLOCK-LAN2 out', apply: n => IF(n, 'R1', 'g0/2').aclOut === 'BLOCK-LAN2',
+    { tf: 'Named Standard ACL para sa Buong LAN', te: 'Named Standard ACL for a Whole LAN', a: 'BLOCK-LAN2', sf: `Bawal sa SERVER ang buong ${A2}.0/24. Gumamit ng named standard ACL <code>BLOCK-LAN2</code>, outbound sa G0/2.`, se: `The whole ${A2}.0/24 is not allowed to the SERVER. Use the named standard ACL <code>BLOCK-LAN2</code>, outbound on G0/2.`,
+      cfg: `ip access-list standard BLOCK-LAN2\n deny ${A2}.0 0.0.0.255\n permit any\ninterface g0/2\n ip access-group BLOCK-LAN2 out`, apply: n => IF(n, 'R1', 'g0/2').aclOut === 'BLOCK-LAN2',
       res: n => ping(n, 'PC1', SRV) && !ping(n, 'PC2', SRV) && ping(n, 'PC2', P1) },
     { tf: 'Extended ACL: Web Lang sa Server', te: 'Extended ACL: Web Only to the Server', a: '110', sf: 'Ang LAN ng PC1 ay pwede lang gumamit ng HTTP at HTTPS sa SERVER; bawal ang ibang traffic papunta sa server (pati ping), pero ok ang lahat ng iba. Extended ACL 110, inbound sa G0/0.', se: 'PC1\'s LAN may only use HTTP and HTTPS on the SERVER; all other traffic to the server is blocked (including ping), but everything else is fine. Extended ACL 110, inbound on G0/0.',
-      cfg: `access-list 110 permit tcp 192.168.10.0 0.0.0.255 host ${SRV} eq 80\naccess-list 110 permit tcp 192.168.10.0 0.0.0.255 host ${SRV} eq 443\naccess-list 110 deny ip 192.168.10.0 0.0.0.255 host ${SRV}\naccess-list 110 permit ip any any\ninterface g0/0\n ip access-group 110 in`, apply: n => IF(n, 'R1', 'g0/0').aclIn === '110',
+      cfg: `access-list 110 permit tcp ${A1}.0 0.0.0.255 host ${SRV} eq 80\naccess-list 110 permit tcp ${A1}.0 0.0.0.255 host ${SRV} eq 443\naccess-list 110 deny ip ${A1}.0 0.0.0.255 host ${SRV}\naccess-list 110 permit ip any any\ninterface g0/0\n ip access-group 110 in`, apply: n => IF(n, 'R1', 'g0/0').aclIn === '110',
       res: n => ping(n, 'PC1', SRV, 'tcp', 443) && ping(n, 'PC1', SRV, 'tcp', 80) && !ping(n, 'PC1', SRV) && ping(n, 'PC1', P2) },
-    { tf: 'Extended ACL: Bawal ang Telnet', te: 'Extended ACL: No Telnet', a: 'NO-TELNET', sf: 'Bawal ang Telnet (TCP 23) mula sa 192.168.20.0/24 papunta kahit saan; ok ang lahat ng iba. Named extended ACL <code>NO-TELNET</code>, inbound sa G0/1.', se: 'Telnet (TCP 23) from 192.168.20.0/24 to anywhere is blocked; everything else is fine. Named extended ACL <code>NO-TELNET</code>, inbound on G0/1.',
-      cfg: 'ip access-list extended NO-TELNET\n deny tcp 192.168.20.0 0.0.0.255 any eq 23\n permit ip any any\ninterface g0/1\n ip access-group NO-TELNET in', apply: n => IF(n, 'R1', 'g0/1').aclIn === 'NO-TELNET',
+    { tf: 'Extended ACL: Bawal ang Telnet', te: 'Extended ACL: No Telnet', a: 'NO-TELNET', sf: `Bawal ang Telnet (TCP 23) mula sa ${A2}.0/24 papunta kahit saan; ok ang lahat ng iba. Named extended ACL <code>NO-TELNET</code>, inbound sa G0/1.`, se: `Telnet (TCP 23) from ${A2}.0/24 to anywhere is blocked; everything else is fine. Named extended ACL <code>NO-TELNET</code>, inbound on G0/1.`,
+      cfg: `ip access-list extended NO-TELNET\n deny tcp ${A2}.0 0.0.0.255 any eq 23\n permit ip any any\ninterface g0/1\n ip access-group NO-TELNET in`, apply: n => IF(n, 'R1', 'g0/1').aclIn === 'NO-TELNET',
       res: n => !perm(n, 'NO-TELNET', { src: P2, dst: SRV, proto: 'tcp', dport: 23 }) && perm(n, 'NO-TELNET', { src: P2, dst: SRV, proto: 'tcp', dport: 443 }) && ping(n, 'PC2', SRV) && ping(n, 'PC2', P1) },
-    { tf: 'Extended ACL: Walang Ping sa Kabilang LAN', te: 'Extended ACL: No Ping to the Other LAN', a: '120', sf: 'Bawal mag-ping ang 192.168.20.0/24 sa 192.168.10.0/24, pero ok ang ping sa SERVER at ang lahat ng iba. Extended ACL 120, inbound sa G0/1.', se: '192.168.20.0/24 may not ping 192.168.10.0/24, but pinging the SERVER and everything else is fine. Extended ACL 120, inbound on G0/1.',
-      cfg: 'access-list 120 deny icmp 192.168.20.0 0.0.0.255 192.168.10.0 0.0.0.255\naccess-list 120 permit ip any any\ninterface g0/1\n ip access-group 120 in', apply: n => IF(n, 'R1', 'g0/1').aclIn === '120',
+    { tf: 'Extended ACL: Walang Ping sa Kabilang LAN', te: 'Extended ACL: No Ping to the Other LAN', a: '120', sf: `Bawal mag-ping ang ${A2}.0/24 sa ${A1}.0/24, pero ok ang ping sa SERVER at ang lahat ng iba. Extended ACL 120, inbound sa G0/1.`, se: `${A2}.0/24 may not ping ${A1}.0/24, but pinging the SERVER and everything else is fine. Extended ACL 120, inbound on G0/1.`,
+      cfg: `access-list 120 deny icmp ${A2}.0 0.0.0.255 ${A1}.0 0.0.0.255\naccess-list 120 permit ip any any\ninterface g0/1\n ip access-group 120 in`, apply: n => IF(n, 'R1', 'g0/1').aclIn === '120',
       res: n => !ping(n, 'PC2', P1) && ping(n, 'PC2', SRV) && ping(n, 'PC1', SRV) },
-    { tf: 'Limitahan ang Remote Login sa Router', te: 'Restrict Remote Login to the Router', a: 'ADMINS', sf: 'Ang 192.168.10.0/24 lang ang pwedeng mag-remote login sa R1. Named standard ACL <code>ADMINS</code> sa VTY 0 4 (access-class in). Login gamit ang local user <code>admin</code> (secret <code>Adm1n!</code>).', se: 'Only 192.168.10.0/24 may log in remotely to R1. Named standard ACL <code>ADMINS</code> on VTY 0 4 (access-class in). Log in with the local user <code>admin</code> (secret <code>Adm1n!</code>).',
-      cfg: 'ip access-list standard ADMINS\n permit 192.168.10.0 0.0.0.255\nusername admin secret Adm1n!\nline vty 0 4\n access-class ADMINS in\n login local', apply: n => D(n, 'R1').lines.vty.accessClass === 'ADMINS' && D(n, 'R1').lines.vty.login === 'local' && D(n, 'R1').users.admin?.secret === 'Adm1n!',
-      res: n => perm(n, 'ADMINS', { src: P1, dst: '192.168.10.1' }) && !perm(n, 'ADMINS', { src: P2, dst: '192.168.20.1' }) && ping(n, 'PC2', SRV) },
-    { tf: 'Extended ACL: DNS at HTTPS Lang', te: 'Extended ACL: DNS and HTTPS Only', a: 'SRV-POLICY', sf: 'Mula sa 192.168.20.0/24, DNS (UDP 53) at HTTPS (TCP 443) lang ang pwede papunta sa SERVER. Bawal ang iba papunta sa server, pero ok ang ping sa PC1. Named extended ACL <code>SRV-POLICY</code>, inbound sa G0/1.', se: 'From 192.168.20.0/24, only DNS (UDP 53) and HTTPS (TCP 443) are allowed to the SERVER. Everything else to the server is blocked, but pinging PC1 is fine. Named extended ACL <code>SRV-POLICY</code>, inbound on G0/1.',
-      cfg: `ip access-list extended SRV-POLICY\n permit udp 192.168.20.0 0.0.0.255 host ${SRV} eq 53\n permit tcp 192.168.20.0 0.0.0.255 host ${SRV} eq 443\n deny ip 192.168.20.0 0.0.0.255 host ${SRV}\n permit ip any any\ninterface g0/1\n ip access-group SRV-POLICY in`, apply: n => IF(n, 'R1', 'g0/1').aclIn === 'SRV-POLICY',
+    { tf: 'Limitahan ang Remote Login sa Router', te: 'Restrict Remote Login to the Router', a: 'ADMINS', sf: `Ang ${A1}.0/24 lang ang pwedeng mag-remote login sa R1. Named standard ACL <code>ADMINS</code> sa VTY 0 4 (access-class in). Login gamit ang local user <code>admin</code> (secret <code>Adm1n!</code>).`, se: `Only ${A1}.0/24 may log in remotely to R1. Named standard ACL <code>ADMINS</code> on VTY 0 4 (access-class in). Log in with the local user <code>admin</code> (secret <code>Adm1n!</code>).`,
+      cfg: `ip access-list standard ADMINS\n permit ${A1}.0 0.0.0.255\nusername admin secret Adm1n!\nline vty 0 4\n access-class ADMINS in\n login local`, apply: n => D(n, 'R1').lines.vty.accessClass === 'ADMINS' && D(n, 'R1').lines.vty.login === 'local' && D(n, 'R1').users.admin?.secret === 'Adm1n!',
+      res: n => perm(n, 'ADMINS', { src: P1, dst: `${A1}.1` }) && !perm(n, 'ADMINS', { src: P2, dst: `${A2}.1` }) && ping(n, 'PC2', SRV) },
+    { tf: 'Extended ACL: DNS at HTTPS Lang', te: 'Extended ACL: DNS and HTTPS Only', a: 'SRV-POLICY', sf: `Mula sa ${A2}.0/24, DNS (UDP 53) at HTTPS (TCP 443) lang ang pwede papunta sa SERVER. Bawal ang iba papunta sa server, pero ok ang ping sa PC1. Named extended ACL <code>SRV-POLICY</code>, inbound sa G0/1.`, se: `From ${A2}.0/24, only DNS (UDP 53) and HTTPS (TCP 443) are allowed to the SERVER. Everything else to the server is blocked, but pinging PC1 is fine. Named extended ACL <code>SRV-POLICY</code>, inbound on G0/1.`,
+      cfg: `ip access-list extended SRV-POLICY\n permit udp ${A2}.0 0.0.0.255 host ${SRV} eq 53\n permit tcp ${A2}.0 0.0.0.255 host ${SRV} eq 443\n deny ip ${A2}.0 0.0.0.255 host ${SRV}\n permit ip any any\ninterface g0/1\n ip access-group SRV-POLICY in`, apply: n => IF(n, 'R1', 'g0/1').aclIn === 'SRV-POLICY',
       res: n => perm(n, 'SRV-POLICY', { src: P2, dst: SRV, proto: 'udp', dport: 53 }) && ping(n, 'PC2', SRV, 'tcp', 443) && !ping(n, 'PC2', SRV) && ping(n, 'PC2', P1) },
     { tf: 'Standard ACL: Isang Host Lang ang Pwede', te: 'Standard ACL: Only One Host Allowed', a: '25', sf: `Ang PC1 (${P1}) lang ang pwedeng makarating sa SERVER. Numbered standard ACL 25 (gamitin ang implicit deny), outbound sa G0/2. Dapat makapag-ping pa rin ang PC2 sa PC1.`, se: `Only PC1 (${P1}) may reach the SERVER. Numbered standard ACL 25 (rely on the implicit deny), outbound on G0/2. PC2 must still be able to ping PC1.`,
       cfg: `access-list 25 permit host ${P1}\ninterface g0/2\n ip access-group 25 out`, apply: n => IF(n, 'R1', 'g0/2').aclOut === '25',
       res: n => ping(n, 'PC1', SRV) && !ping(n, 'PC2', SRV) && ping(n, 'PC2', P1) }
   ];
-  ACLV.forEach((v, i) => ch('acl', i, 'sec', v.tf, v.te, c => ({
+  return { aclTopo, aclDiag, SRV, P1, P2, ACLV };
+  };
+  const aclFam = (i, A1, A2, SN) => {
+  const { aclTopo, aclDiag, SRV, ACLV } = aclSet(A1, A2, SN), v = ACLV[i % 8];
+  ch('acl', i, 'sec', v.tf, v.te, c => ({
     desc: L(`Ipatupad ang security policy ng ${c.f} gamit ang ACL.`, `Enforce the ${c.e}'s security policy with an ACL.`),
-    scenario: L(`Naka-configure na ang mga IP (PC1 LAN = 192.168.10.0/24 sa G0/0, PC2 LAN = 192.168.20.0/24 sa G0/1, SERVER = ${SRV} sa G0/2). ${v.sf}`, `IPs are already set (PC1 LAN = 192.168.10.0/24 on G0/0, PC2 LAN = 192.168.20.0/24 on G0/1, SERVER = ${SRV} on G0/2). ${v.se}`),
+    scenario: L(`Naka-configure na ang mga IP (PC1 LAN = ${A1}.0/24 sa G0/0, PC2 LAN = ${A2}.0/24 sa G0/1, SERVER = ${SRV} sa G0/2). ${v.sf}`, `IPs are already set (PC1 LAN = ${A1}.0/24 on G0/0, PC2 LAN = ${A2}.0/24 on G0/1, SERVER = ${SRV} on G0/2). ${v.se}`),
     topo: aclTopo(), diagram: aclDiag,
     tasks: [
       C(`Nagawa ang ACL <code>${v.a}</code>`, `ACL <code>${v.a}</code> is created`, n => !!D(n, 'R1').acls[v.a]),
@@ -11968,13 +12040,15 @@ SW1# show vtp status`)}`),
       C('Tama ang resulta ng policy', 'The policy works as required', n => !!D(n, 'R1').acls[v.a] && v.apply(n) && v.res(n))
     ],
     solution: { R1: v.cfg }
-  })));
+  }));
+  };
+  for (let i = 0; i < 8; i++) aclFam(i, '192.168.10', '192.168.20', '172.16.1');
 
   // ---------- Family 9: Campus EtherChannel (8) ----------
   const ECM = [['active', 'active'], ['active', 'passive'], ['desirable', 'desirable'], ['desirable', 'auto'], ['on', 'on'], ['passive', 'active'], ['auto', 'desirable'], ['active', 'active']];
   const proto = m => /active|passive/.test(m) ? 'LACP' : /desirable|auto/.test(m) ? 'PAgP' : L('static (mode on)', 'static (mode on)');
-  for (let i = 0; i < 8; i++) {
-    const po = i + 1, [m1, m2] = ECM[i], V = VIDS[(i + 5) % 8].slice(0, 2), Nm = VNAMES[(i + 5) % 8], root = i % 2 ? 'SW2' : 'SW1', other = root === 'SW1' ? 'SW2' : 'SW1', prune = i % 3 === 1;
+  const fam8 = i => {
+    const po = (i % 48) + 1, [m1, m2] = ECM[i % 8], V = VIDS[i < 8 ? (i + 5) % 8 : i].slice(0, 2), Nm = VNAMES[i < 8 ? (i + 5) % 8 : i], root = i % 2 ? 'SW2' : 'SW1', other = root === 'SW1' ? 'SW2' : 'SW1', prune = i % 3 === 1;
     const net = `192.168.${V[0]}`;
     ch('campus', i, 'sw', 'EtherChannel, VLAN at STP', 'EtherChannel, VLANs and STP', c => ({
       desc: L(`Dalawang switch sa ${c.f} na may dalawang cable. Pagsamahin sa Po${po} gamit ang ${proto(m1)}, at ${root} ang root bridge.`, `Two switches at the ${c.e} with two cables. Bundle them into Po${po} with ${proto(m1)}, with ${root} as the root bridge.`),
@@ -11997,22 +12071,23 @@ SW1# show vtp status`)}`),
         PC1: `ping ${net}.12`
       }
     }));
-  }
+  };
+  for (let i = 0; i < 8; i++) fam8(i);
 
   // ---------- Family 10: Network services (8) ----------
   const LV = ['warnings', 'errors', 'notifications', 'informational', 'critical', 'warnings', 'errors', 'notifications'];
   const COMM = ['MON-RO', 'NMS-READ', 'Cl1nicRO', 'SchoolRO', 'BankRO', 'PlantRO', 'BpoRO', 'HospRO'];
-  for (let i = 0; i < 8; i++) {
-    const dom = ['clinic.local', 'school.ph', 'cafe.local', 'hotel.ph', 'bank.local', 'plant.local', 'bpo.ph', 'hosp.local'][i];
+  const fam9 = i => {
+    const dom = ['clinic.local', 'school.ph', 'cafe.local', 'hotel.ph', 'bank.local', 'plant.local', 'bpo.ph', 'hosp.local'][i % 8];
     const want = { sys: i % 4 !== 3, snmp: i % 2 === 0 || i === 7, dns: i % 3 !== 2, ts: i % 2 === 1, banner: i % 4 === 2 };
     const srv = { ntp: '10.0.0.2', sys: `10.0.0.${100 + i}`, nms: `10.0.0.${50 + i}` };
     ch('svc', i, 'svc', 'Mga Network Service', 'Network Services', c => {
       const partsF = [`Time zone PHT +8 at NTP server ${srv.ntp} (dapat ma-synchronize)`], partsE = [`Time zone PHT +8 and NTP server ${srv.ntp} (it must synchronize)`];
       const tasks = [C('Time zone at NTP; synchronized ang R1', 'Time zone and NTP; R1 is synchronized', n => D(n, 'R1').tz?.name === 'PHT' && D(n, 'R1').tz?.off === '8' && D(n, 'R1').ntp.servers.some(s => s.ip === srv.ntp) && IOS.ntpSynced(n, D(n, 'R1')).ok)];
       let cfg = `clock timezone PHT 8\nntp server ${srv.ntp}`;
-      if (want.sys) { partsF.push(`syslog server ${srv.sys}, severity hanggang ${LV[i]}`); partsE.push(`syslog server ${srv.sys}, severity up to ${LV[i]}`); tasks.push(C('Syslog server at trap level', 'Syslog server and trap level', n => D(n, 'R1').logging.hosts.includes(srv.sys) && D(n, 'R1').logging.trap === LV[i])); cfg += `\nlogging host ${srv.sys}\nlogging trap ${LV[i]}`; }
+      if (want.sys) { partsF.push(`syslog server ${srv.sys}, severity hanggang ${LV[i % 8]}`); partsE.push(`syslog server ${srv.sys}, severity up to ${LV[i % 8]}`); tasks.push(C('Syslog server at trap level', 'Syslog server and trap level', n => D(n, 'R1').logging.hosts.includes(srv.sys) && D(n, 'R1').logging.trap === LV[i % 8])); cfg += `\nlogging host ${srv.sys}\nlogging trap ${LV[i % 8]}`; }
       if (want.ts) { partsF.push('timestamp na may milliseconds sa mga log'); partsE.push('timestamps with milliseconds on logs'); tasks.push(C('Log timestamps (datetime msec)', 'Log timestamps (datetime msec)', n => D(n, 'R1').svcTs)); cfg += '\nservice timestamps log datetime msec'; }
-      if (want.snmp) { partsF.push(`SNMPv2c read-only community <code>${COMM[i]}</code> na limitado sa NMS (${srv.nms}) gamit ang ACL ${10 + i}`); partsE.push(`SNMPv2c read-only community <code>${COMM[i]}</code> limited to the NMS (${srv.nms}) with ACL ${10 + i}`); tasks.push(C('SNMP community na limitado ng ACL', 'SNMP community limited by the ACL', n => { const cm = D(n, 'R1').snmp.comms[COMM[i]]; return cm && !cm.rw && cm.acl === String(10 + i) && IOS.aclPermits(D(n, 'R1'), String(10 + i), { src: srv.nms, dst: '1.1.1.1', proto: 'ip' }) && !IOS.aclPermits(D(n, 'R1'), String(10 + i), { src: '10.0.0.77', dst: '1.1.1.1', proto: 'ip' }); })); cfg += `\naccess-list ${10 + i} permit host ${srv.nms}\nsnmp-server community ${COMM[i]} ro ${10 + i}`; }
+      if (want.snmp) { partsF.push(`SNMPv2c read-only community <code>${COMM[i % 8]}</code> na limitado sa NMS (${srv.nms}) gamit ang ACL ${10 + (i % 89)}`); partsE.push(`SNMPv2c read-only community <code>${COMM[i % 8]}</code> limited to the NMS (${srv.nms}) with ACL ${10 + (i % 89)}`); tasks.push(C('SNMP community na limitado ng ACL', 'SNMP community limited by the ACL', n => { const cm = D(n, 'R1').snmp.comms[COMM[i % 8]]; return cm && !cm.rw && cm.acl === String(10 + (i % 89)) && IOS.aclPermits(D(n, 'R1'), String(10 + (i % 89)), { src: srv.nms, dst: '1.1.1.1', proto: 'ip' }) && !IOS.aclPermits(D(n, 'R1'), String(10 + (i % 89)), { src: '10.0.0.77', dst: '1.1.1.1', proto: 'ip' }); })); cfg += `\naccess-list ${10 + (i % 89)} permit host ${srv.nms}\nsnmp-server community ${COMM[i % 8]} ro ${10 + (i % 89)}`; }
       if (want.dns) { partsF.push(`domain <code>${dom}</code>, DNS server 8.8.8.8, at host entry <code>NTPSRV</code> = ${srv.ntp}`); partsE.push(`domain <code>${dom}</code>, DNS server 8.8.8.8, and a host entry <code>NTPSRV</code> = ${srv.ntp}`); tasks.push(C('Domain, DNS server at host entry', 'Domain, DNS server and host entry', n => D(n, 'R1').domain === dom && D(n, 'R1').nameServers.includes('8.8.8.8') && D(n, 'R1').hosts.NTPSRV === srv.ntp)); cfg += `\nip domain-name ${dom}\nip name-server 8.8.8.8\nip host NTPSRV ${srv.ntp}`; }
       if (want.banner) { partsF.push('banner MOTD na may salitang <code>Authorized</code>'); partsE.push('a MOTD banner containing the word <code>Authorized</code>'); tasks.push(C('Banner MOTD', 'MOTD banner', n => /authorized/i.test(D(n, 'R1').banner || ''))); cfg += '\nbanner motd #Authorized users only#'; }
       return {
@@ -12023,7 +12098,8 @@ SW1# show vtp status`)}`),
         tasks, solution: { R1: cfg }
       };
     });
-  }
+  };
+  for (let i = 0; i < 8; i++) fam9(i);
 
   // ---------- Family 11: Troubleshooting (10) ----------
   const TS = [];
@@ -12100,10 +12176,447 @@ SW1# show vtp status`)}`),
     solution: Object.assign({ [L('Mga sira', 'Faults')]: v.faults }, v.fix)
   })));
 
+  // ---------- v2.23: 900 more challenges (1000 in all): the same families again with new seeded numbers ----------
+  [fam1, fam2, fam3, fam4, fam5, fam6, fam7, fam8, fam9].forEach(f => { for (let i = f === fam6 ? 7 : 8; i < 100; i++) f(i); });
+  { const used = new Set(); for (let i = 8; i < 79; i++) { let a, b, c, k; do { a = R3(2, 250); b = R3(2, 250); c = R3(0, 250); k = [a, b, c].join(); } while (a === b || used.has(k)); used.add(k); aclFam(i, `192.168.${a}`, `192.168.${b}`, `172.${R3(16, 31)}.${c}`); } }
+
   // ---------- categories for the first 11 challenges ----------
   const OLD = { 'ch-branch': 'svc', 'ch-ospf-nat': 'rt', 'ch-secure': 'sec', 'ch-ts-vlan': 'ts', 'ch-ts-ospf': 'ts', 'ch-acl': 'sec', 'ch-hsrp-relay': 'rt', 'ch-campus': 'sw', 'ch-dual-isp': 'rt', 'ch-harden': 'sec', 'ch-services': 'svc' };
   for (const [id, cat] of Object.entries(OLD)) if (LABS[id]) { LABS[id].cat = cat; if (id === 'ch-branch' || id === 'ch-ts-vlan') LABS[id].free = true; }
   window.CH_CATS = [['sw', L('Switching at VLAN', 'Switching and VLANs')], ['rt', L('Routing', 'Routing')], ['svc', L('IP Services', 'IP Services')], ['sec', L('Security', 'Security')], ['ts', L('Troubleshooting', 'Troubleshooting')]];
+})();
+
+;
+/* =====================================================================
+   Labs (part 4, v2.23): 900 more Lab Simulator labs (1000 in all).
+   Twenty lab families (switching, routing, services, security), each one
+   built 45 times with new seeded numbers: hostnames, VLANs, subnets,
+   passwords, process IDs and pools, so no two labs are the same exercise.
+   Every task has a hint that is the exact command, and every lab is checked
+   by applying those hints in the simulator (all tasks must pass).
+   ===================================================================== */
+(() => {
+  const K = window.LABKIT, LABS = window.LABS;
+  if (!K || !LABS || typeof IOS === 'undefined') return;
+  const { D, IF, ran, ping, rt, ipIs, mode, acc, hasVlan, ospfFull, routerSpec } = K;
+  const EN = typeof __EN !== 'undefined' && __EN;
+  const L = (fil, en) => EN ? en : fil;
+  const M24 = '255.255.255.0', M30 = '255.255.255.252';
+  const sw = (name, config, type) => ({ name, type: type || 'switch', config: config || 'hostname ' + name });
+  const ipL = (ip, m) => `ip address ${ip} ${m}\nno shutdown`;
+  const rtVia = (n, x, net, nh) => (IOS.compute(n).rt[x] || []).some(r => r.net === net && r.nh === nh);
+  const hostIp = (n, h) => (n.hosts[h] || {}).ip;
+  const T = (d, fil, en, hint, check) => ({ d, t: L(fil, en), hint, check });
+
+  // seeded numbers: the same 900 labs on every install, and their ids never move
+  let sd = 7177; const rnd = () => { sd = (sd * 1103515245 + 12345) % 2147483648; return sd / 2147483648; };
+  const R = (a, b) => a + Math.floor(rnd() * (b - a + 1)), pick = a => a[R(0, a.length - 1)];
+  const pickN = (a, k) => { const c = a.slice(), o = []; while (o.length < k && c.length) o.push(c.splice(R(0, c.length - 1), 1)[0]); return o; };
+  const CTX = [['Klinika', 'Clinic'], ['Paaralan', 'School'], ['Kapehan', 'Café'], ['Hotel', 'Hotel'], ['Sangay ng Bangko', 'Bank Branch'], ['Pabrika', 'Factory'], ['BPO Office', 'BPO Office'], ['Ospital', 'Hospital'], ['Munisipyo', 'Town Hall'], ['Bodega', 'Warehouse'], ['Botika', 'Pharmacy'], ['Law Office', 'Law Office'], ['Review Center', 'Review Center'], ['Resort', 'Resort'], ['Kooperatiba', 'Cooperative'], ['Laboratoryo', 'Laboratory'], ['Studio', 'Studio'], ['Mall Kiosk', 'Mall Kiosk'], ['Barangay Hall', 'Barangay Hall'], ['Unibersidad', 'University']];
+  const ctx = () => { const c = pick(CTX); return { f: c[0], e: c[1] }; };
+  const DEPN = ['SALES', 'HR', 'FINANCE', 'ADMIN', 'IT', 'GUEST', 'VOICE', 'CCTV', 'LAB', 'STAFF', 'OPS', 'TEACHERS', 'STUDENTS', 'CASHIER', 'KITCHEN', 'WAREHOUSE', 'PRINTERS', 'MGMT', 'SERVERS', 'NURSES', 'DOCTORS', 'LEGAL', 'MARKETING', 'SUPPORT', 'DEV', 'FRONTDESK', 'AUDIT'];
+  const HNP = ['ACC', 'CORE', 'DIST', 'FLOOR', 'LAB', 'BLDG', 'WING', 'EDGE', 'BR', 'HQ', 'MNL', 'CEB', 'DVO', 'ILO', 'BAG', 'QC', 'MKT', 'PSG'];
+  const PWC = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+  const pw = () => Array.from({ length: 6 }, () => PWC[R(0, PWC.length - 1)]).join('') + pick(['!', '@', '#', '$']) + R(1, 9);
+  const vlans = k => { const s = new Set(); while (s.size < k) { const v = R(2, 250); if (v !== 99) s.add(v); } return [...s].sort((a, b) => a - b); };
+  const net24 = () => { const k = R(0, 2); return k === 0 ? `10.${R(1, 254)}.${R(0, 254)}` : k === 1 ? `172.${R(16, 31)}.${R(0, 254)}` : `192.168.${R(1, 254)}`; };
+  const nets = k => { const s = new Set(); while (s.size < k) s.add(net24()); return [...s]; };
+  const spread = (k, cnt, w) => Math.round(w / (cnt + 1) * (k + 1));
+
+  const PER = 45; let made = 0;
+  function fam(key, lesson, level, titleF, titleE, build) {
+    for (let k = 1; k <= PER; k++) {
+      const c = ctx(), o = build(c, k);
+      LABS[`p-${key}-${k}`] = Object.assign({ lesson, level, gen: true, title: L(`${titleF} ${k} (${c.f})`, `${titleE} ${k} (${c.e})`) }, o);
+      made++;
+    }
+  }
+
+  // 1) Basic switch configuration (Basic)
+  fam('swb', 'c2l3', 'Basic', 'Basic Switch Setup', 'Basic Switch Setup', c => {
+    const hn = `${pick(HNP)}-SW${R(1, 9)}`, sec = pw(), cp = pw(), vp = pw(), n = net24(), ip = `${n}.${R(2, 20)}`, gw = `${n}.1`, ban = pick(['Authorized access only!', 'Bawal ang hindi awtorisado!', 'Property of ' + c.e, 'Monitored system']);
+    return {
+      desc: L(`Ihanda ang bagong switch ng ${c.f}: ${hn}, mga password, banner at management IP ${ip}/24.`, `Prepare the ${c.e}'s new switch: ${hn}, passwords, a banner and management IP ${ip}/24.`),
+      topo: { devices: [{ name: 'SW1', type: 'switch' }] },
+      tasks: [
+        T('SW1', `Hostname: <code>${hn}</code>`, `Hostname: <code>${hn}</code>`, `hostname ${hn}`, n_ => D(n_, 'SW1').hostname === hn),
+        T('SW1', `Enable secret: <code>${sec}</code>`, `Enable secret: <code>${sec}</code>`, `enable secret ${sec}`, n_ => D(n_, 'SW1').enableSecret === sec),
+        T('SW1', `Console password <code>${cp}</code> at login`, `Console password <code>${cp}</code> and login`, `line console 0\npassword ${cp}\nlogin`, n_ => { const l = D(n_, 'SW1').lines.con; return l.pass === cp && l.login === true; }),
+        T('SW1', `VTY 0 15 password <code>${vp}</code> at login`, `VTY 0 15 password <code>${vp}</code> and login`, `line vty 0 15\npassword ${vp}\nlogin`, n_ => { const l = D(n_, 'SW1').lines.vty; return l.pass === vp && l.login === true; }),
+        T('SW1', 'I-encrypt ang mga plain-text password', 'Encrypt the plain-text passwords', 'service password-encryption', n_ => D(n_, 'SW1').svcPE),
+        T('SW1', `Banner MOTD: <code>${ban}</code>`, `MOTD banner: <code>${ban}</code>`, `banner motd #${ban}#`, n_ => (D(n_, 'SW1').banner || '').includes(ban)),
+        T('SW1', `Interface VLAN 1 = ${ip}/24, naka-enable`, `Interface VLAN 1 = ${ip}/24, enabled`, `interface vlan 1\nip address ${ip} ${M24}\nno shutdown`, n_ => ipIs(n_, 'SW1', 'vlan1', ip, M24)),
+        T('SW1', `Default gateway: <code>${gw}</code>`, `Default gateway: <code>${gw}</code>`, `ip default-gateway ${gw}`, n_ => D(n_, 'SW1').defaultGw === gw),
+        T('SW1', 'I-save ang configuration', 'Save the configuration', 'end\ncopy running-config startup-config', n_ => D(n_, 'SW1').saved)
+      ],
+      verify: ['show running-config', 'show ip interface brief']
+    };
+  });
+
+  // 2) VLANs and access ports (Basic)
+  fam('vlan', 'c2l4', 'Basic', 'Mga VLAN at Access Port', 'VLANs and Access Ports', c => {
+    const k = R(2, 3), V = vlans(k), Nm = pickN(DEPN, k), cut = [1, R(4, 7)]; cut.push(cut[1] + R(3, 5)); cut.push(cut[2] + R(3, 5));
+    const rngs = V.map((v, i) => [cut[i], cut[i + 1] - 1]);
+    return {
+      desc: L(`Hatiin ang switch ng ${c.f} sa ${k} VLAN: ${V.map((v, i) => `${v} ${Nm[i]}`).join(', ')}.`, `Split the ${c.e}'s switch into ${k} VLANs: ${V.map((v, i) => `${v} ${Nm[i]}`).join(', ')}.`),
+      topo: { devices: [sw('SW1')] },
+      tasks: [
+        ...V.map((v, i) => T('SW1', `VLAN ${v} na may pangalang <code>${Nm[i]}</code>`, `VLAN ${v} named <code>${Nm[i]}</code>`, `vlan ${v}\nname ${Nm[i]}`, n_ => hasVlan(n_, 'SW1', v, Nm[i]))),
+        ...V.map((v, i) => T('SW1', `Fa0/${rngs[i][0]} hanggang Fa0/${rngs[i][1]}: access, VLAN ${v}`, `Fa0/${rngs[i][0]} to Fa0/${rngs[i][1]}: access, VLAN ${v}`, `interface range fa0/${rngs[i][0]} - ${rngs[i][1]}\nswitchport mode access\nswitchport access vlan ${v}`, n_ => { for (let p = rngs[i][0]; p <= rngs[i][1]; p++) if (!acc(n_, 'SW1', 'fa0/' + p, v)) return false; return true; })),
+        T('SW1', 'I-verify ang mga VLAN', 'Verify the VLANs', 'end\nshow vlan brief', n_ => ran(n_, 'SW1', 'show vlan brief'))
+      ],
+      verify: ['show vlan brief']
+    };
+  });
+
+  // 3) 802.1Q trunk between two switches (Intermediate)
+  fam('trunk', 'c2l5', 'Intermediate', 'Trunk sa Dalawang Switch', 'Trunk Between Two Switches', c => {
+    const [a, b] = vlans(2), nat = pick([99, 999, 199, 900].filter(x => x !== a && x !== b)), n = net24(), Nm = pickN(DEPN, 2);
+    const base = s => `hostname ${s}\nvlan ${a}\nname ${Nm[0]}\nvlan ${b}\nname ${Nm[1]}\nvlan ${nat}\nname NATIVE\ninterface fa0/1\nswitchport mode access\nswitchport access vlan ${a}`;
+    const allow = [a, b, nat];
+    return {
+      desc: L(`Ikonekta ang SW1 at SW2 ng ${c.f} gamit ang trunk para mag-usap ang PC1 at PC2 (VLAN ${a}).`, `Join the ${c.e}'s SW1 and SW2 with a trunk so PC1 and PC2 (VLAN ${a}) can talk.`),
+      topo: { devices: [sw('SW1', base('SW1')), sw('SW2', base('SW2'))], hosts: [{ name: 'PC1', ip: n + '.11', mask: M24 }, { name: 'PC2', ip: n + '.12', mask: M24 }], links: [['SW1', 'g0/1', 'SW2', 'g0/1'], ['SW1', 'fa0/1', 'PC1', 'eth0'], ['SW2', 'fa0/1', 'PC2', 'eth0']] },
+      diagram: { w: 520, h: 190, nodes: { SW1: [150, 60], SW2: [370, 60], PC1: [150, 150], PC2: [370, 150] } },
+      tasks: [
+        T('SW1', 'SW1 G0/1: trunk', 'SW1 G0/1: trunk', 'interface g0/1\nswitchport mode trunk', n_ => mode(n_, 'SW1', 'g0/1') === 'trunk'),
+        T('SW2', 'SW2 G0/1: trunk', 'SW2 G0/1: trunk', 'interface g0/1\nswitchport mode trunk', n_ => mode(n_, 'SW2', 'g0/1') === 'trunk'),
+        T('SW1', `Native VLAN ${nat} sa SW1`, `Native VLAN ${nat} on SW1`, `interface g0/1\nswitchport trunk native vlan ${nat}`, n_ => IF(n_, 'SW1', 'g0/1').native === nat),
+        T('SW2', `Native VLAN ${nat} sa SW2`, `Native VLAN ${nat} on SW2`, `interface g0/1\nswitchport trunk native vlan ${nat}`, n_ => IF(n_, 'SW2', 'g0/1').native === nat),
+        T('SW1', `SW1: VLAN ${allow.join(', ')} lang ang dadaan`, `SW1: allow only VLANs ${allow.join(', ')}`, `interface g0/1\nswitchport trunk allowed vlan ${allow.join(',')}`, n_ => { const f = IF(n_, 'SW1', 'g0/1'); return f.allowed !== 'all' && allow.every(v => f.allowed.has(v)) && f.allowed.size === 3; }),
+        T('SW2', `SW2: VLAN ${allow.join(', ')} lang ang dadaan`, `SW2: allow only VLANs ${allow.join(', ')}`, `interface g0/1\nswitchport trunk allowed vlan ${allow.join(',')}`, n_ => { const f = IF(n_, 'SW2', 'g0/1'); return f.allowed !== 'all' && allow.every(v => f.allowed.has(v)) && f.allowed.size === 3; }),
+        T('PC1', `PC1 ay naka-ping sa PC2 (${n}.12)`, `PC1 can ping PC2 (${n}.12)`, `ping ${n}.12`, n_ => ping(n_, 'PC1', n + '.12'))
+      ],
+      verify: ['show interfaces trunk']
+    };
+  });
+
+  // 4) Spanning tree: root bridge and PortFast (Intermediate)
+  fam('stp', 'c2l6', 'Intermediate', 'STP Root Bridge', 'STP Root Bridge', c => {
+    const v = vlans(1)[0], root = pick(['SW1', 'SW2']), other = root === 'SW1' ? 'SW2' : 'SW1', n = net24(), rapid = R(0, 1) === 1;
+    const base = s => `hostname ${s}\nvlan ${v}\ninterface fa0/1\nswitchport mode access\nswitchport access vlan ${v}`;
+    const t = [
+      T(root, `${root}: root primary ng VLAN 1 at VLAN ${v}`, `${root}: root primary for VLAN 1 and VLAN ${v}`, `spanning-tree vlan 1,${v} root primary`, n_ => [1, v].every(x => IOS.stpRoot(n_, D(n_, root), x).dev === D(n_, root))),
+      T(other, `${other}: priority 28672 sa VLAN 1 at VLAN ${v} (backup root)`, `${other}: priority 28672 for VLAN 1 and VLAN ${v} (backup root)`, `spanning-tree vlan 1,${v} priority 28672`, n_ => [1, v].every(x => (D(n_, other).stp.prio[x] ?? 32768) === 28672)),
+      T('SW1', 'SW1 Fa0/1: PortFast at BPDU Guard', 'SW1 Fa0/1: PortFast and BPDU Guard', 'interface fa0/1\nspanning-tree portfast\nspanning-tree bpduguard enable', n_ => { const f = IF(n_, 'SW1', 'fa0/1'); return !!f.portfast && f.bpduguard === true; })
+    ];
+    if (rapid) t.unshift(T('SW1', 'Rapid PVST+ sa SW1 at SW2', 'Rapid PVST+ on SW1 and SW2', 'spanning-tree mode rapid-pvst', n_ => D(n_, 'SW1').stp.mode === 'rapid-pvst'), T('SW2', 'Rapid PVST+ sa SW2', 'Rapid PVST+ on SW2', 'spanning-tree mode rapid-pvst', n_ => D(n_, 'SW2').stp.mode === 'rapid-pvst'));
+    return {
+      desc: L(`Dalawang link ang nasa pagitan ng SW1 at SW2 ng ${c.f}. Gawing root bridge ang ${root}${rapid ? ' gamit ang Rapid PVST+' : ''} at protektahan ang access port.`, `Two links join the ${c.e}'s SW1 and SW2. Make ${root} the root bridge${rapid ? ' with Rapid PVST+' : ''} and protect the access port.`),
+      topo: { devices: [sw('SW1', base('SW1')), sw('SW2', base('SW2'))], hosts: [{ name: 'PC1', ip: n + '.10', mask: M24 }], links: [['SW1', 'g0/1', 'SW2', 'g0/1'], ['SW1', 'g0/2', 'SW2', 'g0/2'], ['SW1', 'fa0/1', 'PC1', 'eth0']] },
+      diagram: { w: 520, h: 190, nodes: { SW1: [150, 60], SW2: [370, 60], PC1: [150, 150] } },
+      tasks: [...t, T(root, 'I-verify ang spanning tree', 'Verify spanning tree', 'end\nshow spanning-tree', n_ => ran(n_, root, 'show spanning-tree'))],
+      verify: ['show spanning-tree']
+    };
+  });
+
+  // 5) EtherChannel (Intermediate)
+  const ECM = [['active', 'passive', 'LACP'], ['active', 'active', 'LACP'], ['desirable', 'auto', 'PAgP'], ['desirable', 'desirable', 'PAgP'], ['passive', 'active', 'LACP']];
+  fam('ec', 'c2l8', 'Intermediate', 'EtherChannel', 'EtherChannel', c => {
+    const [m1, m2, pr] = pick(ECM), po = R(1, 12);
+    return {
+      desc: L(`Pagsamahin ang G0/1 at G0/2 sa pagitan ng SW1 at SW2 ng ${c.f} bilang Port-channel ${po} (${pr}) at gawin itong trunk.`, `Bundle G0/1 and G0/2 between the ${c.e}'s SW1 and SW2 as Port-channel ${po} (${pr}) and make it a trunk.`),
+      topo: { devices: [sw('SW1'), sw('SW2')], links: [['SW1', 'g0/1', 'SW2', 'g0/1'], ['SW1', 'g0/2', 'SW2', 'g0/2']] },
+      diagram: { w: 520, h: 130, nodes: { SW1: [150, 60], SW2: [370, 60] } },
+      tasks: [
+        T('SW1', `SW1 G0/1-2: channel-group ${po} mode ${m1}`, `SW1 G0/1-2: channel-group ${po} mode ${m1}`, `interface range g0/1 - 2\nchannel-group ${po} mode ${m1}`, n_ => ['g0/1', 'g0/2'].every(p => { const g = IF(n_, 'SW1', p).cg; return g && g.id === po && g.mode === m1; })),
+        T('SW2', `SW2 G0/1-2: channel-group ${po} mode ${m2}`, `SW2 G0/1-2: channel-group ${po} mode ${m2}`, `interface range g0/1 - 2\nchannel-group ${po} mode ${m2}`, n_ => ['g0/1', 'g0/2'].every(p => { const g = IF(n_, 'SW2', p).cg; return g && g.id === po && g.mode === m2; })),
+        T('SW1', `SW1 Port-channel ${po}: trunk`, `SW1 Port-channel ${po}: trunk`, `interface port-channel ${po}\nswitchport mode trunk`, n_ => (IF(n_, 'SW1', 'po' + po) || {}).mode === 'trunk'),
+        T('SW2', `SW2 Port-channel ${po}: trunk`, `SW2 Port-channel ${po}: trunk`, `interface port-channel ${po}\nswitchport mode trunk`, n_ => (IF(n_, 'SW2', 'po' + po) || {}).mode === 'trunk'),
+        T('SW1', `Up ang Port-channel ${po} sa parehong switch`, `Port-channel ${po} is up on both switches`, 'end\nshow etherchannel summary', n_ => ['SW1', 'SW2'].every(x => IOS.ifUp(n_, D(n_, x), 'Port-channel' + po)) && ran(n_, 'SW1', 'show etherchannel summary'))
+      ],
+      verify: ['show etherchannel summary']
+    };
+  });
+
+  // 6) Router interfaces (Basic)
+  fam('rif', 'c3l1', 'Basic', 'Router Interfaces', 'Router Interfaces', c => {
+    const [a, b] = nets(2), hn = `${pick(HNP)}-R${R(1, 9)}`, ds = pick(['LAN', 'USERS', 'OFFICE', 'STAFF']) + '-' + pick(DEPN);
+    return {
+      desc: L(`Bagong router ng ${c.f}: ${hn}. Ikabit ang dalawang LAN (${a}.0/24 at ${b}.0/24).`, `The ${c.e}'s new router: ${hn}. Connect two LANs (${a}.0/24 and ${b}.0/24).`),
+      topo: { devices: [routerSpec('R1', 'hostname R1')], hosts: [{ name: 'PC1', ip: a + '.10', mask: M24, gw: a + '.1' }, { name: 'PC2', ip: b + '.10', mask: M24, gw: b + '.1' }], links: [['R1', 'g0/0', 'PC1', 'eth0'], ['R1', 'g0/1', 'PC2', 'eth0']] },
+      diagram: { w: 520, h: 170, nodes: { R1: [260, 50], PC1: [130, 140], PC2: [390, 140] } },
+      tasks: [
+        T('R1', `Hostname: <code>${hn}</code>`, `Hostname: <code>${hn}</code>`, `hostname ${hn}`, n_ => D(n_, 'R1').hostname === hn),
+        T('R1', `G0/0 = ${a}.1/24, naka-enable`, `G0/0 = ${a}.1/24, enabled`, `interface g0/0\nip address ${a}.1 ${M24}\nno shutdown`, n_ => ipIs(n_, 'R1', 'g0/0', a + '.1', M24) && !IF(n_, 'R1', 'g0/0').shutdown),
+        T('R1', `G0/1 = ${b}.1/24, naka-enable`, `G0/1 = ${b}.1/24, enabled`, `interface g0/1\nip address ${b}.1 ${M24}\nno shutdown`, n_ => ipIs(n_, 'R1', 'g0/1', b + '.1', M24) && !IF(n_, 'R1', 'g0/1').shutdown),
+        T('R1', `Description ng G0/0: <code>${ds}</code>`, `G0/0 description: <code>${ds}</code>`, `interface g0/0\ndescription ${ds}`, n_ => (IF(n_, 'R1', 'g0/0').desc || '') === ds),
+        T('PC1', `PC1 ay naka-ping sa PC2 (${b}.10)`, `PC1 can ping PC2 (${b}.10)`, `ping ${b}.10`, n_ => ping(n_, 'PC1', b + '.10'))
+      ],
+      verify: ['show ip interface brief', 'show interfaces description']
+    };
+  });
+
+  // two routers, two LANs and a /30 between them
+  const r2 = (a, b, t, x1 = '', x2 = '') => ({
+    devices: [routerSpec('R1', `hostname R1\ninterface g0/0\n${ipL(a + '.1', M24)}\ninterface g0/1\n${ipL(t + '.1', M30)}\n${x1}`), routerSpec('R2', `hostname R2\ninterface g0/0\n${ipL(b + '.1', M24)}\ninterface g0/1\n${ipL(t + '.2', M30)}\n${x2}`)],
+    hosts: [{ name: 'PC1', ip: a + '.10', mask: M24, gw: a + '.1' }, { name: 'PC2', ip: b + '.10', mask: M24, gw: b + '.1' }],
+    links: [['R1', 'g0/1', 'R2', 'g0/1'], ['R1', 'g0/0', 'PC1', 'eth0'], ['R2', 'g0/0', 'PC2', 'eth0']]
+  });
+  const r2Diag = { w: 540, h: 170, nodes: { PC1: [70, 130], R1: [200, 55], R2: [340, 55], PC2: [470, 130] } };
+  const tnet = () => `10.${R(0, 254)}.${R(0, 63) * 4}`;
+
+  // 7) Static routes (Basic)
+  fam('stat', 'c3l2', 'Basic', 'Static Routing', 'Static Routing', c => {
+    const [a, b] = nets(2), t = tnet();
+    return {
+      desc: L(`Walang routing protocol sa ${c.f}. Gumamit ng static route para magkausap ang ${a}.0/24 at ${b}.0/24.`, `No routing protocol at the ${c.e}. Use static routes so ${a}.0/24 and ${b}.0/24 can talk.`),
+      topo: r2(a, b, t), diagram: r2Diag,
+      tasks: [
+        T('R1', `R1: static route papunta sa ${b}.0/24 via ${t}.2`, `R1: a static route to ${b}.0/24 via ${t}.2`, `ip route ${b}.0 ${M24} ${t}.2`, n_ => rtVia(n_, 'R1', b + '.0', t + '.2')),
+        T('R2', `R2: static route papunta sa ${a}.0/24 via ${t}.1`, `R2: a static route to ${a}.0/24 via ${t}.1`, `ip route ${a}.0 ${M24} ${t}.1`, n_ => rtVia(n_, 'R2', a + '.0', t + '.1')),
+        T('R1', 'Tingnan ang routing table ng R1', 'Look at R1\'s routing table', 'end\nshow ip route', n_ => ran(n_, 'R1', 'show ip route')),
+        T('PC1', `PC1 ay naka-ping sa PC2 (${b}.10)`, `PC1 can ping PC2 (${b}.10)`, `ping ${b}.10`, n_ => ping(n_, 'PC1', b + '.10'))
+      ],
+      verify: ['show ip route static']
+    };
+  });
+
+  // 8) Default route and a floating static (Intermediate)
+  fam('defr', 'c3l2', 'Intermediate', 'Default at Floating Route', 'Default and Floating Routes', c => {
+    const [a, b] = nets(2), t = tnet(), ad = pick([5, 10, 50, 120, 200, 250]);
+    return {
+      desc: L(`Stub router ang R1 ng ${c.f}: default route papunta sa R2, at may backup na floating static route (AD ${ad}).`, `The ${c.e}'s R1 is a stub router: a default route to R2, and a backup floating static route (AD ${ad}).`),
+      topo: r2(a, b, t), diagram: r2Diag,
+      tasks: [
+        T('R1', `R1: default route papunta sa ${t}.2`, `R1: a default route to ${t}.2`, `ip route 0.0.0.0 0.0.0.0 ${t}.2`, n_ => rtVia(n_, 'R1', '0.0.0.0', t + '.2')),
+        T('R2', `R2: static route papunta sa ${a}.0/24`, `R2: a static route to ${a}.0/24`, `ip route ${a}.0 ${M24} ${t}.1`, n_ => rtVia(n_, 'R2', a + '.0', t + '.1')),
+        T('R2', `R2: floating static route sa ${a}.0/24 na AD ${ad} via G0/1`, `R2: a floating static route to ${a}.0/24 with AD ${ad} via G0/1`, `ip route ${a}.0 ${M24} g0/1 ${ad}`, n_ => D(n_, 'R2').routes.some(r => r.net === a + '.0' && r.ad === ad)),
+        T('PC1', `PC1 ay naka-ping sa PC2 (${b}.10)`, `PC1 can ping PC2 (${b}.10)`, `ping ${b}.10`, n_ => ping(n_, 'PC1', b + '.10'))
+      ],
+      verify: ['show ip route', 'show running-config | include ip route']
+    };
+  });
+
+  // 9) OSPF between two routers (Intermediate)
+  fam('ospf', 'c3l4', 'Intermediate', 'OSPF sa Dalawang Router', 'OSPF Between Two Routers', c => {
+    const [a, b] = nets(2), t = tnet(), pid = R(1, 500), r1 = `${R(1, 9)}.${R(1, 9)}.${R(1, 9)}.1`, r2id = r1.replace(/\.1$/, '.2');
+    return {
+      desc: L(`Palitan ang static routing ng OSPF process ${pid} (area 0) sa ${c.f}.`, `Replace static routing with OSPF process ${pid} (area 0) at the ${c.e}.`),
+      topo: r2(a, b, t), diagram: r2Diag,
+      tasks: [
+        T('R1', `R1: OSPF ${pid}, router-id ${r1}, i-advertise ang ${a}.0/24 at ang link`, `R1: OSPF ${pid}, router-id ${r1}, advertise ${a}.0/24 and the link`, `router ospf ${pid}\nrouter-id ${r1}\nnetwork ${a}.0 0.0.0.255 area 0\nnetwork ${t}.0 0.0.0.3 area 0`, n_ => D(n_, 'R1').ospf[pid]?.rid === r1),
+        T('R2', `R2: OSPF ${pid}, router-id ${r2id}, i-advertise ang ${b}.0/24 at ang link`, `R2: OSPF ${pid}, router-id ${r2id}, advertise ${b}.0/24 and the link`, `router ospf ${pid}\nrouter-id ${r2id}\nnetwork ${b}.0 0.0.0.255 area 0\nnetwork ${t}.0 0.0.0.3 area 0`, n_ => D(n_, 'R2').ospf[pid]?.rid === r2id),
+        T('R1', 'Passive ang G0/0 (LAN) ng R1', 'R1\'s G0/0 (LAN) is passive', `router ospf ${pid}\npassive-interface g0/0`, n_ => D(n_, 'R1').ospf[pid]?.passive.has('GigabitEthernet0/0')),
+        T('R2', 'Passive ang G0/0 (LAN) ng R2', 'R2\'s G0/0 (LAN) is passive', `router ospf ${pid}\npassive-interface g0/0`, n_ => D(n_, 'R2').ospf[pid]?.passive.has('GigabitEthernet0/0')),
+        T('R1', `FULL ang neighbor at may OSPF route sa ${b}.0/24`, `The neighbor is FULL and there is an OSPF route to ${b}.0/24`, 'end\nshow ip ospf neighbor', n_ => ospfFull(n_, 'R1', r2id) && rt(n_, 'R1', b + '.0', 'O')),
+        T('PC1', `PC1 ay naka-ping sa PC2 (${b}.10)`, `PC1 can ping PC2 (${b}.10)`, `ping ${b}.10`, n_ => ping(n_, 'PC1', b + '.10'))
+      ],
+      verify: ['show ip ospf neighbor', 'show ip route ospf']
+    };
+  });
+
+  // 10) DHCP server on the router (Intermediate)
+  fam('dhcp', 'c4l3', 'Intermediate', 'DHCP Server', 'DHCP Server', c => {
+    const n = net24(), ex = R(5, 50), pool = pick(['LAN', 'USERS', 'OFFICE', 'STAFF', 'CLIENTS', 'WIFI']) + (R(0, 1) ? '-' + R(1, 9) : ''), dns = pick(['8.8.8.8', '1.1.1.1', '9.9.9.9']), dom = pick(['ccna.lab', 'office.local', 'corp.ph', 'lan.local', 'clinic.local']);
+    return {
+      desc: L(`Gawing DHCP server ang R1 ng ${c.f} para sa ${n}.0/24 (pool ${pool}).`, `Make the ${c.e}'s R1 the DHCP server for ${n}.0/24 (pool ${pool}).`),
+      topo: { devices: [routerSpec('R1', `hostname R1\ninterface g0/0\n${ipL(n + '.1', M24)}`), sw('SW1')], hosts: [{ name: 'PC1', dhcp: true }, { name: 'PC2', dhcp: true }], links: [['R1', 'g0/0', 'SW1', 'g0/1'], ['SW1', 'fa0/1', 'PC1', 'eth0'], ['SW1', 'fa0/2', 'PC2', 'eth0']] },
+      diagram: { w: 520, h: 210, nodes: { R1: [260, 40], SW1: [260, 115], PC1: [150, 180], PC2: [370, 180] } },
+      tasks: [
+        T('R1', `Huwag ipamigay ang ${n}.1 hanggang ${n}.${ex}`, `Exclude ${n}.1 to ${n}.${ex}`, `ip dhcp excluded-address ${n}.1 ${n}.${ex}`, n_ => D(n_, 'R1').dhcp.excl.some(([x, y]) => x === n + '.1' && y === `${n}.${ex}`)),
+        T('R1', `Pool <code>${pool}</code>: network ${n}.0/24, gateway ${n}.1, DNS ${dns}, domain ${dom}`, `Pool <code>${pool}</code>: network ${n}.0/24, gateway ${n}.1, DNS ${dns}, domain ${dom}`, `ip dhcp pool ${pool}\nnetwork ${n}.0 ${M24}\ndefault-router ${n}.1\ndns-server ${dns}\ndomain-name ${dom}`, n_ => { const p = D(n_, 'R1').dhcp.pools[pool]; return !!p && p.net === n + '.0' && p.gw === n + '.1' && p.dns.includes(dns) && p.domain === dom; }),
+        T('PC1', 'PC1: kumuha ng IP (DHCP)', 'PC1: get an address (DHCP)', 'ipconfig /renew', n_ => IOS.sameNet(hostIp(n_, 'PC1') || '0.0.0.0', n + '.0', M24) && IOS.ip2n(hostIp(n_, 'PC1')) > IOS.ip2n(`${n}.${ex}`)),
+        T('PC2', 'PC2: kumuha ng IP (DHCP)', 'PC2: get an address (DHCP)', 'ipconfig /renew', n_ => IOS.sameNet(hostIp(n_, 'PC2') || '0.0.0.0', n + '.0', M24)),
+        T('R1', 'Tingnan ang mga DHCP binding', 'Look at the DHCP bindings', 'end\nshow ip dhcp binding', n_ => ran(n_, 'R1', 'show ip dhcp binding'))
+      ],
+      verify: ['show ip dhcp binding', 'show ip dhcp pool']
+    };
+  });
+
+  // R1 + ISP (8.8.8.8 behind it)
+  // R1 + ISP (8.8.8.8 behind it); W = { r: R1's WAN IP, g: the ISP side }
+  const isp = (lan, W) => ({
+    devices: [routerSpec('R1', `hostname R1\ninterface g0/0\n${ipL(lan + '.1', M24)}\ninterface g0/1\n${ipL(W.r, M30)}`), routerSpec('ISP', `hostname ISP\ninterface g0/1\n${ipL(W.g, M30)}\ninterface loopback0\nip address 8.8.8.8 255.255.255.255`)],
+    hosts: [{ name: 'PC1', ip: lan + '.10', mask: M24, gw: lan + '.1' }],
+    links: [['R1', 'g0/1', 'ISP', 'g0/1'], ['R1', 'g0/0', 'PC1', 'eth0']]
+  });
+  const wan = () => { const p = pick(['203.0.113', '198.51.100']), b = R(0, 62) * 4; return { r: `${p}.${b + 2}`, g: `${p}.${b + 1}` }; };
+  // 11) PAT to the Internet (Intermediate)
+  fam('pat', 'c4l1', 'Intermediate', 'PAT papunta sa Internet', 'PAT to the Internet', c => {
+    const lan = net24(), W = wan(), w = W.r.replace(/\.\d+$/, ''), acl = R(0, 1) ? String(R(1, 99)) : pick(['NAT-LAN', 'INSIDE', 'LAN-OUT']);
+    const top = isp(lan, W);
+    const isNum = /^\d+$/.test(acl);
+    return {
+      desc: L(`Bigyan ng Internet ang LAN ${lan}.0/24 ng ${c.f} gamit ang PAT sa G0/1 (${W.r}).`, `Give the ${c.e}'s LAN ${lan}.0/24 the Internet with PAT on G0/1 (${W.r}).`),
+      topo: top, diagram: { w: 520, h: 160, nodes: { PC1: [80, 120], R1: [240, 55], ISP: [440, 55] } },
+      tasks: [
+        T('R1', `Default route papunta sa ISP (${W.g})`, `A default route to the ISP (${W.g})`, `ip route 0.0.0.0 0.0.0.0 ${W.g}`, n_ => rtVia(n_, 'R1', '0.0.0.0', W.g)),
+        T('R1', 'G0/0 = NAT inside, G0/1 = NAT outside', 'G0/0 = NAT inside, G0/1 = NAT outside', 'interface g0/0\nip nat inside\ninterface g0/1\nip nat outside', n_ => IF(n_, 'R1', 'g0/0').natIn && IF(n_, 'R1', 'g0/1').natOut),
+        T('R1', `ACL <code>${acl}</code> na pumapayag sa ${lan}.0/24`, `ACL <code>${acl}</code> permitting ${lan}.0/24`, isNum ? `access-list ${acl} permit ${lan}.0 0.0.0.255` : `ip access-list standard ${acl}\npermit ${lan}.0 0.0.0.255`, n_ => !!D(n_, 'R1').acls[acl] && IOS.aclPermits(D(n_, 'R1'), acl, { src: lan + '.10', dst: '8.8.8.8', proto: 'ip' })),
+        T('R1', 'PAT (overload) sa G0/1', 'PAT (overload) on G0/1', `ip nat inside source list ${acl} interface g0/1 overload`, n_ => D(n_, 'R1').nat.rules.some(r => r.acl === acl && r.iface === 'GigabitEthernet0/1' && r.overload)),
+        T('PC1', 'PC1 ay naka-ping sa 8.8.8.8', 'PC1 can ping 8.8.8.8', 'ping 8.8.8.8', n_ => ping(n_, 'PC1', '8.8.8.8'))
+      ],
+      verify: ['show ip nat translations', 'show ip nat statistics']
+    };
+  });
+
+  // 12) Static NAT for a server (Basic)
+  fam('snat', 'c4l1', 'Basic', 'Static NAT para sa Server', 'Static NAT for a Server', c => {
+    const lan = net24(), loc = `${lan}.${R(20, 200)}`, g = [...pick(['203.0.113', '198.51.100']).split('.'), R(0, 30) * 8], gl = `${g[0]}.${g[1]}.${g[2]}.${+g[3] + R(2, 5)}`;
+    const top = { devices: [routerSpec('R1', `hostname R1\ninterface g0/0\n${ipL(lan + '.1', M24)}\ninterface g0/1\n${ipL(`${g[0]}.${g[1]}.${g[2]}.${+g[3] + 1}`, '255.255.255.248')}\nip route 0.0.0.0 0.0.0.0 ${g[0]}.${g[1]}.${g[2]}.${+g[3] + 6}`), routerSpec('ISP', `hostname ISP\ninterface g0/1\n${ipL(`${g[0]}.${g[1]}.${g[2]}.${+g[3] + 6}`, '255.255.255.248')}`)], hosts: [{ name: 'SRV1', ip: loc, mask: M24, gw: lan + '.1' }], links: [['R1', 'g0/1', 'ISP', 'g0/1'], ['R1', 'g0/0', 'SRV1', 'eth0']] };
+    return {
+      desc: L(`Dapat maabot mula sa Internet ang server ng ${c.f} (${loc}) gamit ang public IP na ${gl}.`, `The ${c.e}'s server (${loc}) must be reachable from the Internet at the public IP ${gl}.`),
+      topo: top, diagram: { w: 520, h: 160, nodes: { SRV1: [80, 120], R1: [240, 55], ISP: [440, 55] } },
+      tasks: [
+        T('R1', 'G0/0 = NAT inside, G0/1 = NAT outside', 'G0/0 = NAT inside, G0/1 = NAT outside', 'interface g0/0\nip nat inside\ninterface g0/1\nip nat outside', n_ => IF(n_, 'R1', 'g0/0').natIn && IF(n_, 'R1', 'g0/1').natOut),
+        T('R1', `Static NAT: ${loc} ↔ ${gl}`, `Static NAT: ${loc} ↔ ${gl}`, `ip nat inside source static ${loc} ${gl}`, n_ => D(n_, 'R1').nat.rules.some(r => r.type === 'static' && r.local === loc && r.global === gl)),
+        T('ISP', `Naka-ping ang ISP sa ${gl}`, `The ISP can ping ${gl}`, `end\nping ${gl}`, n_ => ping(n_, 'ISP', gl))
+      ],
+      verify: ['show ip nat translations']
+    };
+  });
+
+  // three-LAN router for ACL labs
+  const aTop = (A1, A2, SN) => ({
+    devices: [routerSpec('R1', `hostname R1\ninterface g0/0\n${ipL(A1 + '.1', M24)}\ninterface g0/1\n${ipL(A2 + '.1', M24)}\ninterface g0/2\n${ipL(SN + '.1', M24)}`)],
+    hosts: [{ name: 'PC1', ip: A1 + '.10', mask: M24, gw: A1 + '.1' }, { name: 'PC2', ip: A2 + '.10', mask: M24, gw: A2 + '.1' }, { name: 'SERVER', ip: SN + '.100', mask: M24, gw: SN + '.1', cli: false }],
+    links: [['R1', 'g0/0', 'PC1', 'eth0'], ['R1', 'g0/1', 'PC2', 'eth0'], ['R1', 'g0/2', 'SERVER', 'eth0']]
+  });
+  const aDiag = { w: 520, h: 200, nodes: { PC1: [90, 150], PC2: [260, 170], R1: [260, 70], SERVER: [430, 150] } };
+
+  // 13) Standard ACL (Intermediate)
+  fam('acls', 'c5l4', 'Intermediate', 'Standard ACL', 'Standard ACL', c => {
+    const [A1, A2, SN] = nets(3), num = R(1, 99), named = R(0, 1) === 1, nm = pick(['BLOCK-PC2', 'NO-LAN2', 'SRV-GUARD', 'PROTECT-SRV']), id = named ? nm : String(num), whole = R(0, 1) === 1;
+    const src = whole ? `${A2}.0 0.0.0.255` : `host ${A2}.10`;
+    const cmd = named ? `ip access-list standard ${id}\ndeny ${src}\npermit any` : `access-list ${id} deny ${src}\naccess-list ${id} permit any`;
+    return {
+      desc: L(`Bawal sa SERVER ng ${c.f} ang ${whole ? `buong ${A2}.0/24` : `PC2 (${A2}.10)`}, pero ok ang lahat ng iba.`, `${whole ? `The whole ${A2}.0/24` : `PC2 (${A2}.10)`} must not reach the ${c.e}'s SERVER; everything else is fine.`),
+      topo: aTop(A1, A2, SN), diagram: aDiag,
+      tasks: [
+        T('R1', `${named ? 'Named' : 'Numbered'} standard ACL <code>${id}</code>: deny ${whole ? A2 + '.0/24' : A2 + '.10'}, permit any`, `${named ? 'Named' : 'Numbered'} standard ACL <code>${id}</code>: deny ${whole ? A2 + '.0/24' : A2 + '.10'}, permit any`, cmd, n_ => !!D(n_, 'R1').acls[id] && !IOS.aclPermits(D(n_, 'R1'), id, { src: A2 + '.10', dst: SN + '.100', proto: 'ip' }) && IOS.aclPermits(D(n_, 'R1'), id, { src: A1 + '.10', dst: SN + '.100', proto: 'ip' })),
+        T('R1', 'I-apply palabas (out) sa G0/2, malapit sa SERVER', 'Apply it outbound on G0/2, near the SERVER', `interface g0/2\nip access-group ${id} out`, n_ => IF(n_, 'R1', 'g0/2').aclOut === id),
+        T('PC1', `PC1 ay naka-ping pa rin sa SERVER (${SN}.100)`, `PC1 can still ping the SERVER (${SN}.100)`, `ping ${SN}.100`, n_ => ping(n_, 'PC1', SN + '.100') && !ping(n_, 'PC2', SN + '.100')),
+        T('PC2', `PC2 ay naka-ping pa rin sa PC1 (${A1}.10)`, `PC2 can still ping PC1 (${A1}.10)`, `ping ${A1}.10`, n_ => ping(n_, 'PC2', A1 + '.10'))
+      ],
+      verify: ['show access-lists', 'show ip interface g0/2']
+    };
+  });
+
+  // 14) Extended ACL (Advanced)
+  fam('acle', 'c5l4', 'Advanced', 'Extended ACL', 'Extended ACL', c => {
+    const [A1, A2, SN] = nets(3), num = R(100, 199), named = R(0, 1) === 1, id = named ? pick(['WEB-ONLY', 'SRV-POLICY', 'LAN1-IN', 'FILTER-IN']) : String(num), https = R(0, 1) === 1;
+    const p = https ? 443 : 80, L1 = `${A1}.0 0.0.0.255`;
+    const lines = [`permit tcp ${L1} host ${SN}.100 eq ${p}`, `deny ip ${L1} host ${SN}.100`, 'permit ip any any'];
+    const cmd = named ? `ip access-list extended ${id}\n${lines.join('\n')}` : lines.map(l => `access-list ${id} ${l}`).join('\n');
+    return {
+      desc: L(`Mula sa ${A1}.0/24 ng ${c.f}, ${https ? 'HTTPS (TCP 443)' : 'HTTP (TCP 80)'} lang ang pwede papunta sa SERVER; ok ang lahat ng iba.`, `From the ${c.e}'s ${A1}.0/24, only ${https ? 'HTTPS (TCP 443)' : 'HTTP (TCP 80)'} may reach the SERVER; everything else is fine.`),
+      topo: aTop(A1, A2, SN), diagram: aDiag,
+      tasks: [
+        T('R1', `Extended ACL <code>${id}</code>: permit TCP ${p} sa server, deny ang iba papunta sa server, permit ang lahat`, `Extended ACL <code>${id}</code>: permit TCP ${p} to the server, deny the rest to the server, permit everything else`, cmd, n_ => { const d = D(n_, 'R1'); return !!d.acls[id] && IOS.aclPermits(d, id, { src: A1 + '.10', dst: SN + '.100', proto: 'tcp', dport: p }) && !IOS.aclPermits(d, id, { src: A1 + '.10', dst: SN + '.100', proto: 'icmp' }) && IOS.aclPermits(d, id, { src: A1 + '.10', dst: A2 + '.10', proto: 'icmp' }); }),
+        T('R1', 'I-apply papasok (in) sa G0/0, malapit sa pinanggalingan', 'Apply it inbound on G0/0, near the source', `interface g0/0\nip access-group ${id} in`, n_ => IF(n_, 'R1', 'g0/0').aclIn === id),
+        T('PC1', `Gumagana ang ${https ? 'HTTPS' : 'HTTP'} ng PC1 sa server; bawal ang ping`, `PC1's ${https ? 'HTTPS' : 'HTTP'} to the server works; ping is blocked`, `ping ${A2}.10`, n_ => ping(n_, 'PC1', SN + '.100', 'tcp', p) && !ping(n_, 'PC1', SN + '.100') && ping(n_, 'PC1', A2 + '.10'))
+      ],
+      verify: ['show access-lists']
+    };
+  });
+
+  // 15) SSH (Intermediate)
+  fam('ssh', 'c5l2', 'Intermediate', 'SSH sa Router', 'SSH on the Router', c => {
+    const hn = `${pick(HNP)}-R${R(1, 9)}`, dom = pick(['ccna.lab', 'office.local', 'corp.ph', 'lan.local', 'net.ph']), un = pick(['netadmin', 'itops', 'admin', 'noc', 'support', 'engr']), sec = pw(), bits = pick([1024, 2048, 4096].filter(b => b >= 1024)), to = R(3, 15);
+    return {
+      desc: L(`I-secure ang remote access sa router ng ${c.f}: SSH version 2 lang, may local user.`, `Secure remote access to the ${c.e}'s router: SSH version 2 only, with a local user.`),
+      topo: { devices: [routerSpec('R1', 'hostname R1')] },
+      tasks: [
+        T('R1', `Hostname <code>${hn}</code> at domain <code>${dom}</code>`, `Hostname <code>${hn}</code> and domain <code>${dom}</code>`, `hostname ${hn}\nip domain-name ${dom}`, n_ => D(n_, 'R1').hostname === hn && D(n_, 'R1').domain === dom),
+        T('R1', `User <code>${un}</code>, privilege 15, secret <code>${sec}</code>`, `User <code>${un}</code>, privilege 15, secret <code>${sec}</code>`, `username ${un} privilege 15 secret ${sec}`, n_ => { const u = D(n_, 'R1').users[un]; return !!u && u.secret === sec && u.priv === 15; }),
+        T('R1', `RSA key na ${bits} bits`, `An RSA key of ${bits} bits`, `crypto key generate rsa modulus ${bits}`, n_ => D(n_, 'R1').ssh.keys >= bits),
+        T('R1', 'SSH version 2', 'SSH version 2', 'ip ssh version 2', n_ => D(n_, 'R1').ssh.ver === 2),
+        T('R1', `VTY 0 4: login local, SSH lang, exec-timeout ${to} min`, `VTY 0 4: login local, SSH only, exec-timeout ${to} min`, `line vty 0 4\nlogin local\ntransport input ssh\nexec-timeout ${to} 0`, n_ => { const l = D(n_, 'R1').lines.vty; return l.login === 'local' && l.transport === 'ssh' && l.execTimeout && l.execTimeout[0] === to; })
+      ],
+      verify: ['show ip ssh', 'show running-config | section line vty']
+    };
+  });
+
+  // 16) Port security (Intermediate)
+  fam('psec', 'c5l10', 'Intermediate', 'Port Security', 'Port Security', c => {
+    const v = vlans(1)[0], mx = R(1, 4), vio = pick(['shutdown', 'restrict', 'protect']), sticky = R(0, 1) === 1, port = R(1, 12), n = net24();
+    return {
+      desc: L(`I-lock ang Fa0/${port} ng ${c.f}: hanggang ${mx} MAC, violation ${vio}${sticky ? ', sticky' : ''}.`, `Lock the ${c.e}'s Fa0/${port}: up to ${mx} MAC${mx > 1 ? 's' : ''}, violation ${vio}${sticky ? ', sticky' : ''}.`),
+      topo: { devices: [sw('SW1', `hostname SW1\nvlan ${v}`)], hosts: [{ name: 'PC1', ip: n + '.10', mask: M24 }], links: [['SW1', 'fa0/' + port, 'PC1', 'eth0']] },
+      diagram: { w: 420, h: 160, nodes: { SW1: [210, 50], PC1: [210, 130] } },
+      tasks: [
+        T('SW1', `Fa0/${port}: access, VLAN ${v}`, `Fa0/${port}: access, VLAN ${v}`, `interface fa0/${port}\nswitchport mode access\nswitchport access vlan ${v}`, n_ => acc(n_, 'SW1', 'fa0/' + port, v)),
+        T('SW1', 'I-on ang port security', 'Turn on port security', `interface fa0/${port}\nswitchport port-security`, n_ => IF(n_, 'SW1', 'fa0/' + port).ps.on),
+        T('SW1', `Maximum ${mx}, violation ${vio}${sticky ? ', sticky MAC' : ''}`, `Maximum ${mx}, violation ${vio}${sticky ? ', sticky MACs' : ''}`, `interface fa0/${port}\nswitchport port-security maximum ${mx}\nswitchport port-security violation ${vio}${sticky ? '\nswitchport port-security mac-address sticky' : ''}`, n_ => { const p = IF(n_, 'SW1', 'fa0/' + port).ps; return p.max === mx && p.viol === vio && !!p.sticky === sticky; }),
+        T('SW1', 'I-verify ang port security', 'Verify port security', 'end\nshow port-security', n_ => ran(n_, 'SW1', 'show port-security'))
+      ],
+      verify: ['show port-security', `show port-security interface fa0/${port}`]
+    };
+  });
+
+  // 17) Router-on-a-stick (Intermediate)
+  fam('roas', 'c7l4', 'Intermediate', 'Router-on-a-Stick', 'Router-on-a-Stick', c => {
+    const V = vlans(2), Nm = pickN(DEPN, 2), [a, b] = nets(2);
+    const swc = `hostname SW1\n${V.map((v, i) => `vlan ${v}\nname ${Nm[i]}`).join('\n')}\n${V.map((v, i) => `interface fa0/${i + 1}\nswitchport mode access\nswitchport access vlan ${v}`).join('\n')}`;
+    const N2 = [a, b];
+    return {
+      desc: L(`Pag-usapin ang VLAN ${V[0]} (${Nm[0]}) at VLAN ${V[1]} (${Nm[1]}) ng ${c.f} sa pamamagitan ng R1.`, `Let the ${c.e}'s VLAN ${V[0]} (${Nm[0]}) and VLAN ${V[1]} (${Nm[1]}) talk through R1.`),
+      topo: { devices: [routerSpec('R1', 'hostname R1'), sw('SW1', swc)], hosts: N2.map((x, i) => ({ name: 'PC' + (i + 1), ip: x + '.10', mask: M24, gw: x + '.1' })), links: [['R1', 'g0/0', 'SW1', 'g0/1'], ['SW1', 'fa0/1', 'PC1', 'eth0'], ['SW1', 'fa0/2', 'PC2', 'eth0']] },
+      diagram: { w: 520, h: 210, nodes: { R1: [260, 40], SW1: [260, 115], PC1: [150, 180], PC2: [370, 180] } },
+      tasks: [
+        T('SW1', 'SW1 G0/1: trunk papunta sa R1', 'SW1 G0/1: trunk to R1', 'interface g0/1\nswitchport mode trunk', n_ => mode(n_, 'SW1', 'g0/1') === 'trunk'),
+        T('R1', 'R1 G0/0: naka-enable', 'R1 G0/0: enabled', 'interface g0/0\nno shutdown', n_ => !IF(n_, 'R1', 'g0/0').shutdown),
+        ...V.map((v, i) => T('R1', `G0/0.${v}: dot1Q ${v}, ${N2[i]}.1/24`, `G0/0.${v}: dot1Q ${v}, ${N2[i]}.1/24`, `interface g0/0.${v}\nencapsulation dot1Q ${v}\nip address ${N2[i]}.1 ${M24}`, n_ => IF(n_, 'R1', 'g0/0.' + v)?.encap === v && ipIs(n_, 'R1', 'g0/0.' + v, N2[i] + '.1', M24))),
+        T('PC1', `PC1 ay naka-ping sa PC2 (${b}.10)`, `PC1 can ping PC2 (${b}.10)`, `ping ${b}.10`, n_ => ping(n_, 'PC1', b + '.10'))
+      ],
+      verify: ['show ip interface brief', 'show interfaces trunk']
+    };
+  });
+
+  // 18) Layer 3 switch SVIs (Intermediate)
+  fam('svi', 'c7l4', 'Intermediate', 'Inter-VLAN sa Layer 3 Switch', 'Inter-VLAN on a Layer 3 Switch', c => {
+    const V = vlans(2), Nm = pickN(DEPN, 2), N2 = nets(2);
+    return {
+      desc: L(`Iisang multilayer switch (DSW1) ang nasa ${c.f}. Mag-route sa VLAN ${V[0]} at VLAN ${V[1]} gamit ang SVI.`, `The ${c.e} has one multilayer switch (DSW1). Route between VLAN ${V[0]} and VLAN ${V[1]} with SVIs.`),
+      topo: { devices: [sw('DSW1', 'hostname DSW1', 'l3switch')], hosts: N2.map((x, i) => ({ name: 'PC' + (i + 1), ip: x + '.10', mask: M24, gw: x + '.1' })), links: [['DSW1', 'g1/0/1', 'PC1', 'eth0'], ['DSW1', 'g1/0/2', 'PC2', 'eth0']] },
+      diagram: { w: 520, h: 180, nodes: { DSW1: [260, 50], PC1: [150, 140], PC2: [370, 140] } },
+      tasks: [
+        ...V.map((v, i) => T('DSW1', `VLAN ${v} <code>${Nm[i]}</code>; G1/0/${i + 1} access sa VLAN ${v}`, `VLAN ${v} <code>${Nm[i]}</code>; G1/0/${i + 1} access in VLAN ${v}`, `vlan ${v}\nname ${Nm[i]}\ninterface g1/0/${i + 1}\nswitchport mode access\nswitchport access vlan ${v}`, n_ => hasVlan(n_, 'DSW1', v, Nm[i]) && acc(n_, 'DSW1', 'g1/0/' + (i + 1), v))),
+        T('DSW1', 'I-enable ang IP routing', 'Turn on IP routing', 'ip routing', n_ => D(n_, 'DSW1').ipRouting),
+        ...V.map((v, i) => T('DSW1', `SVI VLAN ${v} = ${N2[i]}.1/24`, `SVI VLAN ${v} = ${N2[i]}.1/24`, `interface vlan ${v}\nip address ${N2[i]}.1 ${M24}\nno shutdown`, n_ => ipIs(n_, 'DSW1', 'vlan' + v, N2[i] + '.1', M24))),
+        T('PC1', `PC1 ay naka-ping sa PC2 (${N2[1]}.10)`, `PC1 can ping PC2 (${N2[1]}.10)`, `ping ${N2[1]}.10`, n_ => ping(n_, 'PC1', N2[1] + '.10'))
+      ],
+      verify: ['show ip route', 'show ip interface brief']
+    };
+  });
+
+  // 19) NTP and syslog (Basic)
+  const LV = ['emergencies', 'alerts', 'critical', 'errors', 'warnings', 'notifications', 'informational', 'debugging'];
+  fam('ntp', 'c4l2', 'Basic', 'NTP at Syslog', 'NTP and Syslog', c => {
+    const n = `10.${R(0, 254)}.${R(0, 254)}`, ntp = n + '.2', sys = `${n}.${R(10, 250)}`, lv = pick(LV.slice(2, 7));
+    return {
+      desc: L(`Itama ang oras ng R1 ng ${c.f} (NTP) at ipadala ang mga log sa syslog server ${sys}.`, `Set the ${c.e}'s R1 clock (NTP) and send its logs to the syslog server ${sys}.`),
+      topo: { devices: [routerSpec('R1', `hostname R1\ninterface g0/0\n${ipL(n + '.1', M24)}`), routerSpec('NTPSRV', `hostname NTPSRV\ninterface g0/0\n${ipL(ntp, M24)}\nntp master 2`)], links: [['R1', 'g0/0', 'NTPSRV', 'g0/0']] },
+      diagram: { w: 520, h: 130, nodes: { R1: [150, 55], NTPSRV: [370, 55] } },
+      tasks: [
+        T('R1', 'Time zone PHT +8', 'Time zone PHT +8', 'clock timezone PHT 8', n_ => D(n_, 'R1').tz?.name === 'PHT' && D(n_, 'R1').tz?.off === '8'),
+        T('R1', `NTP server ${ntp}; synchronized ang R1`, `NTP server ${ntp}; R1 is synchronized`, `ntp server ${ntp}`, n_ => D(n_, 'R1').ntp.servers.some(s => s.ip === ntp) && IOS.ntpSynced(n_, D(n_, 'R1')).ok),
+        T('R1', 'Timestamp na may milliseconds sa mga log', 'Log timestamps with milliseconds', 'service timestamps log datetime msec', n_ => D(n_, 'R1').svcTs),
+        T('R1', `Syslog server ${sys}, trap level ${lv}`, `Syslog server ${sys}, trap level ${lv}`, `logging host ${sys}\nlogging trap ${lv}`, n_ => D(n_, 'R1').logging.hosts.includes(sys) && D(n_, 'R1').logging.trap === lv)
+      ],
+      verify: ['show ntp status', 'show logging']
+    };
+  });
+
+  // 20) HSRP (Intermediate)
+  fam('hsrp', 'c3l5', 'Intermediate', 'HSRP Gateway', 'HSRP Gateway', c => {
+    const n = net24(), g = R(1, 255), pr = R(101, 250), vip = n + '.' + pick([1, 254, 250]), ip1 = n + '.' + R(2, 9), ip2 = n + '.' + R(10, 19), act = pick(['R1', 'R2']), stb = act === 'R1' ? 'R2' : 'R1';
+    return {
+      desc: L(`Dalawang gateway router ang ${c.f}. Gumawa ng HSRP group ${g} na may virtual IP ${vip}; ${act} ang Active.`, `The ${c.e} has two gateway routers. Make HSRP group ${g} with virtual IP ${vip}; ${act} is Active.`),
+      topo: { devices: [routerSpec('R1', `hostname R1\ninterface g0/0\n${ipL(ip1, M24)}`), routerSpec('R2', `hostname R2\ninterface g0/0\n${ipL(ip2, M24)}`), sw('SW1')], hosts: [{ name: 'PC1', ip: n + '.100', mask: M24, gw: vip }], links: [['R1', 'g0/0', 'SW1', 'g0/1'], ['R2', 'g0/0', 'SW1', 'g0/2'], ['SW1', 'fa0/1', 'PC1', 'eth0']] },
+      diagram: { w: 520, h: 200, nodes: { R1: [140, 45], R2: [380, 45], SW1: [260, 120], PC1: [260, 180] } },
+      tasks: [
+        T(act, `${act}: group ${g}, VIP ${vip}, priority ${pr}, preempt`, `${act}: group ${g}, VIP ${vip}, priority ${pr}, preempt`, `interface g0/0\nstandby ${g} ip ${vip}\nstandby ${g} priority ${pr}\nstandby ${g} preempt`, n_ => { const s = IF(n_, act, 'g0/0').standby[String(g)]; return !!s && s.ip === vip && s.prio === pr && s.preempt; }),
+        T(stb, `${stb}: group ${g}, VIP ${vip}`, `${stb}: group ${g}, VIP ${vip}`, `interface g0/0\nstandby ${g} ip ${vip}`, n_ => IF(n_, stb, 'g0/0').standby[String(g)]?.ip === vip),
+        T(act, `${act} = Active, ${stb} = Standby`, `${act} = Active, ${stb} = Standby`, 'end\nshow standby brief', n_ => IOS.hsrpState(n_, D(n_, act), 'GigabitEthernet0/0', String(g))?.state === 'Active' && IOS.hsrpState(n_, D(n_, stb), 'GigabitEthernet0/0', String(g))?.state === 'Standby'),
+        T('PC1', `PC1 ay naka-ping sa virtual IP (${vip})`, `PC1 can ping the virtual IP (${vip})`, `ping ${vip}`, n_ => ping(n_, 'PC1', vip))
+      ],
+      verify: ['show standby brief']
+    };
+  });
+
+  window.LABS_GEN = made;
 })();
 
 ;
@@ -13886,7 +14399,7 @@ interface g0/0.10
     const runs = ((S.exam && S.exam.runs) || []).slice(-10);
     const designs = Object.values(S.designs || {}).length;
     const ch = window.CURRICULUM.map(c => Math.round(100 * c.lessons.filter(l => S.done && S.done[l.id]).length / c.lessons.length));
-    return { v: 1, id: u.id, name: u.name, user: u.user, role: u.role, at: Date.now(), last: u.last, lessons: done, lessonsTotal: ALL.length, ch, quizAvg, quizN: quizVals.length, labs: labsDone, labsTotal: Object.keys(window.LABS).length, runs, best: S.exam ? S.exam.best : null, sn: S.sn || null, designs, missions: Object.keys(S.missions || {}).filter(k => S.missions[k]).length, ...(u.ref ? { ref: u.ref } : {}), ...(window.CERT ? { ready: (() => { try { return CERT.readiness(S).score; } catch (e) { return undefined; } })() } : {}), created: u.created || null, dev: devName() };
+    return { v: 1, id: u.id, name: u.name, user: u.user, role: u.role, at: Date.now(), last: u.last, lessons: done, lessonsTotal: ALL.length, ch, quizAvg, quizN: quizVals.length, labs: labsDone, labsTotal: Object.values(window.LABS).filter(l => !l.gen).length, /* v2.23: the 1800 generated practice labs do not raise the bar */ runs, best: S.exam ? S.exam.best : null, sn: S.sn || null, designs, missions: Object.keys(S.missions || {}).filter(k => S.missions[k]).length, ...(u.ref ? { ref: u.ref } : {}), ...(window.CERT ? { ready: (() => { try { return CERT.readiness(S).score; } catch (e) { return undefined; } })() } : {}), created: u.created || null, dev: devName() };
   }
   const encode = s => 'CCNA1:' + btoa(unescape(encodeURIComponent(JSON.stringify(s))));
   const decode = t => { t = String(t).trim(); if (!t.startsWith('CCNA1:')) throw new Error('bad'); const o = JSON.parse(decodeURIComponent(escape(atob(t.slice(6))))); if (!o || !o.name || o.v !== 1) throw new Error('bad'); return o; };
@@ -14967,7 +15480,7 @@ interface g0/0.10
   // mini: Mini exam questions; subnetDay: Subnetting Trainer questions a day; ai / auto: per month
   // v2.22: the Lab Simulator (every level), Lab Challenges and Designer Missions are unlimited on every plan
   const TL = {
-    free: { lv: ['Basic', 'Intermediate', 'Advanced'], labs: U, challenges: U, mini: 10, designs: 1, devices: 10, mLv: null, missions: U, subnetDay: 3, ai: 1, auto: 0, planWeeks: 4, fullKey: false, exam: false, extras: false, cert: 0 },
+    free: { lv: ['Basic', 'Intermediate', 'Advanced'], labs: U, challenges: U, mini: 10, designs: 1, devices: 10, mLv: null, missions: U, subnetDay: 3, ai: 1, auto: 2, planWeeks: 4, fullKey: false, exam: false, extras: false, cert: 0 },
     ess: { lv: ['Basic', 'Intermediate', 'Advanced'], labs: U, challenges: U, mini: 30, designs: 10, devices: 20, mLv: null, missions: U, subnetDay: U, ai: 20, auto: 10, planWeeks: 12, fullKey: true, exam: false, extras: true, cert: 0 },
     pro: { lv: ['Basic', 'Intermediate', 'Advanced'], labs: U, challenges: U, mini: 30, designs: 50, devices: 100, mLv: null, missions: U, subnetDay: U, ai: 200, auto: 100, planWeeks: 12, fullKey: true, exam: false, extras: true, cert: 1 },
     prem: { lv: ['Basic', 'Intermediate', 'Advanced'], labs: U, challenges: U, mini: 30, designs: U, devices: U, mLv: null, missions: U, subnetDay: U, ai: U, auto: U, planWeeks: 12, fullKey: true, exam: true, extras: true, cert: 2 }
@@ -16198,7 +16711,7 @@ interface g0/0.10
     if (typeof s.ready === 'number') return s.ready;
     const runs = (s.runs || []).filter(r => r && r.n && !r.retry).slice(-3);
     const ex = runs.length ? runs.reduce((a, r) => a + r.right / r.n, 0) / runs.length * Math.min(1, runs.reduce((a, r) => a + r.n, 0) / 100) : 0;
-    const less = s.lessonsTotal ? s.lessons / s.lessonsTotal : 0, lab = s.labsTotal ? (s.labs || []).length / s.labsTotal : 0, sn = s.sn && s.sn.total ? s.sn.right / s.sn.total * Math.min(1, s.sn.total / 40) : 0;
+    const less = s.lessonsTotal ? s.lessons / s.lessonsTotal : 0, lab = s.labsTotal ? Math.min(1, (s.labs || []).length / s.labsTotal) : 0, sn = s.sn && s.sn.total ? s.sn.right / s.sn.total * Math.min(1, s.sn.total / 40) : 0;
     return Math.round(30 * less + 15 * lab + 45 * ex + 10 * sn);
   };
   function rankCard(rows) {
@@ -16676,7 +17189,7 @@ interface g0/0.10
     d._wan = wan;
     return L.join('\n');
   }
-  function sohoWan(D, d) { sohoCfg(D, d); return d._wan; }
+  function sohoWan(D, d) { sohoCfg(D, d); return d._wan || (d.cfg.wan !== 'static' && d._wanD) || null; }
   function baseCfg(d, D) {
     const k = K[d.k]; if (k.soho && D) return sohoCfg(D, d);
     const L = [`hostname ${d.id}`];
@@ -16702,13 +17215,30 @@ interface g0/0.10
     return { ok: true, len };
   }
   function usedPorts(D, id) { const s = new Set(); for (const l of D.links) { if (l.a === id) s.add(l.ai); if (l.b === id) s.add(l.bi); } return s; }
-  function pickPort(D, id, t, peerK) {
+  // v2.23: is there a gateway (router, L3 switch, firewall, ISP or a TP-Link in router mode) on the L2 side of `from`, not counting `self`?
+  function upGw(D, from, self) {
+    const seen = new Set([self]), q = [from];
+    while (q.length) { const x = q.shift(); if (seen.has(x)) continue; seen.add(x); const d = D.devs[x]; if (!d) continue; const k = K[d.k];
+      if (k.isp || k.fw || (k.ios === 'router' && !k.host && !k.soho) || (k.l3 && k.l2)) return true;
+      if (k.soho && d.cfg.mode !== 'ap') return true;
+      if (k.host || k.note) continue;
+      for (const l of D.links) { if (l.a === x) q.push(l.b); else if (l.b === x) q.push(l.a); } }
+    return false;
+  }
+  function pickPort(D, id, t, peerK, peerId) {
     const d = D.devs[id], k = K[d.k], used = usedPorts(D, id);
     if (k.note) return { err: (__EN?"A text note can't be cabled.":'Hindi kinakabitan ng cable ang text note.') };
     if (peerK && K[peerK].note) return { err: (__EN?"A text note can't be cabled.":'Hindi kinakabitan ng cable ang text note.') };
     if (k.soho) {
       if (t !== 'copper') return { err: (__EN?`${d.label}: the ${k.n} only has copper (Ethernet) ports.`:`${d.label}: copper (Ethernet) lang ang port ng ${k.n}.`) };
-      const wanPeer = peerK && (K[peerK].isp || (K[peerK].l3 && !K[peerK].soho && !K[peerK].l2)) && d.cfg.mode !== 'ap';
+      let wanPeer = peerK && (K[peerK].isp || (K[peerK].l3 && !K[peerK].soho && !K[peerK].l2)) && d.cfg.mode !== 'ap';
+      // v2.23: a router-mode TP-Link cabled to a switch (or to another TP-Link router) that already leads to a gateway takes it on its WAN port
+      if (!wanPeer && peerId && D.devs[peerId] && d.cfg.mode !== 'ap' && !used.has('GigabitEthernet0/0') && !K[peerK].host) {
+        const pk = K[peerK];
+        if (pk.soho) wanPeer = D.devs[peerId].cfg.mode === 'ap' ? upGw(D, peerId, id) : usedPorts(D, peerId).has('GigabitEthernet0/0');
+        else if (!pk.isp && !pk.fw && pk.ios !== 'router' && !(pk.l3 && pk.l2)) wanPeer = upGw(D, peerId, id);
+        else if (pk.l3 && pk.l2) wanPeer = true;
+      }
       if (wanPeer) return used.has('GigabitEthernet0/0') ? { err: (__EN?`${d.label}: the WAN port already has a cable.`:`${d.label}: may cable na ang WAN port.`) } : { p: 'GigabitEthernet0/0' };
       const lan = ['FastEthernet0/1', 'FastEthernet0/2', 'FastEthernet0/3', 'FastEthernet0/4', ...(d.cfg.mode === 'ap' ? ['GigabitEthernet0/0'] : [])].filter(p => !used.has(p));
       return lan.length ? { p: lan[0] } : { err: (__EN?`${d.label}: all 4 LAN ports are in use. Use Wi-Fi or add a switch.`:`${d.label}: puno na ang 4 na LAN port. Gumamit ng Wi-Fi o magdagdag ng switch.`) };
@@ -16756,6 +17286,14 @@ interface g0/0.10
       const d = net.devs[e.d]; if (!d) continue;
       if (e.g) guiExec(net, d, e.g); else { IOS.exec(net, d, e.c); }
       IOS.vtpSync(net);
+    }
+    // v2.23: a TP-Link in router mode whose WAN is cabled to an office LAN (not the ISP) gets its WAN IP by DHCP from upstream
+    const dw = Object.values(D.devs).filter(d => K[d.k].soho && d.cfg.mode !== 'ap' && d.cfg.wan !== 'static' && net.devs[d.id] && !net.devs[d.id].ifs['GigabitEthernet0/0'].ip && D.links.some(l => (l.a === d.id && l.ai === 'GigabitEthernet0/0') || (l.b === d.id && l.bi === 'GigabitEthernet0/0')));
+    for (const d of dw) d._wanD = null;
+    for (let pass = 0; pass < 4 && dw.some(d => !d._wanD); pass++) for (const d of dw) {
+      if (d._wanD) continue; const r = IOS.dhcpIf(net, d.id, 'GigabitEthernet0/0'); if (!r) continue;
+      d._wanD = { ip: r.ip, mask: r.mask, gw: r.gw, dhcp: true };
+      guiExec(net, net.devs[d.id], ['interface GigabitEthernet0/0', 'ip nat outside', 'no shutdown', 'exit', `ip route 0.0.0.0 0.0.0.0 ${r.gw}`, 'access-list 1 permit any', 'ip nat inside source list 1 interface GigabitEthernet0/0 overload']);
     }
     for (const d of Object.values(D.devs)) if (K[d.k].host && d.cfg.dhcp && net.hosts[d.id]) {
       const out = IOS.pcExec(net, net.hosts[d.id], 'ipconfig /renew');
@@ -16906,8 +17444,8 @@ interface g0/0.10
     return 254;
   }
   function addLink(D, a, b, t) {
-    const pa = pickPort(D, a, t, D.devs[b].k); if (pa.err) return { err: pa.err };
-    const pb = pickPort(D, b, t, D.devs[a].k); if (pb.err) return { err: pb.err };
+    const pa = pickPort(D, a, t, D.devs[b].k, b); if (pa.err) return { err: pa.err };
+    const pb = pickPort(D, b, t, D.devs[a].k, a); if (pb.err) return { err: pb.err };
     const l = { id: uid(), a, ai: pa.p, b, bi: pb.p, t }; D.links.push(l);
     const i = linkInfo(D, l); if (!i.ok) { D.links.pop(); return { err: (__EN?`${i.len} m: copper is over 100 m.`:`${i.len} m: lampas sa 100 m ang copper.`) }; }
     return { l, len: i.len };
@@ -17128,10 +17666,10 @@ interface g0/0.10
     return out;
   }
   const deptDefAcc = id => id === 'guest' ? 'self' : id === 'hr' || id === 'acct' ? 'it' : 'all';
-  // may department a and department b talk to each other? (both sides' rules must allow it)
+  // may department a start a connection to department b? (v2.23: the wizard's answers can be one way)
   function deptAllows(L, a, b) {
     if (!L || a === b) return true; const A = L.find(x => x.id === a), Bd = L.find(x => x.id === b); if (!A || !Bd) return true;
-    if (L.mx) { const v = L.mx[pairKey(a, b)]; return v != null ? !!v : !(a === 'guest' || b === 'guest'); } // wizard: yes unless you said no (Guest is kept apart)
+    if (L.mx) { const d = L.mx[a + '>' + b]; if (d != null) return !!d; const v = L.mx[pairKey(a, b)]; return v != null ? !!v : !(a === 'guest' || b === 'guest'); } // wizard: yes unless you said no (Guest is kept apart); v2.23: an answer can be one way (a>b)
     const ok = (to, from) => to.acc === 'all' || (to.acc === 'it' && from.id === 'it');
     return ok(Bd, A) && ok(A, Bd);
   }
@@ -17151,10 +17689,14 @@ interface g0/0.10
     const roomOf = d => rooms.find(r => d.x >= r[0] && d.x <= r[0] + r[2] && d.y >= r[1] && d.y <= r[1] + r[3]);
     const todo = []; let n = 0;
     for (const d of Object.values(D.devs)) {
-      if (!(isEnd(d) || (K[d.k].ap && !K[d.k].soho))) continue;
+      if (!(isEnd(d) || (K[d.k].ap && !(K[d.k].soho && D.devs && Object.values(D.devs).filter(o => K[o.k].soho).length < 2)))) continue;
       if (user.some(x => x.id === d.cfg.dept)) continue;
+      // v2.23: the department's name in the device's label ("ADMIN (WIFI)", "ISMD (USERS)") wins
+      const nm = v => ' ' + String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+      const byName = user.find(x => nm(x.n).trim() && nm(d.label).includes(nm(x.n)));
+      if (byName) { d.cfg.dept = byName.id; n++; continue; }
       const r = roomOf(d), m = r && user.find(x => DPREF[x.id] && DPREF[x.id].test(r[4]));
-      if (m) { d.cfg.dept = m.id; n++; } else todo.push(d);
+      if (m) { d.cfg.dept = m.id; n++; } else if (!K[d.k].soho) todo.push(d);
     }
     if (!todo.length) return n;
     const pool = user.length > 1 ? user.filter(x => x.id !== 'guest') : user;
@@ -17321,6 +17863,7 @@ interface g0/0.10
     }
     const isp = of('isp')[0], cores = devs.length ? byDist(isp || devs[0].id, of('core', 'l3')) : [], routers = of('router', 'router8'), fws = of('firewall');
     const sohos = of('soho'), gsoho = !!(sohos.length && !cores.length && !routers.length && !fws.length);
+    if (gsoho && opt && opt.split === 'router' && opt.depts && sohos.length >= 2) return autoDesignSoho(D, R, opt, { devs, of, Lb, log, byDist, isp: of('isp')[0], sohos });
     const access = of('managed', 'poe', 'smart', 'unmanaged', 'hub'), aps = [...(gsoho ? [sohos[0]] : sohos), ...of('ap', 'apout')], ipss = of('ips');
     const hosts = devs.filter(d => K[d.k].host && bk(d.k) !== 'lb').map(d => d.id), lbs = of('lb');
     if (gsoho) { const c = D.devs[sohos[0]].cfg; c.mode = 'router'; c.wan = 'auto'; c.dhcp = true; if (!c.psk) c.psk = 'ccna2026'; }
@@ -17338,12 +17881,17 @@ interface g0/0.10
     const deptR = !!(DL && G && !gsoho && !gl3 && K[D.devs[G].k].ios === 'router' && !K[D.devs[G].k].fw && sws.length && allCli);   // router-on-a-stick
     const deptOk = !!(DL && G && !gsoho && allCli && (gl3 || deptR));
     const useVlans = (gl3 && allCli) || deptOk;
-    if (DL) { D.depts = Object.assign({}, D.depts, { applied: deptOk }); if (!deptOk) R.notes.push(__EN ? `Departments not split into VLANs: ${!G ? 'there is no router or Layer 3 switch' : gsoho ? 'a TP-Link Wi-Fi router cannot do VLANs' : !allCli ? 'every switch must be a Managed / PoE switch (Unmanaged and Smart switches cannot carry the VLANs)' : bk(D.devs[G].k) === 'firewall' ? 'add a router or Layer 3 switch behind the firewall' : 'add a switch between the router and the devices'}. The tags and zones stay.` : `Hindi nahati sa VLAN ang mga department: ${!G ? 'walang router o Layer 3 switch' : gsoho ? 'hindi kaya ng TP-Link Wi-Fi router ang VLAN' : !allCli ? 'dapat Managed / PoE switch ang lahat (hindi kaya ng Unmanaged at Smart switch ang VLAN)' : bk(D.devs[G].k) === 'firewall' ? 'maglagay ng router o Layer 3 switch sa likod ng firewall' : 'maglagay ng switch sa pagitan ng router at ng mga device'}. Nananatili ang tags at zones.`); }
-    const dvOf = h => { const d = D.devs[h]; if (isSrvK(d.k) || isInfra(d)) return 'srv'; if (DL.some(x => x.id === d.cfg.dept && !x.srv)) return d.cfg.dept; const nb = Object.values(D.devs).filter(o => o.id !== h && DL.some(x => x.id === (o.cfg || {}).dept && !x.srv)).sort((a, b) => dist(a, d) - dist(b, d))[0]; d.cfg.dept = nb ? nb.cfg.dept : DL.find(x => !x.srv).id; return d.cfg.dept; };
+    if (DL) { D.depts = Object.assign({}, D.depts, { applied: deptOk, split: null }); if (!deptOk) R.notes.push(__EN ? `Departments not split into VLANs: ${!G ? 'there is no router or Layer 3 switch' : gsoho ? 'a TP-Link Wi-Fi router cannot do VLANs' : !allCli ? 'every switch must be a Managed / PoE switch (Unmanaged and Smart switches cannot carry the VLANs)' : bk(D.devs[G].k) === 'firewall' ? 'add a router or Layer 3 switch behind the firewall' : 'add a switch between the router and the devices'}. The tags and zones stay.` : `Hindi nahati sa VLAN ang mga department: ${!G ? 'walang router o Layer 3 switch' : gsoho ? 'hindi kaya ng TP-Link Wi-Fi router ang VLAN' : !allCli ? 'dapat Managed / PoE switch ang lahat (hindi kaya ng Unmanaged at Smart switch ang VLAN)' : bk(D.devs[G].k) === 'firewall' ? 'maglagay ng router o Layer 3 switch sa likod ng firewall' : 'maglagay ng switch sa pagitan ng router at ng mga device'}. Nananatili ang tags at zones.`); }
+    const dvOf = h => { const d = D.devs[h]; if (isSrvK(d.k) || (isInfra(d) && !(K[d.k].soho && d.cfg.mode === 'ap'))) return 'srv'; if (DL.some(x => x.id === d.cfg.dept && !x.srv)) return d.cfg.dept; const nb = Object.values(D.devs).filter(o => o.id !== h && DL.some(x => x.id === (o.cfg || {}).dept && !x.srv)).sort((a, b) => dist(a, d) - dist(b, d))[0]; d.cfg.dept = nb ? nb.cfg.dept : DL.find(x => !x.srv).id; return d.cfg.dept; };
     const dvV = h => DL.find(x => x.id === dvOf(h)).v;
     const VLN = v => deptOk ? (DL.find(x => x.v === v) || { n: 'VLAN' + v }).n.toUpperCase().replace(/[^A-Z0-9]+/g, '-') : VL[v];
     for (const r of [...routers, ...fws]) if (r !== G && r !== E) R.unused.push((__EN?`${Lb(r)} (not needed in this design)`:`${Lb(r)} (hindi kailangan sa disenyong ito)`));
     // ---- what is missing
+    if (DL && gsoho && opt && opt.split === 'vlan') {
+      R.missing.push({ keep: true, t: (__EN?"Router or Layer 3 switch":'Router o Layer 3 switch'), why: (__EN ? (f, e) => e : f => f)('Para sa VLAN bawat department: ang router (router-on-a-stick) ang gagawa ng gateway, DHCP at ACL ng bawat VLAN. Hindi ito kaya ng TP-Link. Magiging Wi-Fi (Access Point) ng bawat department ang mga TP-Link.', 'For one VLAN per department: the router (router-on-a-stick) is the gateway, DHCP and ACL of each VLAN. A TP-Link cannot do this. The TP-Links become each department\'s Wi-Fi (Access Point).') });
+      const um = access.filter(s => !K[D.devs[s].k].cli).map(Lb);
+      if (!access.some(s => K[D.devs[s].k].cli) || um.length) R.missing.push({ keep: true, t: 'Switch', why: (__EN ? (f, e) => e : f => f)(`Kailangan ng Managed Switch para madala ang mga VLAN (trunk papunta sa router).${um.length ? ` Palitan ang ${um.join(', ')}: hindi kaya ng Unmanaged switch ang VLAN.` : ''}`, `A Managed Switch is needed to carry the VLANs (trunk to the router).${um.length ? ` Replace ${um.join(', ')}: an Unmanaged switch cannot do VLANs.` : ''}`) });
+    }
     if (!G) R.missing.push({ t: (__EN?"Router or Layer 3 switch":'Router o Layer 3 switch'), why: (__EN?"No gateway: devices can't leave their own LAN, and there is no DHCP server.":'Walang gateway: hindi makakalabas ng sariling LAN ang mga device, at walang DHCP server.') });
     if (gsoho && !sws.length && hosts.filter(h => !K[D.devs[h].k].wifi).length + lbs.length > 4) R.missing.push({ t: 'Switch', why: (__EN?`${Lb(G)} has only 4 LAN ports. Add a switch (on a LAN port) for more wired devices.`:`4 lang ang LAN port ng ${Lb(G)}. Magdagdag ng switch (ikakabit sa LAN port) para sa iba pang naka-cable na device.`) });
     if (!gsoho && hosts.some(h => K[D.devs[h].k].wifi !== 2) && !sws.length && !aps.length && !gl3) R.missing.push({ t: 'Switch', why: (__EN?"You need a switch to connect the end devices (the router has only 4 ports and each one is a different network).":'Kailangan ng switch para maikabit ang mga end device (ang router ay may 4 na port lang at bawat isa ay ibang network).') });
@@ -17384,15 +17932,18 @@ interface g0/0.10
       const t = byDist(a, tree.filter(x => x !== a)).find(s => !pickPort(D, s, 'copper', 'ap').err);
       if (t) tryLink(a, t); else R.notes.push((__EN?`${Lb(a)}: no switch with a free port.`:`${Lb(a)}: walang switch na may bakanteng port.`));
       const c = D.devs[a].cfg; if (!c.ssid) c.ssid = 'Office-WiFi'; if (!c.psk) c.psk = 'ccna2026';
+      if (deptOk) { const x = DL.find(q => q.id === dvOf(a)); if (x && !x.srv) c.ssid = x.n.replace(/[^A-Za-z0-9]+/g, '') + '-WiFi'; }   // v2.23: one SSID per department
     }
     // ---- hosts
     const wired = [], wifi = [], direct = [];
     for (const h of [...hosts, ...lbs]) {
       const d = D.devs[h];
-      const ap = byDist(h, aps.filter(a => (gsoho && a === G) || D.links.some(l => l.a === a || l.b === a)))[0];
+      const apC = byDist(h, aps.filter(a => (gsoho && a === G) || D.links.some(l => l.a === a || l.b === a)));
+      let ap = apC[0];
+      if (deptOk && K[d.k].wifi) { const mine = dvOf(h), sm = apC.find(a => dvOf(a) === mine && dist(D.devs[a], d) <= apRange(D.devs[a])); if (sm) ap = sm; }
       const apOk = ap && dist(D.devs[ap], d) <= apRange(D.devs[ap]);
       if (K[d.k].wifi === 2 || (K[d.k].wifi && apOk)) {
-        if (apOk) { Object.assign(d.cfg, { ssid: D.devs[ap].cfg.ssid, psk: D.devs[ap].cfg.psk }); wifi.push(h); if (deptOk && !K[D.devs[ap].k].soho) { const was = d.cfg.dept, now = dvOf(ap); if (was !== now) { d.cfg.dept = now; R.notes.push(__EN ? `${d.label} joins ${Lb(ap)}'s Wi-Fi, so it is in ${DL.find(x => x.id === now).n}'s VLAN.` : `${d.label}: nasa Wi-Fi ng ${Lb(ap)} kaya kasama sa VLAN ng ${DL.find(x => x.id === now).n}.`); } } }
+        if (apOk) { Object.assign(d.cfg, { ssid: D.devs[ap].cfg.ssid, psk: D.devs[ap].cfg.psk }); wifi.push(h); if (deptOk && dvOf(ap) !== 'srv') { const was = d.cfg.dept, now = dvOf(ap); if (was !== now) { d.cfg.dept = now; R.notes.push(__EN ? `${d.label} joins ${Lb(ap)}'s Wi-Fi, so it is in ${DL.find(x => x.id === now).n}'s VLAN.` : `${d.label}: nasa Wi-Fi ng ${Lb(ap)} kaya kasama sa VLAN ng ${DL.find(x => x.id === now).n}.`); } } }
         else if (ap) R.notes.push((__EN?`${d.label}: more than ${apRange(D.devs[ap]) / U} m from ${Lb(ap)}. Move it closer, or add an AP near it.`:`${d.label}: lampas ${apRange(D.devs[ap]) / U} m sa ${Lb(ap)}. Ilapit ito, o magdagdag ng AP malapit dito.`));
         continue;
       }
@@ -17423,7 +17974,7 @@ interface g0/0.10
       else { const base = K[d.k].srv ? 10 : bk(d.k) === 'lb' ? (gsoho ? 200 : 100) : bk(d.k) === 'wlc' ? 5 : 30; Object.assign(d.cfg, { dhcp: false, ip: `${nextStatic(v, base)}/24`, gw: G ? gwIp(v) : '', dns: '8.8.8.8' }); }
     }
     for (const l of lbs) D.devs[l].cfg.backends = of('server');
-    sohoAps.forEach((x, i) => { const v = useVlans ? 10 : 1; Object.assign(D.devs[x].cfg, { lan: `${net(v)}.${3 + i}/24`, wanGw: G ? gwIp(v) : '' }); R.done.push((__EN?`${Lb(x)} (TP-Link) in Access Point mode: Wi-Fi only, DHCP comes from ${G ? Lb(G) : 'gateway'}`:`${Lb(x)} (TP-Link) naka-Access Point mode: Wi-Fi lang, ang DHCP ay galing sa ${G ? Lb(G) : 'gateway'}`)); });
+    sohoAps.forEach((x, i) => { const v = deptOk ? vl(x) : useVlans ? 10 : 1; Object.assign(D.devs[x].cfg, { lan: `${net(v)}.${3 + i}/24`, wanGw: G ? gwIp(v) : '' }); R.done.push((__EN?`${Lb(x)} (TP-Link) in Access Point mode: Wi-Fi only, DHCP comes from ${G ? Lb(G) : 'gateway'}`:`${Lb(x)} (TP-Link) naka-Access Point mode: Wi-Fi lang, ang DHCP ay galing sa ${G ? Lb(G) : 'gateway'}`)); });
     if (gsoho) R.done.push((__EN?`${Lb(G)} (TP-Link) is the gateway: built-in DHCP ${net(1)}.${D.devs[G].cfg.from}-${D.devs[G].cfg.to}, Wi-Fi "${D.devs[G].cfg.ssid}" and NAT`:`${Lb(G)} (TP-Link) ang gateway: built-in DHCP ${net(1)}.${D.devs[G].cfg.from}-${D.devs[G].cfg.to}, Wi-Fi "${D.devs[G].cfg.ssid}" at NAT`));
     // ---- switch config (VLANs + trunks)
     if (useVlans) {
@@ -17433,7 +17984,7 @@ interface g0/0.10
         for (const l of D.links.filter(l => l.a === s || l.b === s)) {
           const p = portOf(l, s), peer = l.a === s ? l.b : l.a, pk = D.devs[peer].k;
           if (tree.includes(peer) || (deptR && peer === G)) c.push(`interface ${p}`, ...(K[D.devs[s].k].ios === 'l3switch' ? ['switchport trunk encapsulation dot1q'] : []), 'switchport mode trunk');
-          else if (K[pk].host || pk === 'ap') c.push(`interface ${p}`, 'switchport mode access', `switchport access vlan ${vl(peer)}`);
+          else if (K[pk].host || pk === 'ap' || (K[pk].soho && D.devs[peer].cfg.mode === 'ap')) c.push(`interface ${p}`, 'switchport mode access', `switchport access vlan ${vl(peer)}`);
         }
         log(s, c);
       }
@@ -17448,7 +17999,9 @@ interface g0/0.10
       // department access rules: an inbound ACL on each department's gateway interface
       const aclN = v => 'DEPT-' + VLN(v);
       const blockedOf = v => { if (!deptOk) return []; const A = DL.find(x => x.v === v); return A ? DL.filter(x => x.v !== v && lanSubs.includes(x.v) && !deptAllows(DL, A.id, x.id)) : []; };
-      for (const v of lanSubs) { const bl = blockedOf(v); if (bl.length) c.push(`ip access-list extended ${aclN(v)}`, ...bl.map(x => `deny ip ${net(v)}.0 0.0.0.255 ${net(x.v)}.0 0.0.0.255`), 'permit ip any any', 'exit'); }
+      // one way (x may reach this department, but not the other way): the answers to x still get through
+      const backOk = (v, x) => { const A = DL.find(y => y.v === v); return !!A && deptAllows(DL, x.id, A.id); };
+      for (const v of lanSubs) { const bl = blockedOf(v); if (bl.length) c.push(`ip access-list extended ${aclN(v)}`, ...bl.flatMap(x => [...(backOk(v, x) ? [`permit tcp ${net(v)}.0 0.0.0.255 ${net(x.v)}.0 0.0.0.255 established`, `permit icmp ${net(v)}.0 0.0.0.255 ${net(x.v)}.0 0.0.0.255 echo-reply`] : []), `deny ip ${net(v)}.0 0.0.0.255 ${net(x.v)}.0 0.0.0.255`]), 'permit ip any any', 'exit'); }
       const aclIf = v => blockedOf(v).length ? [`ip access-group ${aclN(v)} in`] : [];
       if (gl3) {
         c.push('ip routing');
@@ -17473,7 +18026,7 @@ interface g0/0.10
       if (deptOk) {
         // v2.22: list the blocked pairs (from the wizard's yes/no table, or the older per-department rule)
         const inL = DL.filter(x => lanSubs.includes(x.v)), bp = [];
-        inL.forEach((x, i) => inL.slice(i + 1).forEach(y => { if (!deptAllows(DL, x.id, y.id)) bp.push(`${x.n} ↔ ${y.n}`); }));
+        inL.forEach((x, i) => inL.slice(i + 1).forEach(y => { const f = deptAllows(DL, x.id, y.id), r = deptAllows(DL, y.id, x.id); if (!f && !r) bp.push(`${x.n} ↔ ${y.n}`); else if (!f) bp.push(`${x.n} → ${y.n}`); else if (!r) bp.push(`${y.n} → ${x.n}`); }));
         R.done.push(bp.length ? (__EN ? `Access rules (ACL on ${Lb(G)}): blocked ${bp.join(', ')}. Every other pair can talk.` : `Access rules (ACL sa ${Lb(G)}): hinarang ang ${bp.join(', ')}. Nakakapag-usap ang iba pa.`) : (__EN ? 'Nothing blocked: every department can reach every other.' : 'Walang hinarang: lahat ng department ay nakakapag-usap.'));
       }
     }
@@ -17513,12 +18066,102 @@ interface g0/0.10
     return { D, R };
   }
 
+  // v2.23: departments split by TP-Link: one TP-Link Wi-Fi router per department (its own network, DHCP, Wi-Fi and NAT).
+  // The main TP-Link (if any is left) faces the ISP; the department routers get their WAN IP from it by DHCP.
+  function autoDesignSoho(D, R, opt, { devs, of, Lb, log, byDist, isp, sohos }) {
+    const DL = opt.depts, en = typeof __EN !== 'undefined' && __EN, t = (f, e) => en ? e : f;
+    const tryLink = (a, b) => { const r = linkBest(D, a, b); if (r.err) { R.notes.push(t(`Hindi naikabit ${Lb(a)} ↔ ${Lb(b)}: ${r.err}`, `Could not cable ${Lb(a)} ↔ ${Lb(b)}: ${r.err}`)); return null; } return r.l; };
+    // cable a router's WAN port (GigabitEthernet0/0) to `up`
+    const wanLink = (r, up) => { const l = tryLink(r, up); if (!l) return null; const me = l.a === r ? 'ai' : 'bi'; if (l[me] !== 'GigabitEthernet0/0' && !D.links.some(x => x !== l && ((x.a === r && x.ai === 'GigabitEthernet0/0') || (x.b === r && x.bi === 'GigabitEthernet0/0')))) l[me] = 'GigabitEthernet0/0'; return l; };
+    const user = DL.filter(x => !x.srv), dOf = id => { const d = D.devs[id]; return user.some(x => x.id === (d.cfg || {}).dept) ? d.cfg.dept : null; };
+    const hosts = devs.filter(d => K[d.k].host && bk(d.k) !== 'lb').map(d => d.id), lbs = of('lb');
+    // every end device gets a department (nearest tagged device), servers stay on the main LAN
+    const srvH = [], deptH = {};
+    for (const h of [...hosts, ...lbs]) { const d = D.devs[h]; if (isSrvK(d.k) || bk(d.k) === 'lb' || d.cfg.dept === 'srv') { srvH.push(h); continue; }
+      let x = dOf(h); if (!x) { const nb = devs.filter(o => o.id !== h && dOf(o.id) && K[o.k].host).sort((a, b) => dist(a, d) - dist(b, d))[0]; x = nb ? nb.cfg.dept : user[0].id; d.cfg.dept = x; }
+      (deptH[x] = deptH[x] || []).push(h); }
+    const cent = id => { const hs = deptH[id] || []; return hs.length ? { x: hs.reduce((a, h) => a + D.devs[h].x, 0) / hs.length, y: hs.reduce((a, h) => a + D.devs[h].y, 0) / hs.length } : null; };
+    // one TP-Link per department: its own tag first, else the nearest free one
+    // the main router: the TP-Link nearest the ISP that has no department of its own (else the nearest one)
+    const rOf = {}, free = sohos.slice(), untag = free.filter(s => !user.some(x => x.id === D.devs[s].cfg.dept));
+    const gw = isp ? (byDist(isp, untag)[0] || byDist(isp, free)[0]) : (untag[0] || null);
+    if (gw) free.splice(free.indexOf(gw), 1);
+    for (const x of user) { const r = free.find(s => D.devs[s].cfg.dept === x.id); if (r && deptH[x.id]) { rOf[x.id] = r; free.splice(free.indexOf(r), 1); } }
+    const nm = v => String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ');
+    for (const x of user) { if (rOf[x.id] || !deptH[x.id]) continue; const re = new RegExp('(^| )' + nm(x.n).trim().replace(/ +/g, ' ') + '( |$)'); const r = free.find(s => re.test(nm(D.devs[s].label))); if (r) { rOf[x.id] = r; free.splice(free.indexOf(r), 1); } }   // by name: "ADMIN (WIFI)" → Admin
+    for (const x of user.filter(x => deptH[x.id] && !rOf[x.id])) { const c = cent(x.id); if (!free.length || !c) break; const r = free.slice().sort((a, b) => dist(D.devs[a], c) - dist(D.devs[b], c))[0]; rOf[x.id] = r; free.splice(free.indexOf(r), 1); }
+    const noR = user.filter(x => deptH[x.id] && !rOf[x.id]);
+    const lanOf = x => `192.168.${x.v}`, mainNet = '192.168.1';
+    // ---- main TP-Link (gateway) + switches
+    const sws = of('managed', 'poe', 'smart', 'unmanaged', 'hub', 'core', 'l3');
+    const mainHosts = [...srvH, ...noR.flatMap(x => deptH[x.id])];
+    const tree = [];
+    if (gw) { Object.assign(D.devs[gw].cfg, { mode: 'router', wan: 'auto', dhcp: true, lan: `${mainNet}.1/24`, from: 100, to: 199, ssid: 'Main-WiFi', psk: D.devs[gw].cfg.psk || 'ccna2026' }); D.devs[gw].cfg.dept = ''; tree.push(gw);
+      if (isp && tryLink(isp, gw)) R.done.push(t(`${Lb(gw)} (TP-Link) ang main router: WAN → ISP, LAN ${mainNet}.0/24, DHCP at NAT`, `${Lb(gw)} (TP-Link) is the main router: WAN → ISP, LAN ${mainNet}.0/24, DHCP and NAT`)); }
+    // switches: a department with many cabled devices gets its own switch behind its router; the rest form the main LAN
+    const deptSw = {}, needW = x => (deptH[x.id] || []).filter(h => { const d = D.devs[h], r = rOf[x.id]; return !K[d.k].wifi || !r || dist(D.devs[r], d) > apRange(D.devs[r]); }).length;
+    const left = sws.slice();
+    const mainNeed = gw ? (Object.keys(rOf).length + mainHosts.length > 4) : false;
+    let root = null; if (mainNeed && left.length && gw) { root = byDist(gw, left)[0]; left.splice(left.indexOf(root), 1); }
+    for (const x of user) { if (!rOf[x.id] || needW(x) <= 4 || !left.length) continue; const s = byDist(rOf[x.id], left)[0]; left.splice(left.indexOf(s), 1); deptSw[x.id] = s; }
+    if (!root && gw && left.length && (mainHosts.length || Object.keys(rOf).length > 3)) { root = byDist(gw, left)[0]; left.splice(left.indexOf(root), 1); }
+    if (root && tryLink(gw, root)) tree.push(root);
+    for (const s of left) { const tg = byDist(s, tree.filter(x => x !== gw))[0] || (tree.length ? gw : null); if (tg && tryLink(s, tg)) tree.push(s); else R.unused.push(Lb(s)); }
+    // ---- department routers
+    const ssidOf = x => x.n.replace(/[^A-Za-z0-9]+/g, '') + '-WiFi';
+    for (const x of user) { const r = rOf[x.id]; if (!r) continue;
+      Object.assign(D.devs[r].cfg, { mode: 'router', wan: 'auto', wanIp: '', wanGw: '', dhcp: true, lan: `${lanOf(x)}.1/24`, from: 100, to: 199, ssid: ssidOf(x), psk: D.devs[r].cfg.psk || 'ccna2026', dept: x.id });
+      let up = null;
+      if (gw) { up = byDist(r, tree).find(s => !pickPort(D, s, 'copper', 'soho').err); if (up) wanLink(r, up); else R.notes.push(t(`${Lb(r)}: walang bakanteng port sa main LAN. Magdagdag ng switch.`, `${Lb(r)}: no free port on the main LAN. Add a switch.`)); }
+      else if (isp) { if (!pickPort(D, isp, 'copper', 'soho').err) { up = isp; wanLink(r, isp); } else R.notes.push(t(`${Lb(r)}: 4 port lang ang ISP. Maglagay ng isa pang TP-Link bilang main router.`, `${Lb(r)}: the ISP has 4 ports only. Add one more TP-Link as the main router.`)); }
+      R.done.push(t(`${Lb(r)} (TP-Link) = router ng ${x.n}: ${lanOf(x)}.0/24, DHCP, Wi-Fi "${ssidOf(x)}"${up ? `, WAN → ${Lb(up)} (${up === isp ? 'Internet' : 'DHCP mula sa main router'})` : ''}`, `${Lb(r)} (TP-Link) = ${x.n}'s router: ${lanOf(x)}.0/24, DHCP, Wi-Fi "${ssidOf(x)}"${up ? `, WAN → ${Lb(up)} (${up === isp ? 'Internet' : 'DHCP from the main router'})` : ''}`));
+      if (deptSw[x.id] && tryLink(deptSw[x.id], r)) R.done.push(t(`${Lb(deptSw[x.id])} ay switch ng ${x.n} (nakakabit sa LAN ng ${Lb(r)})`, `${Lb(deptSw[x.id])} is ${x.n}'s switch (on ${Lb(r)}'s LAN)`));
+    }
+    // extra TP-Links: Wi-Fi (Access Point) of the nearest department, or of the main LAN
+    for (const a of free) { const rs = Object.entries(rOf).sort((p, q) => dist(D.devs[a], D.devs[p[1]]) - dist(D.devs[a], D.devs[q[1]]))[0];
+      const host = rs ? (deptSw[rs[0]] || rs[1]) : gw; if (!host) { R.unused.push(Lb(a)); continue; }
+      const x = rs ? DL.find(q => q.id === rs[0]) : null, base = x ? lanOf(x) : mainNet;
+      Object.assign(D.devs[a].cfg, { mode: 'ap', dhcp: false, lan: `${base}.${3 + free.indexOf(a)}/24`, wanGw: `${base}.1`, ssid: x ? ssidOf(x) : 'Main-WiFi', psk: x ? D.devs[rs[1]].cfg.psk : 'ccna2026', dept: x ? x.id : '' });
+      if (tryLink(a, host)) R.done.push(t(`${Lb(a)} (TP-Link) naka-Access Point para sa ${x ? x.n : 'main LAN'}`, `${Lb(a)} (TP-Link) is an Access Point for ${x ? x.n : 'the main LAN'}`)); }
+    // ---- end devices
+    let wifiN = 0; const stat = {}, nextIp = (n, b) => { stat[n + b] = (stat[n + b] || 0) + 1; return `${n}.${b + stat[n + b] - 1}`; };
+    const setIp = (h, n) => { const d = D.devs[h]; if (['pc', 'laptop', 'mobile', 'phone', 'tablet', 'tv', 'iot'].includes(bk(d.k))) Object.assign(d.cfg, { dhcp: true, ip: '', gw: '', dns: '' }); else Object.assign(d.cfg, { dhcp: false, ip: `${nextIp(n, K[d.k].srv ? 10 : bk(d.k) === 'lb' ? 200 : 30)}/24`, gw: `${n}.1`, dns: '8.8.8.8' }); };
+    const place = (h, r, sw, n) => {
+      const d = D.devs[h]; setIp(h, n);
+      const wf = K[d.k].wifi && r && dist(D.devs[r], d) <= apRange(D.devs[r]);
+      if (K[d.k].wifi === 2 || (wf && K[d.k].wifi)) { if (wf) { Object.assign(d.cfg, { ssid: D.devs[r].cfg.ssid, psk: D.devs[r].cfg.psk }); wifiN++; } else R.notes.push(t(`${d.label}: lampas ${r ? apRange(D.devs[r]) / U : 30} m sa Wi-Fi ng ${r ? Lb(r) : 'department'}. Ilapit ito.`, `${d.label}: beyond the Wi-Fi range of ${r ? Lb(r) : 'its department'}. Move it closer.`)); return; }
+      const len = s => Math.round((Math.abs(D.devs[s].x - d.x) + Math.abs(D.devs[s].y - d.y)) / U + 3);
+      const opts = [sw, r].filter(Boolean).filter(s => !pickPort(D, s, 'copper', d.k).err), tg = opts.find(s => len(s) <= COPPER_MAX);
+      if (!opts.length) { R.notes.push(t(`${d.label}: puno na ang port ng ${r ? Lb(r) : 'main LAN'}. Magdagdag ng switch sa department.`, `${d.label}: ${r ? Lb(r) : 'the main LAN'} has no free port. Add a switch for the department.`)); return; }
+      if (!tg) { R.notes.push(t(`${d.label}: ${len(opts[0])} m mula sa ${Lb(opts[0])}, lampas 100 m ang cable. Ilapit ito, o maglagay ng TP-Link o switch malapit dito.`, `${d.label}: ${len(opts[0])} m from ${Lb(opts[0])}, over the 100 m cable limit. Move it closer, or add a TP-Link or switch near it.`)); return; }
+      tryLink(h, tg);
+    };
+    for (const x of user) for (const h of deptH[x.id] || []) { const r = rOf[x.id]; if (r) place(h, r, deptSw[x.id], lanOf(x)); else if (gw) place(h, gw, byDist(h, tree.filter(s => s !== gw))[0], mainNet); }
+    for (const h of srvH) { if (!gw) { R.notes.push(t(`${Lb(h)}: walang main router para sa server.`, `${Lb(h)}: there is no main router for the servers.`)); continue; } place(h, gw, byDist(h, tree.filter(s => s !== gw))[0], mainNet); }
+    for (const l of lbs) D.devs[l].cfg.backends = of('server');
+    for (const r of [...of('router', 'router8', 'firewall')]) R.unused.push(Lb(r));
+    // ---- what this layout cannot do (the results table shows them too)
+    const inR = user.filter(x => rOf[x.id]), cant = [];
+    inR.forEach((x, i) => inR.slice(i + 1).forEach(y => { if (deptAllows(DL, x.id, y.id) || deptAllows(DL, y.id, x.id)) cant.push(`${x.n} ↔ ${y.n}`); }));
+    const net = inR.filter(x => !deptNet(DL, x.id)).map(x => x.n);
+    R.done.push(t(`Hiwalay ang bawat department: may sariling NAT ang bawat TP-Link, kaya hindi sila nagkakausap. Nakakarating sila sa main LAN${srvH.length ? ' at sa mga server' : ''} at sa Internet.`, `Each department is separate: every TP-Link does its own NAT, so they cannot reach each other. They reach the main LAN${srvH.length ? ' and the servers' : ''} and the Internet.`));
+    if (cant.length) R.notes.push(t(`Hindi magagawa sa router bawat department: ${cant.join(', ')} (gusto mong magkausap). Ang NAT ng TP-Link ay humaharang sa papasok. Piliin ang VLAN kung kailangan ito.`, `Not possible with a router per department: ${cant.join(', ')} (you wanted them to talk). The TP-Link's NAT blocks anything coming in. Choose VLANs if you need this.`));
+    if (net.length) R.notes.push(t(`Hindi kayang patayin ng TP-Link ang Internet ng ${net.join(', ')}. Piliin ang VLAN kung kailangan ito.`, `A TP-Link cannot turn off the Internet for ${net.join(', ')}. Choose VLANs if you need this.`));
+    if (srvH.length && inR.some(x => deptAllows(DL, 'srv', x.id))) R.notes.push(t('Ang server ay hindi makakapagsimula ng koneksyon papunta sa department (dahil sa NAT); ang department ang kumokonekta sa server.', 'A server cannot start a connection to a department (because of NAT); the departments connect to the server.'));
+    if (noR.length) R.notes.push(t(`Walang sariling TP-Link ang ${noR.map(x => x.n).join(', ')}: nasa main LAN sila. Magdagdag ng TP-Link para sa kanila.`, `${noR.map(x => x.n).join(', ')} ha${noR.length > 1 ? 've' : 's'} no TP-Link of its own, so it is on the main LAN. Add a TP-Link for it.`));
+    if (!isp) R.notes.push(t('Walang Internet (ISP) sa design: LAN lang ang gagana.', 'There is no Internet (ISP) in the design: only the LAN will work.'));
+    for (const u of R.unused) R.notes.push(t((__EN?"Not used:":'Hindi ginamit: '), 'Not used: ') + u);
+    D.depts = Object.assign({}, D.depts, { applied: true, split: 'router' });
+    R.done.unshift(t((__EN?`${D.links.length} cables placed${wifiN ? (__EN?`, ${wifiN} devices on Wi-Fi`:`, ${wifiN} device sa Wi-Fi`) : ''}`:`${D.links.length} cable ang inilagay${wifiN ? (__EN?`, ${wifiN} devices on Wi-Fi`:`, ${wifiN} device sa Wi-Fi`) : ''}`), `${D.links.length} cables placed${wifiN ? `, ${wifiN} devices on Wi-Fi` : ''}`));
+    return { D, R };
+  }
   // Workarounds when the user can't buy anything: drop requirements that the design now meets without them,
   // and replace "buy X" with what can be done using the devices already on the floor plan.
   function noBuyTips(D, R, { G, gsoho, isp, aps, direct, devs, Lb }) {
     const en = typeof __EN !== 'undefined' && __EN, t = (f, e) => en ? e : f;
     const keep = [];
     for (const m of R.missing) {
+      if (m.keep) { keep.push(m); continue; }
       if (/^Switch$/.test(m.t) && direct.length) continue;
       if (/^Switch$/.test(m.t)) { R.tips.push(t('Walang switch o router na mapagkakabitan: dalawang device lang ang puwedeng direktang pagkabitin ng cable (hal. PC sa PC o laptop sa printer). Para sa higit pa, kailangan ng switch o Wi-Fi router.', 'Nothing to plug into: only two devices can be cabled directly to each other (e.g. PC to PC, or laptop to printer). For more, you need a switch or a Wi-Fi router.')); keep.push(m); continue; }
       if (/^Router o Layer 3 switch/.test(m.t) && !D.links.length) { keep.push(m); continue; }
@@ -17616,7 +18259,8 @@ interface g0/0.10
       ['Travel agency', 'Travel agency'], ['Coffee shop', 'Coffee shop'], ['Real estate office', 'Real estate office'], ['Botika', 'Pharmacy'], ['Hardware store', 'Hardware store'], ['Tutorial center', 'Tutorial center'], ['Startup office', 'Startup office'], ['Call center', 'Call center'], ['Restawran', 'Restaurant'], ['Munisipyo', 'Municipal hall'],
       ['Kooperatiba', 'Cooperative'], ['Laundry shop', 'Laundry shop'], ['Gym', 'Gym'], ['Salon', 'Salon'], ['Car repair shop', 'Car repair shop'], ['Bangko (sangay)', 'Bank branch'], ['Hotel front desk', 'Hotel front desk'], ['Simbahan', 'Parish office'], ['Library', 'Library'], ['Water refilling station', 'Water refilling station'],
       ['Architect firm', 'Architecture firm'], ['Radio station', 'Radio station'], ['Courier hub', 'Courier hub'], ['Veterinary clinic', 'Veterinary clinic'], ['Pawnshop', 'Pawnshop'], ['Review center', 'Review center'], ['Event venue', 'Event venue'], ['Furniture shop', 'Furniture shop'], ['Pharmacy warehouse', 'Pharmacy warehouse'], ['Media studio', 'Media studio']];
-    const nm = i => E(SC[i % SC.length][0], SC[i % SC.length][1]);
+    let XT = false, XN = null; // v2.23: the extra missions (101 to 1000) get a branch number and a network of their own
+    const nm = i => { const c = SC[i % SC.length], r = Math.floor(i / SC.length); return E(c[0], c[1]) + (XT && r ? ' ' + (r + 1) : ''); };
     const P_ = (k, x, y) => [k, Math.round(x), Math.round(y)];
     // n devices across a band of the Open Office (or any box)
     const spread = (k, n, x0, x1, y, out) => { for (let i = 0; i < n; i++) out.push(P_(k, n === 1 ? (x0 + x1) / 2 : x0 + (x1 - x0) * i / (n - 1), y)); };
@@ -17650,6 +18294,7 @@ interface g0/0.10
       noLong: () => [E((__EN?"No copper cable is over 100 m":'Walang copper cable na lampas 100 m'), 'No copper cable is longer than 100 m'), a => a.links().length > 0 && a.links().every(l => linkInfo(a.D, l).ok)],
       lbBack: n => [E(`May ${n} o higit pang backend ang load balancer`, `The load balancer has ${n} or more backends`), a => a.all('lb').some(l => (a.d(l).cfg.backends || []).length >= n)],
       vip: s_ => [E(`${s_} → VIP ng load balancer (HTTP) gumagana`, `${s_} → the load balancer VIP (HTTP) works`), a => { const l = a.all('lb')[0]; return a.has(s_) && l && ip(a, l) && a.test(s_, ip(a, l), 'http').ok; }],
+      inNet: cidr => [E(`Nasa network na ${cidr} ang bawat end device`, `Every end device is in the ${cidr} network`), a => { const c = parseCidr(cidr), xs = ends(a, ['pc', 'laptop', 'mobile', 'printer', 'server']); return !!c && xs.length > 0 && xs.every(x => ip(a, x) && IOS.sameNet(ip(a, x), c.ip, c.mask)); }],
       srvHttp: () => [E('May IP at naka-on ang HTTP ng bawat server', 'Every server has an IP and HTTP on'), a => a.all('server').length > 0 && a.all('server').every(x => ip(a, x) && (a.d(x).cfg.svcs || {}).http)]
     };
     const H = {
@@ -17664,88 +18309,106 @@ interface g0/0.10
       st: E('Server at printer: static IP (hal. .10 at .20) para hindi nagbabago ang address nila. Ang mga PC ay DHCP.', 'Server and printer: a static IP (e.g. .10 and .20) so their address never changes. The PCs use DHCP.'),
       far: E('Malayo ang building: hanggang 100 m lang ang copper, kaya Fiber ang gamitin (right-click ang cable → Fiber).', 'The buildings are far apart: copper only reaches 100 m, so use Fiber (right-click the cable → Fiber).'),
       lb: E('Load balancer: VIP sa VLAN ng mga server, gateway = SVI, at idagdag ang mga server bilang backend.', 'Load balancer: a VIP in the servers\' VLAN, gateway = the SVI, and add the servers as backends.'),
-      auto: E('Natigil? Subukan ang Auto-design (Essentials pataas) sa isang kopya para makita ang isang sagot, tapos gawin mo ito nang mano-mano.', 'Stuck? Run Auto-design (Essentials and up) on a copy to see one answer, then build it yourself.')
+      auto: E('Natigil? Subukan ang Auto-design (2 bawat buwan sa Free) sa isang kopya para makita ang isang sagot, tapos gawin mo ito nang mano-mano.', 'Stuck? Run Auto-design (2 a month on Free) on a copy to see one answer, then build it yourself.')
     };
     const out = []; let si = 0;
-    const add = (lvl, plan, t, d, start, hints, goals, fam) => out.push({ lvl, plan, t, d, start, hints: [...hints, H.auto], goals, fam });
+    const NETF = ['lan', 'dhcp', 'wifi', 'srv', 'inet', 'fw', 'multi'];
+    const add = (lvl, plan, t, d, start, hints, goals, fam) => {
+      const xn = XN && NETF.includes(fam) ? XN : null, g1 = xn ? xn.replace(/\.0\/24$/, '.1') : '';
+      out.push({ lvl, plan, t, d: xn ? d + E(` Gamitin ang network ${xn}.`, ` Use the network ${xn}.`) : d, start, hints: [...hints, ...(xn ? [E(`Network: ${xn}. Gateway ${g1}; static IP mula .11 pataas, o DHCP pool sa network na ito.`, `Network: ${xn}. Gateway ${g1}; static IPs from .11 up, or a DHCP pool in this network.`)] : []), H.auto], goals: xn ? [...goals, G.inNet(xn)] : goals, fam, ...(xn ? { net: xn } : {}) });
+    };
     // A. LAN basics (10)
-    [[2, 0], [3, 0], [3, 1], [4, 0], [4, 1], [5, 0], [5, 1], [6, 0], [6, 1], [4, 2]].forEach(([n, pr]) => {
+    const fA = ([n, pr]) => {
       const st = [P_('router', 110, 90), P_('managed', 110, 170)]; rows('pc', n, 290, 680, 130, 4, st); if (pr) spread('printer', pr, 330, 640, 320, st);
       const last = 'PC' + n, ks = pr ? ['pc', 'printer'] : ['pc'];
       add('Basic', 'office', E(`${nm(si)}: LAN na may ${n} PC${pr ? ' at printer' : ''}`, `${nm(si++)}: a LAN with ${n} PCs${pr ? ' and a printer' : ''}`), E(`Isang router, isang switch at ${n} PC${pr ? `, ${pr} printer` : ''} sa iisang LAN.`, `One router, one switch and ${n} PCs${pr ? `, ${pr} printer${pr > 1 ? 's' : ''}` : ''} on one LAN.`), st, [H.lan, H.rip, H.hip],
         [G.cabled(ks, ['managed']), G.upl('managed', ['router']), G.rtIp('router'), G.hasIp(ks), G.pingGw(ks), G.p2p('PC1', last)], 'lan');
-    });
+    }; [[2, 0], [3, 0], [3, 1], [4, 0], [4, 1], [5, 0], [5, 1], [6, 0], [6, 1], [4, 2]].forEach(fA);
     // B. DHCP (10)
-    [[2, 1], [3, 1], [3, 2], [4, 1], [4, 2], [5, 1], [5, 2], [6, 2], [2, 3], [6, 3]].forEach(([n, l]) => {
+    const fB = ([n, l]) => {
       const st = [P_('router', 110, 90), P_('managed', 110, 170)]; rows('pc', n, 290, 680, 130, 4, st); spread('laptop', l, 330, 640, 330, st);
       add('Basic', 'office', E(`${nm(si)}: DHCP para sa ${n + l} device`, `${nm(si++)}: DHCP for ${n + l} devices`), E(`Ayaw ng may-ari na mag-type ng IP sa bawat isa: gumawa ng DHCP sa router para sa ${n} PC at ${l} laptop (naka-cable).`, `The owner does not want to type an IP on each one: set up DHCP on the router for ${n} PCs and ${l} laptop${l > 1 ? 's' : ''} (cabled).`), st, [H.lan, H.rip, H.dhcp],
         [G.cabled(['pc', 'laptop'], ['managed']), G.pool('router'), G.dhcp(['pc', 'laptop']), G.pingGw(['pc', 'laptop']), G.p2p('PC1', 'LAP1')], 'dhcp');
-    });
+    }; [[2, 1], [3, 1], [3, 2], [4, 1], [4, 2], [5, 1], [5, 2], [6, 2], [2, 3], [6, 3]].forEach(fB);
     // C. Wi-Fi (9)
-    [[1, 1], [2, 0], [2, 1], [1, 2], [3, 1], [2, 2], [3, 2], [4, 1], [3, 3]].forEach(([m, l]) => {
+    const fC = ([m, l]) => {
       const st = [P_('router', 110, 90), P_('managed', 110, 170), P_('pc', 420, 150), P_('ap', 480, 480)]; spread('mobile', m, 300, 660, 560, st); if (l) spread('laptop', l, 330, 630, 440, st);
       const ks = l ? ['mobile', 'laptop'] : ['mobile'];
       add('Basic', 'office', E(`${nm(si)}: Wi-Fi para sa ${m + l} device`, `${nm(si++)}: Wi-Fi for ${m + l} devices`), E(`Mag-setup ng Wi-Fi AP sa lounge para sa ${m} mobile${l ? ` at ${l} laptop` : ''}, may DHCP mula sa router.`, `Set up a Wi-Fi AP in the lounge for ${m} mobile${m > 1 ? 's' : ''}${l ? ` and ${l} laptop${l > 1 ? 's' : ''}` : ''}, with DHCP from the router.`), st, [H.lan, H.rip, H.dhcp, H.ap],
         [G.apUp(['managed']), G.pool('router'), G.wifi(ks), G.dhcp(ks), G.pingGw(ks)], 'wifi');
-    });
+    }; [[1, 1], [2, 0], [2, 1], [1, 2], [3, 1], [2, 2], [3, 2], [4, 1], [3, 3]].forEach(fC);
     // G. Server and printer (9)
-    [[2, 1, 1], [3, 1, 1], [3, 1, 2], [4, 1, 1], [4, 2, 1], [5, 1, 1], [5, 2, 2], [6, 1, 1], [6, 2, 1]].forEach(([n, sv, pr]) => {
+    const fG = ([n, sv, pr]) => {
       const st = [P_('router', 110, 90), P_('managed', 110, 170)]; rows('pc', n, 290, 680, 130, 4, st); spread('server', sv, 60, 160, 300, st); spread('printer', pr, 860, 900, 310, st);
       add('Basic', 'office', E(`${nm(si)}: file server at printer`, `${nm(si++)}: file server and printer`), E(`${n} PC na DHCP, ${sv} server at ${pr} printer na static IP. Dapat mabuksan ng PC ang website ng server.`, `${n} PCs on DHCP, ${sv} server${sv > 1 ? 's' : ''} and ${pr} printer${pr > 1 ? 's' : ''} on static IPs. The PCs must open the server's website.`), st, [H.lan, H.rip, H.dhcp, H.st],
         [G.cabled(['pc', 'server', 'printer'], ['managed']), G.dhcp(['pc']), G.static('server'), G.static('printer'), G.http('PC1', 'SRV1'), G.p2p('PC' + n, 'PRN1')], 'srv');
-    });
+    }; [[2, 1, 1], [3, 1, 1], [3, 1, 2], [4, 1, 1], [4, 2, 1], [5, 1, 1], [5, 2, 2], [6, 1, 1], [6, 2, 1]].forEach(fG);
     // D. Internet through the router (10)
-    [[2, 0], [3, 0], [3, 1], [4, 0], [4, 1], [5, 0], [5, 1], [6, 0], [6, 1], [2, 1]].forEach(([n, sv]) => {
+    const fD = ([n, sv]) => {
       const st = [P_('isp', 110, 60), P_('router', 110, 140), P_('managed', 300, 110)]; rows('pc', n, 400, 700, 230, 4, st); if (sv) st.push(P_('server', 110, 330));
       add('Intermediate', 'office', E(`${nm(si)}: Internet gamit ang router`, `${nm(si++)}: Internet through the router`), E(`Ikonekta ang ${n} PC sa Internet: router na may NAT (PAT) at default route papunta sa ISP.`, `Get ${n} PCs on the Internet: a router with NAT (PAT) and a default route to the ISP.`), st, [E('Cable: ISP → R1, R1 → SW1, mga PC → SW1.', 'Cables: ISP → R1, R1 → SW1, PCs → SW1.'), H.rip, H.dhcp, H.nat],
         [G.cabled(['pc'], ['managed']), G.defRt('router'), G.nat('router'), G.inet(['pc']), G.web('PC1')], 'inet');
-    });
+    }; [[2, 0], [3, 0], [3, 1], [4, 0], [4, 1], [5, 0], [5, 1], [6, 0], [6, 1], [2, 1]].forEach(fD);
     // E. Firewall at the edge (9)
-    [[2, 0], [3, 0], [3, 1], [4, 0], [4, 1], [5, 0], [5, 1], [6, 1], [2, 1]].forEach(([n, sv]) => {
+    const fE = ([n, sv]) => {
       const st = [P_('isp', 110, 60), P_('firewall', 110, 150), P_('managed', 300, 120)]; rows('pc', n, 420, 700, 230, 4, st); if (sv) st.push(P_('server', 860, 520));
       add('Intermediate', 'office', E(`${nm(si)}: firewall at Internet`, `${nm(si++)}: firewall and Internet`), E(`Ilagay ang opisina sa likod ng firewall: inside ang LAN, outside ang ISP, may PAT. ${n} PC ang kailangang may Internet.`, `Put the office behind a firewall: the LAN inside, the ISP outside, with PAT. ${n} PCs need the Internet.`), st, [E('Cable: ISP → FW1, FW1 → SW1, mga PC → SW1.', 'Cables: ISP → FW1, FW1 → SW1, PCs → SW1.'), H.fw, H.dhcp],
         [G.zones(), G.defRt('firewall'), G.nat('firewall'), G.inet(['pc']), G.web('PC' + n)], 'fw');
-    });
+    }; [[2, 0], [3, 0], [3, 1], [4, 0], [4, 1], [5, 0], [5, 1], [6, 1], [2, 1]].forEach(fE);
     // F. VLANs with a Layer 3 switch (9)
-    [[2, 1, 0, 1, 1], [3, 1, 0, 1, 1], [3, 1, 1, 1, 1], [4, 1, 1, 1, 1], [2, 2, 0, 1, 2], [3, 2, 1, 1, 2], [4, 2, 1, 2, 2], [3, 3, 1, 1, 2], [5, 2, 1, 1, 2]].forEach(([n, ph, cam, sv, swn]) => {
+    const fF = ([n, ph, cam, sv, swn]) => {
       const st = [P_('l3', 110, 120), P_('managed', 330, 90)]; if (swn > 1) st.push(P_('managed', 620, 300));
       rows('pc', n, 300, 700, 170, 4, st); spread('phone', ph, 320, 680, 360, st); if (cam) st.push(P_('camera', 870, 470)); spread('server', sv, 60, 160, 190, st); st.push(P_('printer', 870, 300));
       const nv = 2 + (ph ? 1 : 0) + 1;
       add('Intermediate', 'office', E(`${nm(si)}: VLAN para sa PC, phone at server`, `${nm(si++)}: VLANs for PCs, phones and servers`), E(`Hatiin ang network sa VLAN (users, voice, servers, devices) gamit ang Layer 3 switch. ${swn > 1 ? 'May dalawang access switch kaya kailangan ng trunk.' : ''}`, `Split the network into VLANs (users, voice, servers, devices) with a Layer 3 switch. ${swn > 1 ? 'There are two access switches, so you need trunks.' : ''}`), st, [E('Cable: bawat switch → MLS1; mga device → pinakamalapit na switch; server → MLS1.', 'Cables: every switch → MLS1; devices → the nearest switch; servers → MLS1.'), H.vl, H.dhcp],
         [G.ipr('l3'), G.vlans('l3', nv), G.trunk(), G.diffNet('PC1', 'SRV1'), G.p2p('PC1', 'SRV1'), G.p2p('PC' + n, 'PRN1')], 'vlan');
-    });
+    }; [[2, 1, 0, 1, 1], [3, 1, 0, 1, 1], [3, 1, 1, 1, 1], [4, 1, 1, 1, 1], [2, 2, 0, 1, 2], [3, 2, 1, 1, 2], [4, 2, 1, 2, 2], [3, 3, 1, 1, 2], [5, 2, 1, 1, 2]].forEach(fF);
     // H. Several switches (9)
-    [[2, 2, 0], [2, 3, 0], [3, 2, 0], [3, 3, 0], [2, 2, 2], [3, 3, 2], [4, 3, 0], [4, 4, 2], [3, 2, 3]].forEach(([a, b, c]) => {
+    const fH = ([a, b, c]) => {
       const st = [P_('router', 110, 90), P_('managed', 330, 70), P_('managed', 660, 70)]; if (c) st.push(P_('managed', 480, 450));
       spread('pc', a, 260, 420, 190, st); spread('pc', b, 560, 720, 190, st); if (c) spread('pc', c, 300, 660, 560, st);
       const n = a + b + c;
       add('Intermediate', 'office', E(`${nm(si)}: ${c ? 3 : 2} switch sa iisang LAN`, `${nm(si++)}: ${c ? 3 : 2} switches on one LAN`), E(`Lumaki ang opisina: ${n} PC sa ${c ? 'tatlong' : 'dalawang'} area. Ikabit ang bawat PC sa pinakamalapit na switch at pagdugtungin ang mga switch.`, `The office grew: ${n} PCs in ${c ? 'three' : 'two'} areas. Plug every PC into the nearest switch and join the switches together.`), st, [E('Switch → switch (copper), at isang switch → R1.', 'Switch → switch (copper), and one switch → R1.'), H.rip, H.dhcp],
         [G.swAll(), G.cabled(['pc'], ['managed']), G.pool('router'), G.pingGw(['pc']), G.p2p('PC1', 'PC' + n)], 'multi');
-    });
+    }; [[2, 2, 0], [2, 3, 0], [3, 2, 0], [3, 3, 0], [2, 2, 2], [3, 3, 2], [4, 3, 0], [4, 4, 2], [3, 2, 3]].forEach(fH);
     // I. Campus with fiber (9)
-    [[1, 2, 1], [1, 3, 1], [2, 2, 1], [2, 3, 1], [1, 2, 2], [2, 2, 2], [3, 3, 1], [2, 4, 2], [3, 4, 2]].forEach(([a, b, swb], ci) => {
+    const fI = ([a, b, swb], ci) => {
       const st = [P_('core', 120, 120), P_('managed', 1300, 120)]; if (swb > 1) st.push(P_('managed', 1300, 470));
       spread('pc', a, 300, 480, 300, st); spread('pc', b, 1150, 1500, 230, st); if (swb > 1) spread('pc', 2, 1200, 1450, 560, st);
       const last = 'PC' + (a + b + (swb > 1 ? 2 : 0));
       add('Advanced', 'campus', E(`Campus ${ci + 1}: fiber papunta sa Building B`, `Campus ${ci + 1}: fiber to Building B`), E(`Core switch sa Building A, ${swb} access switch sa Building B. ${a + b + (swb > 1 ? 2 : 0)} PC ang kailangang mag-usap.`, `A core switch in Building A, ${swb} access switch${swb > 1 ? 'es' : ''} in Building B. ${a + b + (swb > 1 ? 2 : 0)} PCs must talk to each other.`), st, [H.far, E('CORE1: SVI (hal. Vlan1 192.168.100.1/24), IP routing at DHCP.', 'CORE1: an SVI (e.g. Vlan1 192.168.100.1/24), IP routing and DHCP.'), H.dhcp],
         [G.fiber(), G.noLong(), G.rtIp('core'), G.pingGw(['pc']), G.p2p('PC1', last)], 'campus');
-    });
+    }; [[1, 2, 1], [1, 3, 1], [2, 2, 1], [2, 3, 1], [1, 2, 2], [2, 2, 2], [3, 3, 1], [2, 4, 2], [3, 4, 2]].forEach(fI);
     // J. Server farm with a load balancer (5)
-    [[2, 2], [3, 2], [2, 3], [3, 3], [4, 4]].forEach(([n, sv]) => {
+    const fJ = ([n, sv]) => {
       const st = [P_('l3', 110, 120), P_('lb', 110, 50)]; spread('server', sv, 50, 190, 200, st); spread('pc', n, 380, 640, 160, st);
       add('Advanced', 'office', E(`${nm(si)}: ${sv} web server sa likod ng VIP`, `${nm(si++)}: ${sv} web servers behind a VIP`), E(`Dapat bukas ang website kahit may isang server na down: ${sv} server sa likod ng load balancer, at ${n} PC na gagamit nito.`, `The website must stay up even with one server down: ${sv} servers behind a load balancer, and ${n} PCs using it.`), st, [E('Cable lahat sa MLS1.', 'Cable everything to MLS1.'), H.vl, H.lb],
         [G.ipr('l3'), G.srvHttp(), G.lbBack(2), G.vip('PC1'), G.vip('PC' + n)], 'lb');
-    });
+    }; [[2, 2], [3, 2], [2, 3], [3, 3], [4, 4]].forEach(fJ);
     // K. Full small business (5)
-    [[2, 1, 1], [3, 1, 2], [3, 2, 2], [4, 2, 2], [4, 3, 3]].forEach(([n, l, m]) => {
+    const fK = ([n, l, m]) => {
       const st = [P_('isp', 110, 50), P_('firewall', 110, 120), P_('router', 110, 190), P_('managed', 320, 90), P_('ap', 480, 480), P_('server', 60, 300)];
       rows('pc', n, 380, 700, 180, 4, st); spread('laptop', l, 330, 630, 440, st); spread('mobile', m, 300, 660, 560, st);
       add('Advanced', 'office', E(`${nm(si)}: buong network ng negosyo`, `${nm(si++)}: the whole business network`), E(`Firewall sa Internet, router bilang gateway, switch, Wi-Fi at server. Lahat ng ${n + l + m} end device ay dapat may Internet.`, `A firewall to the Internet, a router as the gateway, a switch, Wi-Fi and a server. All ${n + l + m} end devices need the Internet.`), st, [E('ISP → FW1 → R1 → SW1; mga PC, AP at server → SW1.', 'ISP → FW1 → R1 → SW1; PCs, AP and server → SW1.'), H.fw, E('R1: LAN at DHCP; link papuntang FW1 na may sariling /30 network; default route sa FW1. FW1: route pabalik sa LAN at NAT.', 'R1: the LAN and DHCP; a /30 link to FW1; a default route to FW1. FW1: a route back to the LAN, and NAT.'), H.ap],
         [G.zones(), G.wifi(['mobile']), G.dhcp(['pc', 'laptop', 'mobile']), G.inet(['pc', 'laptop', 'mobile']), G.p2p('PC1', 'SRV1')], 'biz');
-    });
+    }; [[2, 1, 1], [3, 1, 2], [3, 2, 2], [4, 2, 2], [4, 3, 3]].forEach(fK);
     const ord = { Basic: 0, Intermediate: 1, Advanced: 2 };
     out.sort((a, b) => ord[a.lvl] - ord[b.lvl]);
     out.forEach((m, i) => { m.id = 'm' + (MISSIONS.length + 1); MISSIONS.push(m); });
+    // v2.23: 900 more missions (1000 in all), from the same 11 families with new sizes and a network of their own.
+    // Seeded, so every install gets the same list and the ids (m101 to m1000) never move.
+    {
+      let sd = 20231; const rnd = () => { sd = (sd * 1103515245 + 12345) % 2147483648; return sd / 2147483648; }, R = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+      const seen = new Set(), nets = [], NETS = () => { for (;;) { const k = R(0, 2), x = k === 0 ? `10.${R(1, 254)}.${R(0, 254)}.0/24` : k === 1 ? `172.${R(16, 31)}.${R(0, 254)}.0/24` : `192.168.${R(2, 254)}.0/24`; if (!seen.has(x)) { seen.add(x); return x; } } };
+      const GEN = [[fA, 82, () => [R(2, 8), R(0, 2)]], [fB, 82, () => [R(2, 8), R(1, 4)]], [fC, 82, () => { const m = R(1, 4); return [m, R(m > 1 ? 0 : 1, 4)]; }], [fG, 82, () => [R(2, 8), R(1, 2), R(1, 2)]],
+        [fD, 82, () => [R(2, 8), R(0, 1)]], [fE, 82, () => [R(2, 8), R(0, 1)]], [fF, 82, () => [R(2, 5), R(1, 3), R(0, 1), R(1, 2), R(1, 2)]], [fH, 82, () => [R(2, 4), R(2, 4), R(0, 3)]],
+        [fI, 82, () => [R(1, 3), R(2, 4), R(1, 2)]], [fJ, 82, () => [R(2, 5), R(2, 4)]], [fK, 80, () => [R(2, 5), R(1, 3), R(1, 3)]]];
+      out.length = 0; XT = true; let ci = 9;
+      for (const [f, n, mk] of GEN) for (let j = 0; j < n; j++) { XN = NETS(); f(mk(), ci++); }
+      XT = false; XN = null;
+      out.sort((a, b) => ord[a.lvl] - ord[b.lvl]);
+      out.forEach(m => { m.id = 'm' + (MISSIONS.length + 1); MISSIONS.push(m); });
+    }
   })();
   const MFAM = { lan: 'LAN', dhcp: 'DHCP', wifi: 'Wi-Fi', srv: E('Server at printer', 'Server and printer'), inet: 'Internet', fw: 'Firewall', vlan: 'VLAN', multi: E('Maraming switch', 'Several switches'), campus: 'Campus', lb: 'Load balancer', biz: E('Buong network', 'Whole network') };
   function missionApi(D, B) {
@@ -17829,12 +18492,13 @@ interface g0/0.10
 
     const page = h(`<div class="page wide dz">
       <div class="dz-bar"><h1 class="dz-title">Network Designer</h1><label class="dz-dsel"><select aria-label="Piliin ang design"></select></label><span class="dz-health" role="status"></span><span class="sp"></span><div class="dz-tools" role="toolbar" aria-label="Tools"></div><button class="btn sm" data-act="fs" aria-pressed="false"></button></div>
-      <div class="dz-top"><div class="dz-tb" role="toolbar" aria-label="Devices"><div class="dz-cats" data-l="${TT((__EN?"Devices":'Mga device'), 'Devices')}"></div><span class="dz-tbsep" aria-hidden="true"></span><div class="dz-pm"></div></div><div class="dz-pal" hidden aria-label="Devices"></div><section class="dz-drop" hidden><div class="dz-drop-h"><span class="dz-drop-grip" aria-hidden="true"></span><span class="dz-drop-t"></span><span class="sp"></span><button type="button" class="dz-x-btn" data-act="dclose" aria-label="${TT('Isara', 'Close')}" title="${TT('Isara (Esc, o i-click ulit ang tab)', 'Close (Esc, or click the tab again)')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button></div><div class="dz-drop-b"></div></section></div>
+      <div class="dz-top"><div class="dz-tb" role="toolbar" aria-label="Panels"><div class="dz-pm"></div></div><section class="dz-drop" hidden><div class="dz-drop-h"><span class="dz-drop-grip" aria-hidden="true"></span><span class="dz-drop-t"></span><span class="sp"></span><button type="button" class="dz-x-btn" data-act="dclose" aria-label="${TT('Isara', 'Close')}" title="${TT('Isara (Esc, o i-click ulit ang tab)', 'Close (Esc, or click the tab again)')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button></div><div class="dz-drop-b"></div></section></div>
       <div class="dz-wrap">
         <div class="dz-canvas"><svg class="dz-svg" role="application" aria-label="Floor plan"></svg></div>
         <aside class="dz-side" hidden aria-label="Panel"><div class="dz-sh"><span class="dz-sgrip" aria-hidden="true"></span><label class="dz-ssel"><select aria-label="Piliin ang panel"></select></label><div class="dz-wtabs" role="tablist" hidden></div><span class="dz-st"></span><span class="dz-saved" role="status" aria-live="polite"></span><button class="dz-x-btn" data-act="close" aria-label="Isara ang panel" title="Isara (Esc)">✕</button></div><div class="dz-panel"></div></aside>
         <div class="dz-ctx" hidden role="menu"></div>
       </div>
+      <div class="dz-bot"><div class="dz-pal" hidden aria-label="Devices"></div><div class="dz-tb dz-tbb" role="toolbar" aria-label="Devices"><div class="dz-cats" data-l="${TT((__EN?"Devices":'Mga device'), 'Devices')}"></div></div></div>
       <div class="dz-foot"><div class="dz-hint tiny"></div><p class="tiny muted dz-legend"><span><i class="lg ok"></i>up</span><span><i class="lg warn"></i>shutdown</span><span><i class="lg bad"></i>sira / &gt;100 m</span><span><i class="lg wifi"></i>Wi-Fi</span><span>Fiber = makapal, Serial = zig-zag</span></p></div></div>`);
     main.appendChild(page);
     const $ = s => page.querySelector(s);
@@ -17928,11 +18592,13 @@ interface g0/0.10
       const top = $('.dz-top'); if (!top) return;
       const fix = (el, btn) => {
         if (!el || el.hidden) return; if (narrow() || !btn) { el.style.left = ''; return; }
-        const tr = top.getBoundingClientRect(), br = btn.getBoundingClientRect(), w = el.offsetWidth;
+        const tr = el.parentElement.getBoundingClientRect(), br = btn.getBoundingClientRect(), w = el.offsetWidth;
         el.style.left = Math.round(Math.max(0, Math.min(tr.width - w, br.left - tr.left))) + 'px';
       };
       fix(pal, openCat && cats.querySelector(`[data-cat="${openCat}"]`));
       fix(drop, inDrop() && pmEl.querySelector(`[data-ptab="${tab}"]`));
+      // v2.23: the panel ends above the device bar at the bottom, so nothing hides under it
+      if (drop && !drop.hidden && !narrow()) { const bt = $('.dz-bot'); if (bt) { const lim = Math.round(bt.getBoundingClientRect().top - drop.getBoundingClientRect().top - 8); drop.style.maxHeight = lim > 0 ? Math.max(220, Math.min(470, lim)) + 'px' : ''; } }
     }
     function drawPal0() {
       cats.innerHTML = GROUPS.map(([g, t]) => `<button class="dz-cat ${openCat === g ? 'on' : ''} ${placing && K[placing].g === g ? 'has' : ''}" data-cat="${g}" aria-expanded="${openCat === g}" title="${t}"><svg viewBox="-26 -22 52 44" aria-hidden="true">${FIG.ICON[GIC[g]] || XI[GIC[g]]}</svg><span>${t}</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>`).join('');
@@ -18053,7 +18719,7 @@ interface g0/0.10
       const r = wrap.getBoundingClientRect();
       const top = full ? r.top : r.top + scrollY;
       const tb = document.querySelector('.tabbar'); const tbh = !full && tb && getComputedStyle(tb).display !== 'none' ? tb.offsetHeight : 0;
-      const foot = $('.dz-foot').offsetHeight + 8;
+      const foot = $('.dz-foot').offsetHeight + $('.dz-bot').offsetHeight + 16; // v2.23: the device bar sits under the floor plan
       let hgt = Math.max(narrow() ? 300 : 360, Math.floor(innerHeight - top - foot - tbh - (full ? 10 : (parseFloat(getComputedStyle(main).paddingBottom) || 0) + 2)));
       // portrait screens: shrink the canvas to the floor plan so there is no empty band above/below it
       wrap.style.setProperty('--dz-avail', hgt + 'px');
@@ -18278,14 +18944,8 @@ interface g0/0.10
       return `<g data-dev="${d.id}" class="dz-dev dz-shape ${on ? 'on' : ''} ${lk ? 'locked' : ''}" transform="translate(${d.x} ${d.y}) rotate(${+c.rot || 0})"><g class="shp-hit">${g}</g><g style="${sty}">${g}</g>${txt}${selb}${dim}${lockI}</g>`;
     }
     // the workspace and the design: how big they are, in metres
-    function sizeBadge(P) {
-      let el = page.querySelector('.dz-size'); if (!el) { el = h(`<div class="dz-size tiny" role="status"></div>`); canvas.parentElement.appendChild(el); }
-      const ds = Object.values(D.devs);
-      let t = (P.inf ? TT('Workspace', 'Workspace') : TT('Floor plan', 'Floor plan')) + `: <b>${mtr(P.w)} × ${mtr(P.h)} m</b>`;
-      if (ds.length > 1) { const b = designBox(ds); t += ` · ${TT('Design', 'Design')}: <b>${mtr(b[2] - 120)} × ${mtr(b[3] - 120)} m</b>`; }
-      if (P.inf) t += ` · <span class="muted">${TT('kusang lumalaki at lumiliit ayon sa design', 'grows and shrinks with your design')}</span>`;
-      el.innerHTML = t;
-    }
+    // v2.23: the size bar was removed; the workspace still grows and shrinks by itself
+    function sizeBadge() { const el = page.querySelector('.dz-size'); if (el) el.remove(); }
     // box around everything on the plan (devices, notes and shapes), in plan units: [x, y, w, h]
     function designBox(ds) {
       let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
@@ -18902,11 +19562,11 @@ interface g0/0.10
       const pre = IOS.netOf(lan.ip, lan.mask).split('.').slice(0, 3).join('.');
       section('Status', `<div class="dz-tpl"><div class="dz-tpl-h"><b>${esc(d.label)}</b><span class="tiny">${ap ? 'Access Point mode' : 'Wireless Router mode'}</span></div>
         <div class="dz-stat"><div><span>Internet (WAN)</span><b class="mono">${ap ? (__EN?"off (AP mode)":'naka-off (AP mode)') : wan ? wan.ip : (__EN?"no IP":'walang IP')}</b></div><div><span>LAN IP</span><b class="mono">${cidr(lan.ip, lan.mask)}</b></div><div><span>Wi-Fi</span><b>${esc(c.ssid)}${c.psk ? ' 🔒' : ' (open)'}</b></div><div><span>Clients</span><b>${wired.filter(([p]) => p !== 'GigabitEthernet0/0' || ap).length} cable · ${wifiCl.length} Wi-Fi</b></div>${!ap ? `<div><span>DHCP leases</span><b>${leases}</b></div>` : ''}</div>
-        ${!ap && !wan ? `<p class="tiny" style="color:var(--warn)">${c.wan === 'static' ? (__EN?"The WAN Static IP settings are missing or wrong.":'Kulang o mali ang Static IP settings ng WAN.') : (__EN?"Dynamic IP: gets an Internet IP when the WAN port is cabled to the Internet (ISP). If it's connected to another router, use Static IP.":'Dynamic IP: makakakuha ng Internet IP kapag naka-cable ang WAN port sa Internet (ISP). Kung sa ibang router nakakabit, gamitin ang Static IP.')}</p>` : ''}
+        ${!ap && !wan ? `<p class="tiny" style="color:var(--warn)">${c.wan === 'static' ? (__EN?"The WAN Static IP settings are missing or wrong.":'Kulang o mali ang Static IP settings ng WAN.') : 'Dynamic IP: makakakuha ng IP kapag naka-cable ang WAN port sa ISP, o sa switch / LAN ng ibang router na may DHCP.'}</p>` : ''}
         <div class="dz-ports">${['GigabitEthernet0/0', 'FastEthernet0/1', 'FastEthernet0/2', 'FastEthernet0/3', 'FastEthernet0/4'].map(p => `<div><span class="mono">${portLabel(d, p)}</span><span>${esc(peerOf(d.id, p)) || (__EN?"<span class=\"muted\">free</span>":'<span class="muted">bakante</span>')}</span></div>`).join('')}</div></div>`, true);
       const m = section('Operation mode', (__EN?`<form class="dz-form"><div class="seg full"><label><input type="radio" name="mode" value="router" ${!ap ? 'checked' : ''}> Wireless Router</label><label><input type="radio" name="mode" value="ap" ${ap ? 'checked' : ''}> Access Point</label></div><p class="tiny muted">Wireless Router: its own network, DHCP and NAT (for home). Access Point: Wi-Fi only; connect it to the office switch or router and devices get their IP there. The WAN port also becomes a LAN port.</p><button class="btn sm primary" type="submit" data-auto>Save</button></form>`:`<form class="dz-form"><div class="seg full"><label><input type="radio" name="mode" value="router" ${!ap ? 'checked' : ''}> Wireless Router</label><label><input type="radio" name="mode" value="ap" ${ap ? 'checked' : ''}> Access Point</label></div><p class="tiny muted">Wireless Router: may sariling network, DHCP at NAT (pang-bahay). Access Point: Wi-Fi lang; ikabit sa switch o router ng opisina at doon kukuha ng IP ang mga device. Nagiging LAN port din ang WAN port.</p><button class="btn sm primary" type="submit" data-auto>I-save</button></form>`), false);
       const mf = m.querySelector('form'); mf.onsubmit = e => { e.preventDefault(); c.mode = mf.mode.value; if (c.mode === 'ap') c.dhcp = false; else c.dhcp = true; rebuild(); persist(); drawAll(); toast(c.mode === 'ap' ? (__EN?"Now in Access Point mode. Set the LAN IP in the main router's subnet.":'Access Point mode na. Itakda ang LAN IP sa subnet ng main router.') : 'Wireless Router mode na.'); };
-      const w = section(ap ? 'Management IP' : 'Internet (WAN)', ap ? (__EN?`<form class="dz-form"><label class="fld">Default gateway (main router)<input name="wanGw" value="${esc(c.wanGw || '')}" placeholder="192.168.1.1" autocomplete="off"></label><button class="btn sm primary" type="submit" data-auto>Save</button></form>`:`<form class="dz-form"><label class="fld">Default gateway (main router)<input name="wanGw" value="${esc(c.wanGw || '')}" placeholder="192.168.1.1" autocomplete="off"></label><button class="btn sm primary" type="submit" data-auto>I-save</button></form>`) : (__EN?`<form class="dz-form"><label class="fld">Connection type<select name="wan"><option value="auto" ${c.wan !== 'static' ? 'selected' : ''}>Dynamic IP (from the ISP)</option><option value="static" ${c.wan === 'static' ? 'selected' : ''}>Static IP</option></select></label><label class="fld">WAN IP / prefix<input name="wanIp" value="${esc(c.wanIp || '')}" placeholder="203.0.113.2/30" autocomplete="off"></label><label class="fld">WAN gateway<input name="wanGw" value="${esc(c.wanGw || '')}" placeholder="203.0.113.1" autocomplete="off"></label><button class="btn sm primary" type="submit" data-auto>Save</button></form>`:`<form class="dz-form"><label class="fld">Connection type<select name="wan"><option value="auto" ${c.wan !== 'static' ? 'selected' : ''}>Dynamic IP (galing sa ISP)</option><option value="static" ${c.wan === 'static' ? 'selected' : ''}>Static IP</option></select></label><label class="fld">WAN IP / prefix<input name="wanIp" value="${esc(c.wanIp || '')}" placeholder="203.0.113.2/30" autocomplete="off"></label><label class="fld">WAN gateway<input name="wanGw" value="${esc(c.wanGw || '')}" placeholder="203.0.113.1" autocomplete="off"></label><button class="btn sm primary" type="submit" data-auto>I-save</button></form>`), !ap && !wan);
+      const w = section(ap ? 'Management IP' : 'Internet (WAN)', ap ? (__EN?`<form class="dz-form"><label class="fld">Default gateway (main router)<input name="wanGw" value="${esc(c.wanGw || '')}" placeholder="192.168.1.1" autocomplete="off"></label><button class="btn sm primary" type="submit" data-auto>Save</button></form>`:`<form class="dz-form"><label class="fld">Default gateway (main router)<input name="wanGw" value="${esc(c.wanGw || '')}" placeholder="192.168.1.1" autocomplete="off"></label><button class="btn sm primary" type="submit" data-auto>I-save</button></form>`) : `<form class="dz-form"><label class="fld">Connection type<select name="wan"><option value="auto" ${c.wan !== 'static' ? 'selected' : ''}>Dynamic IP (DHCP mula sa ISP o main router)</option><option value="static" ${c.wan === 'static' ? 'selected' : ''}>Static IP</option></select></label><label class="fld">WAN IP / prefix<input name="wanIp" value="${esc(c.wanIp || '')}" placeholder="203.0.113.2/30" autocomplete="off"></label><label class="fld">WAN gateway<input name="wanGw" value="${esc(c.wanGw || '')}" placeholder="203.0.113.1" autocomplete="off"></label><button class="btn sm primary" type="submit" data-auto>I-save</button></form>`, !ap && !wan);
       const wf = w.querySelector('form'); const syncW = () => { if (wf.wan) ['wanIp', 'wanGw'].forEach(n => wf[n].disabled = wf.wan.value !== 'static'); }; if (wf.wan) wf.wan.onchange = syncW; syncW();
       wf.onsubmit = e => { e.preventDefault(); if (wf.wan) { c.wan = wf.wan.value; c.wanIp = wf.wanIp.value.trim(); } c.wanGw = wf.wanGw.value.trim(); rebuild(); persist(); drawAll(); toast((__EN?"Saved.":'Na-save.')); };
       const l = section((__EN?"LAN and DHCP":'LAN at DHCP'), (__EN?`<form class="dz-form"><label class="fld">LAN IP / prefix<input name="lan" value="${esc(c.lan)}" placeholder="192.168.0.1/24" autocomplete="off"></label>${ap ? '' : (__EN?`<label class="check"><input type="checkbox" name="dhcp" ${c.dhcp ? 'checked' : ''}><span>DHCP server (automatic IPs for devices)</span></label><div class="dz-form row2" style="gap:8px"><label class="fld">Start (${pre}.x)<input name="from" type="number" min="2" max="254" value="${+c.from || 100}"></label><label class="fld">End (${pre}.x)<input name="to" type="number" min="2" max="254" value="${+c.to || 199}"></label></div>`:`<label class="check"><input type="checkbox" name="dhcp" ${c.dhcp ? 'checked' : ''}><span>DHCP server (awtomatikong IP sa mga device)</span></label><div class="dz-form row2" style="gap:8px"><label class="fld">Start (${pre}.x)<input name="from" type="number" min="2" max="254" value="${+c.from || 100}"></label><label class="fld">End (${pre}.x)<input name="to" type="number" min="2" max="254" value="${+c.to || 199}"></label></div>`)}<div class="err" hidden></div><button class="btn sm primary" type="submit" data-auto>Save</button></form>`:`<form class="dz-form"><label class="fld">LAN IP / prefix<input name="lan" value="${esc(c.lan)}" placeholder="192.168.0.1/24" autocomplete="off"></label>${ap ? '' : (__EN?`<label class="check"><input type="checkbox" name="dhcp" ${c.dhcp ? 'checked' : ''}><span>DHCP server (automatic IPs for devices)</span></label><div class="dz-form row2" style="gap:8px"><label class="fld">Start (${pre}.x)<input name="from" type="number" min="2" max="254" value="${+c.from || 100}"></label><label class="fld">End (${pre}.x)<input name="to" type="number" min="2" max="254" value="${+c.to || 199}"></label></div>`:`<label class="check"><input type="checkbox" name="dhcp" ${c.dhcp ? 'checked' : ''}><span>DHCP server (awtomatikong IP sa mga device)</span></label><div class="dz-form row2" style="gap:8px"><label class="fld">Start (${pre}.x)<input name="from" type="number" min="2" max="254" value="${+c.from || 100}"></label><label class="fld">End (${pre}.x)<input name="to" type="number" min="2" max="254" value="${+c.to || 199}"></label></div>`)}<div class="err" hidden></div><button class="btn sm primary" type="submit" data-auto>I-save</button></form>`), false);
@@ -19282,7 +19942,7 @@ interface g0/0.10
       let devRows = '';
       if (L) {
         const gd = JSON.parse(JSON.stringify(D)); deptGuess(gd, L, plan());
-        const ds = Object.values(gd.devs).filter(d => isEnd(d) || (K[d.k].ap && !K[d.k].soho)).sort((a, b) => (a.cfg.dept || '').localeCompare(b.cfg.dept || '') || a.label.localeCompare(b.label, undefined, { numeric: true }));
+        const ds = Object.values(gd.devs).filter(d => isEnd(d) || K[d.k].ap).sort((a, b) => (a.cfg.dept || '').localeCompare(b.cfg.dept || '') || a.label.localeCompare(b.label, undefined, { numeric: true }));
         const user = L.filter(x => !x.srv);
         devRows = ds.map(d => `<label class="dz-drow"><svg viewBox="-26 -22 52 44" aria-hidden="true">${iconSvg(d.k)}</svg><span>${esc(d.label)}</span><select data-dd="${d.id}">${user.map(x => `<option value="${x.id}" ${d.cfg.dept === x.id ? 'selected' : ''}>${esc(x.n)}</option>`).join('')}</select></label>`).join('');
         const srv = Object.values(gd.devs).filter(d => isInfra(d) && !K[d.k].isp);
@@ -19316,7 +19976,7 @@ interface g0/0.10
       // Free plan: no Auto-design (v2.22: the AI design chat is gone)
       if (PR && PR.LIMITS.auto === 0) { panel.innerHTML = ''; panel.appendChild(PR.lockNote(TT('Kasama ang Auto-design sa Essentials (10 bawat buwan), Pro (100) at Premium (walang limit): gagawin nito ang cable, IP, VLAN, DHCP, NAT at Wi-Fi para sa mga device na inilagay mo, kasama ang "Gamitin lang ang meron ako". Sa Free plan, gamitin ang Health tab para makita ang kulang at paano ayusin.', 'Auto-design comes with Essentials (10 a month), Pro (100) and Premium (unlimited): it does the cabling, IPs, VLANs, DHCP, NAT and Wi-Fi for the devices you placed, including "Use only what I have". On the Free plan, use the Health tab to see what is missing and how to fix it.'), { title: TT('Auto-design', 'Auto-design') })); return; }
       const n = Object.keys(D.devs).length;
-      const { D: nd, R } = n ? autoDesignArr(D, { wifi: autoWifiOn, noBuy: noBuyOn }) : { D: null, R: null };
+      const { D: nd, R } = n ? autoDesignArr(D, { wifi: autoWifiOn, noBuy: noBuyOn, split: splitOpt() }) : { D: null, R: null };
       const li = a => a.map(x => `<li>${esc(x)}</li>`).join('');
       let pv = '';
       let pvB = 0;
@@ -19380,7 +20040,7 @@ interface g0/0.10
       if (ap) ap.onclick = () => {
         if (!ap.dataset.c && (D.links.length || D.log.length)) { ap.dataset.c = 1; ap.textContent = (__EN?"This replaces cables and config. Tap again":'Papalitan ang cable at config. I-tap ulit'); setTimeout(() => { if (ap.isConnected) { delete ap.dataset.c; ap.textContent = (__EN?"✨ Apply to this design":'✨ I-apply sa design na ito'); } }, 3500); return; }
         if (!autoTake()) return;
-        undo = JSON.stringify(D); Object.assign(D, { links: nd.links, log: nd.log, devs: nd.devs, seq: nd.seq, mission: null, depts: nd.depts }); if (D.wiz) { D.wiz.step = 4; D.wiz.built = Date.now(); } finishAuto(); if (arrangeOn) { zoom = null; relayout(); }
+        undo = JSON.stringify(D); Object.assign(D, { links: nd.links, log: nd.log, devs: nd.devs, seq: nd.seq, mission: null, depts: nd.depts }); if (D.wiz) { D.wiz.step = 4; D.wiz.built = Date.now(); D.wiz.notes = [...R.missing.map(m => `${m.t}: ${m.why}`), ...R.notes.filter(x => !/^Tip:/.test(x))].slice(0, 10); } finishAuto(); if (arrangeOn) { zoom = null; relayout(); }
       };
       const cp = panel.querySelector('[data-a=copy]');
       if (cp) cp.onclick = () => { if (designLimit() || !autoTake()) return; nd.id = uid(); nd.name = D.name + ' (auto)'; nd.updated = Date.now(); S.designs[nd.id] = nd; switchTo(nd.id); finishAuto(); };
@@ -19442,7 +20102,26 @@ interface g0/0.10
       root.querySelectorAll('[data-ws]').forEach(b => b.onclick = () => wGo(+b.dataset.ws));
       root.querySelectorAll('[data-wn]').forEach(b => b.onclick = () => wGo(wiz().step + +b.dataset.wn));
     }
+    // v2.23: templates for the wizard: [icon, name fil, name en, departments ({id or name: counts}), servers, access (a>b: yes/no), no Internet]
+    const WTPL = [
+      ['🏢', 'Opisina', 'Office', { it: { pc: 2, laptop: 2, printer: 1 }, hr: { pc: 2, printer: 1 }, acct: { pc: 3, printer: 1 }, sales: { pc: 4, laptop: 2, phone: 4 }, guest: { mobile: 10 } }, 1, { 'hr>sales': false, 'sales>hr': false, 'acct>sales': false, 'sales>acct': false, 'hr>it': false, 'acct>it': false }, []],
+      ['🏫', 'School', 'School', { admin: { pc: 3, printer: 1 }, Faculty: { pc: 6, laptop: 4, printer: 1 }, 'Computer Lab': { pc: 20 }, guest: { mobile: 15 } }, 1, { 'Computer Lab>admin': false, 'Computer Lab>Faculty': false, 'Faculty>admin': false }, []],
+      ['🏥', 'Clinic', 'Clinic', { admin: { pc: 2, printer: 1, phone: 2 }, Doctors: { pc: 3, laptop: 2 }, Nurses: { pc: 2, mobile: 4 }, guest: { mobile: 8 } }, 1, { 'Nurses>admin': false, 'Doctors>admin': false }, []],
+      ['🎮', 'Internet café', 'Internet café', { admin: { pc: 1, printer: 1 }, Stations: { pc: 20 }, guest: { mobile: 10 } }, 0, { 'Stations>admin': false }, []]
+    ];
+    function wTpl(i) {
+      const [, , , dep, srv, acc, noNet] = WTPL[i], w = wiz(), ids = {};
+      D.depts = { on: true, list: [], acc: {}, names: {}, mx: {}, net: {} }; w.cnt = {}; w.srv = srv; w.isp = true; w.add = {};
+      for (const [k, c] of Object.entries(dep)) { let id = k; if (!DEPTS.some(x => x[0] === k)) { id = 'd' + uid().slice(-5); D.depts.names[id] = TT(k, k); } ids[k] = id; D.depts.list.push(id); w.cnt[id] = Object.assign({}, c); }
+      for (const [k, v] of Object.entries(acc)) { const [a, b] = k.split('>'); if (ids[a] && ids[b]) D.depts.mx[ids[a] + '>' + ids[b]] = v; }
+      noNet.forEach(k => { if (ids[k]) D.depts.net[ids[k]] = false; });
+      persist(); panelAuto(); toast(TT(`Template: ${WTPL[i][1]}. Tingnan at baguhin ang mga sagot sa bawat hakbang.`, `Template: ${WTPL[i][2]}. Check and change the answers in each step.`));
+    }
     // ---- 1. departments
+    // v2.23: only TP-Link routers on the plan (2 or more) and departments: ask VLAN or a router per department
+    if (window.DESIGNER) window.DESIGNER._cur = () => D;
+    function wSplitAsk() { const ds = Object.values(D.devs); return wDeps().length > 0 && ds.filter(d => K[d.k].soho).length >= 2 && !ds.some(d => ['router', 'router8', 'firewall', 'core', 'l3'].includes(bk(d.k))); }
+    function splitOpt() { return wSplitAsk() ? (wiz().split === 'router' ? 'router' : 'vlan') : null; }
     function wStep0(body, w) {
       const L = wDeps(), have = wEnd(D).length;
       body.innerHTML = `
@@ -19451,11 +20130,14 @@ interface g0/0.10
           <div class="dz-dchips">${DEPTS.map(x => `<button type="button" class="dz-dchip ${L.some(q => q.id === x[0]) ? 'on' : ''}" data-dpt="${x[0]}" style="--c:${SHC[x[2]]}" aria-pressed="${L.some(q => q.id === x[0])}">${x[1]}</button>`).join('')}${L.filter(x => !DEPTS.some(q => q[0] === x.id)).map(x => `<span class="dz-dchip on cust">${esc(x.n)}<button type="button" data-dx="${x.id}" aria-label="${TT('Alisin', 'Remove')}">×</button></span>`).join('')}</div>
           <div class="row dz-dadd"><input data-dp="new" maxlength="16" placeholder="${TT('Iba pa (hal. Legal, Clinic)', 'Other (e.g. Legal, Clinic)')}" aria-label="${TT('Ibang department', 'Other department')}"><button type="button" class="btn sm" data-dp="add">+ ${TT('Idagdag', 'Add')}</button></div>
           ${L.length ? '' : `<p class="tiny muted">${TT('Walang department: iisang network (LAN) lang ang gagawin.', 'No departments: one network (LAN) will be made.')}</p>`}</div>
+        ${w.mode === 'new' ? `<div class="dz-q dz-wz-tpls"><b class="small">${TT('Mabilis na simula (template)', 'Quick start (template)')}</b><div class="row">${WTPL.map((t, i) => `<button type="button" class="btn sm" data-wtpl="${i}">${t[0]} ${esc(TT(t[1], t[2]))}</button>`).join('')}</div><span class="tiny muted">${TT('Pupunuin nito ang mga department, bilang ng device at access. Puwede mo pang baguhin.', 'It fills in the departments, device counts and access. You can still change them.')}</span></div>` : ''}
         ${w.mode === 'new' ? `<div class="dz-q"><b class="small">${TT('Ilang device bawat department?', 'How many devices in each department?')}</b>
           <div class="dz-wz-tbl" role="table"><div class="dz-wz-tr th" role="row"><span role="columnheader">${TT('Department', 'Department')}</span>${WCOLS.map(([, n]) => `<span role="columnheader">${n}</span>`).join('')}</div>
           ${(L.length ? L : [{ id: '_lan', n: 'LAN', c: 'accent' }]).map(x => `<div class="dz-wz-tr" role="row"><span role="rowheader"><i class="dz-dpill" style="--c:${SHC[x.c] || SHC.accent}">${esc(x.n)}</i></span>${WCOLS.map(([k, n]) => `<input type="number" min="0" max="200" inputmode="numeric" data-wc="${x.id}:${k}" value="${+((w.cnt[x.id] || {})[k]) || ''}" placeholder="0" aria-label="${esc(x.n)} ${n}">`).join('')}</div>`).join('')}</div>
           <label class="fld dz-wz-srv">${TT('Server (file, web, DNS)', 'Servers (file, web, DNS)')}<input type="number" min="0" max="10" data-wsrv value="${+w.srv || 0}"></label></div>`
-        : `<div class="dz-q"><b class="small">${TT('Saang department ang bawat device?', 'Which department is each device in?')}</b><span class="tiny muted">${TT('Hula batay sa kwarto o puwesto nito. Palitan kung mali.', 'A guess from its room or position. Change it if it is wrong.')}</span><div class="dz-dgrid"></div></div>`}`;
+        : `${wSplitAsk() ? `<div class="dz-q dz-wz-split"><b class="small">${TT('Paano hahatiin ang mga department?', 'How should the departments be split?')}</b>
+          <div class="dz-mode" role="radiogroup"><button type="button" class="set-opt ${w.split !== 'router' ? 'on' : ''}" role="radio" aria-checked="${w.split !== 'router'}" data-wsp="vlan">🧱 ${TT('VLAN bawat department (inirerekomenda)', 'One VLAN per department (recommended)')}<small>${TT('Isang router at Managed switch; ikaw ang pipili kung sino ang nag-uusap. Magiging Wi-Fi (AP) ng department ang mga TP-Link. Kailangang magdagdag ng router at switch.', 'One router and a Managed switch; you choose who talks to whom. The TP-Links become each department\'s Wi-Fi (AP). A router and a switch must be added.')}</small></button>
+          <button type="button" class="set-opt ${w.split === 'router' ? 'on' : ''}" role="radio" aria-checked="${w.split === 'router'}" data-wsp="router">📶 ${TT('TP-Link router bawat department', 'A TP-Link router per department')}<small>${TT('Walang bibilhin. May sariling network at Wi-Fi ang bawat department, at hindi sila nagkakausap (NAT). Hindi masusunod ang "Oo" sa pagitan ng department.', 'Nothing to buy. Each department gets its own network and Wi-Fi, and they cannot reach each other (NAT). A "Yes" between departments cannot be met.')}</small></button></div></div>` : ''}<div class="dz-q"><b class="small">${TT('Saang department ang bawat device?', 'Which department is each device in?')}</b><span class="tiny muted">${TT('Hula batay sa kwarto o puwesto nito. Palitan kung mali.', 'A guess from its room or position. Change it if it is wrong.')}</span><div class="dz-dgrid"></div></div>`}`;
       if (w.mode === 'have' && L.length) {
         const LL = deptList(Object.assign({}, D, { depts: Object.assign({}, D.depts, { on: true }) })), gd = JSON.parse(JSON.stringify(D)); deptGuess(gd, LL, plan());
         const ds = Object.values(gd.devs).filter(d => isEnd(d) || (K[d.k].ap && !K[d.k].soho)).sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }));
@@ -19463,6 +20145,8 @@ interface g0/0.10
       } else if (w.mode === 'have') body.querySelector('.dz-dgrid').innerHTML = `<p class="tiny muted">${TT('Pumili muna ng department sa itaas.', 'Pick departments above first.')}</p>`;
       const again = () => { persist(); panelAuto(); };
       body.querySelectorAll('[data-wm]').forEach(b => b.onclick = () => { w.mode = b.dataset.wm; again(); });
+      body.querySelectorAll('[data-wsp]').forEach(b => b.onclick = () => { w.split = b.dataset.wsp; again(); });
+      body.querySelectorAll('[data-wtpl]').forEach(b => b.onclick = () => wTpl(+b.dataset.wtpl));
       body.querySelectorAll('[data-dpt]').forEach(b => b.onclick = () => { const id = b.dataset.dpt, l = D.depts.list; D.depts.list = l.includes(id) ? l.filter(x => x !== id) : DEPTS.map(x => x[0]).filter(x => x === id || l.includes(x)).concat(l.filter(x => !DEPTS.some(q => q[0] === x))); if (id === 'guest' && D.depts.list.includes('guest')) { DEPTS.forEach(x => { if (x[0] !== 'guest') D.depts.mx[pairKey('guest', x[0])] = false; }); D.depts.mx[pairKey('guest', 'srv')] = false; } again(); });
       body.querySelectorAll('[data-dx]').forEach(b => b.onclick = () => { D.depts.list = D.depts.list.filter(x => x !== b.dataset.dx); again(); });
       const add = () => { const i = body.querySelector('[data-dp=new]'), v = i.value.trim().replace(/[<>"]/g, '').slice(0, 16); if (!v) { i.focus(); return; } const pre = DEPTS.find(x => x[1].toLowerCase() === v.toLowerCase()); if (pre) { if (!D.depts.list.includes(pre[0])) D.depts.list.push(pre[0]); again(); return; } if (D.depts.list.filter(x => !DEPTS.some(q => q[0] === x)).length >= 6) { toast(TT('Hanggang 6 na sariling department lang.', 'Up to 6 departments of your own.')); return; } const id = 'd' + uid().slice(-5); D.depts.names[id] = v; D.depts.list.push(id); again(); };
@@ -19479,12 +20163,14 @@ interface g0/0.10
       const me = all.find(x => x.id === wFrom), others = all.filter(x => x.id !== wFrom);
       body.innerHTML = `
         <div class="dz-q"><b class="small">${TT('Kunwari nasa department ka ng:', 'Say you are in:')}</b><div class="dz-dchips">${all.map(x => `<button type="button" class="dz-dchip ${x.id === wFrom ? 'on' : ''}" data-wf="${x.id}" style="--c:${SHC[x.c] || SHC.accent}">${esc(x.n)}</button>`).join('')}</div></div>
-        <div class="dz-wz-qs">${others.map(x => { const ok = wAllow(wFrom, x.id); return `<div class="dz-wz-q"><span>${TT(`Kailangan bang maabot ng <b>${esc(me.n)}</b> ang <b>${esc(x.n)}</b>?`, `Does <b>${esc(me.n)}</b> need to reach <b>${esc(x.n)}</b>?`)}</span><div class="seg" role="group"><button type="button" class="${ok ? 'on' : ''}" data-yn="${x.id}:1" aria-pressed="${ok}">${TT('Oo', 'Yes')}</button><button type="button" class="${ok ? '' : 'on bad'}" data-yn="${x.id}:0" aria-pressed="${!ok}">${TT('Hindi', 'No')}</button></div></div>`; }).join('')}</div>
-        <p class="tiny muted">${TT('Magkabilang direksyon ang bawat sagot: kapag "Hindi" ang IT → HR, hindi rin maaabot ng HR ang IT. ACL sa gateway ang gagawa nito.', 'Each answer works both ways: with IT → HR set to "No", HR cannot reach IT either. An ACL on the gateway does this.')}</p>
-        <div class="dz-q"><b class="small">${TT('Buod (✓ puwede, ✕ hinarang)', 'Summary (✓ allowed, ✕ blocked)')}</b><div class="dz-wz-mx" style="--n:${all.length}"><span></span>${all.map(x => `<span class="h" title="${esc(x.n)}">${esc(x.n)}</span>`).join('')}${all.map(a => `<span class="h r">${esc(a.n)}</span>${all.map(b => a.id === b.id ? '<span class="self">·</span>' : `<button type="button" data-mx="${a.id}:${b.id}" class="${wAllow(a.id, b.id) ? 'ok' : 'no'}" aria-label="${esc(a.n)} → ${esc(b.n)}">${wAllow(a.id, b.id) ? '✓' : '✕'}</button>`).join('')}`).join('')}</div></div>`;
+        <div class="dz-wz-qs">${others.map(x => { const f = wAllow(wFrom, x.id), r = wAllow(x.id, wFrom), cur = f && r ? 'both' : f ? 'out' : r ? 'in' : 'none';
+          const o = [['both', TT('↔ Oo', '↔ Yes'), TT(`Magkaabot ang ${me.n} at ${x.n}`, `${me.n} and ${x.n} reach each other`)], ['out', TT('→ Ako lang', '→ Only me'), TT(`Kaya ng ${me.n} na buksan ang ${x.n}, pero hindi kaya ng ${x.n} na magsimula papunta sa ${me.n}`, `${me.n} can open ${x.n}, but ${x.n} cannot start a connection to ${me.n}`)], ['in', TT('← Sila lang', '← Only them'), TT(`Kaya ng ${x.n} na buksan ang ${me.n}, pero hindi kaya ng ${me.n} na magsimula papunta sa ${x.n}`, `${x.n} can open ${me.n}, but ${me.n} cannot start a connection to ${x.n}`)], ['none', TT('✕ Hindi', '✕ No'), TT('Hinarang sa magkabilang direksyon', 'Blocked both ways')]];
+          return `<div class="dz-wz-q dz-wz-q4"><span>${TT(`Kailangan bang maabot ng <b>${esc(me.n)}</b> ang <b>${esc(x.n)}</b>?`, `Does <b>${esc(me.n)}</b> need to reach <b>${esc(x.n)}</b>?`)}</span><div class="seg" role="group">${o.map(([k, lb, tt]) => `<button type="button" class="${cur === k ? 'on' : ''} ${k === 'none' && cur === k ? 'bad' : ''}" data-yn="${x.id}:${k}" aria-pressed="${cur === k}" title="${esc(tt)}">${lb}</button>`).join('')}</div>${cur === 'out' || cur === 'in' ? `<small class="tiny muted">${esc(o.find(q => q[0] === cur)[2])}</small>` : ''}</div>`; }).join('')}</div>
+        <p class="tiny muted">${TT('"Ako lang" o "Sila lang" = isang direksyon: makakasagot pa rin ang kabila (hal. kaya ng IT na buksan ang HR, pero hindi kaya ng HR na magsimula papunta sa IT). ACL sa gateway ang gagawa nito.', '"Only me" or "Only them" = one way: the other side can still answer (e.g. IT can open HR, but HR cannot start a connection to IT). An ACL on the gateway does this.')}</p>
+        <div class="dz-q"><b class="small">${TT('Buod: hilera = mula, kolum = papunta (✓ puwede, ✕ hinarang)', 'Summary: row = from, column = to (✓ allowed, ✕ blocked)')}</b><div class="dz-wz-mx" style="--n:${all.length}"><span></span>${all.map(x => `<span class="h" title="${esc(x.n)}">${esc(x.n)}</span>`).join('')}${all.map(a => `<span class="h r">${esc(a.n)}</span>${all.map(b => a.id === b.id ? '<span class="self">·</span>' : `<button type="button" data-mx="${a.id}:${b.id}" class="${wAllow(a.id, b.id) ? 'ok' : 'no'}" aria-label="${esc(a.n)} → ${esc(b.n)}">${wAllow(a.id, b.id) ? '✓' : '✕'}</button>`).join('')}`).join('')}</div></div>`;
       body.querySelectorAll('[data-wf]').forEach(b => b.onclick = () => { wFrom = b.dataset.wf; panelAuto(); });
-      const set = (a, b, v) => { D.depts.mx[pairKey(a, b)] = v; persist(); panelAuto(); };
-      body.querySelectorAll('[data-yn]').forEach(b => b.onclick = () => { const [x, v] = b.dataset.yn.split(':'); set(wFrom, x, v === '1'); });
+      const set = (a, b, v) => { const mx = D.depts.mx, k = pairKey(a, b); if (k in mx) { mx[a + '>' + b] = mx[b + '>' + a] = mx[k]; delete mx[k]; } mx[a + '>' + b] = v; persist(); panelAuto(); }; // the summary table: one cell = one direction
+      body.querySelectorAll('[data-yn]').forEach(b => b.onclick = () => { const [x, k] = b.dataset.yn.split(':'), mx = D.depts.mx; delete mx[pairKey(wFrom, x)]; mx[wFrom + '>' + x] = k === 'both' || k === 'out'; mx[x + '>' + wFrom] = k === 'both' || k === 'in'; persist(); panelAuto(); });
       body.querySelectorAll('[data-mx]').forEach(b => b.onclick = () => { const [a, c] = b.dataset.mx.split(':'); set(a, c, !wAllow(a, c)); });
     }
     // ---- 3. Internet for all, or only some
@@ -19535,7 +20221,8 @@ interface g0/0.10
       const w = wiz();
       if (w.mode === 'have') {
         const L = deptList(D);
-        const { D: nd } = autoDesignArr(D, { wifi: autoWifiOn, noBuy: noBuyOn });
+        const { D: nd, R: nr } = autoDesignArr(D, { wifi: autoWifiOn, noBuy: noBuyOn, split: splitOpt() });
+        w.notes = [...nr.missing.map(m => `${m.t}: ${m.why}`), ...nr.notes.filter(x => !/^Tip:/.test(x))].slice(0, 10);
         if (!autoTake()) return;
         undo = JSON.stringify(D); Object.assign(D, { links: nd.links, log: nd.log, devs: nd.devs, seq: nd.seq, mission: null, depts: nd.depts }); w.step = 4; w.built = Date.now(); finishAuto(); if (arrangeOn) { zoom = null; relayout(); } return;
       }
@@ -19553,7 +20240,7 @@ interface g0/0.10
       const keep = arrangeOn; arrangeOn = true;
       let res; try { res = autoDesignArr(D, { wifi: true, noBuy: false }); } finally { arrangeOn = keep; }
       Object.assign(D, { links: res.D.links, log: res.D.log, devs: res.D.devs, seq: res.D.seq, mission: null, depts: res.D.depts });
-      D.wiz.step = 4; D.wiz.built = Date.now(); D.wiz.trim = trimmed;
+      D.wiz.step = 4; D.wiz.built = Date.now(); D.wiz.trim = trimmed; D.wiz.notes = [...res.R.missing.map(m => `${m.t}: ${m.why}`), ...res.R.notes.filter(x => !/^Tip:/.test(x))].slice(0, 10);
       finishAuto(); zoom = null; relayout();
     }
     function wStep4(body, w) {
@@ -19564,7 +20251,7 @@ interface g0/0.10
         const off = deps.filter(x => D.depts.net[x.id] === false).map(x => x.n);
         body.innerHTML = `<div class="dz-q"><b class="small">${TT('Handa na. Ito ang gagawin:', 'Ready. This is what it will do:')}</b><ul class="small dz-ul">
           ${sp ? aiSummary(sp).map(x => `<li>${esc(x)}</li>`).join('') : `<li>${TT(`Gamitin ang ${wEnd(D).length} device na nakalagay na`, `Use the ${wEnd(D).length} devices already placed`)}</li>`}
-          <li>${bl.length ? TT(`Hinarang (ACL): ${esc(bl.join(', '))}`, `Blocked (ACL): ${esc(bl.join(', '))}`) : TT('Walang hinarang sa pagitan ng mga department', 'Nothing blocked between departments')}</li>
+          ${w.mode === 'have' && splitOpt() === 'router' ? `<li>${TT('TP-Link router bawat department: sariling network, DHCP at Wi-Fi; hindi nagkakausap ang mga department (NAT)', 'A TP-Link router per department: its own network, DHCP and Wi-Fi; the departments cannot reach each other (NAT)')}</li>` : `<li>${bl.length ? TT(`Hinarang (ACL): ${esc(bl.join(', '))}`, `Blocked (ACL): ${esc(bl.join(', '))}`) : TT('Walang hinarang sa pagitan ng mga department', 'Nothing blocked between departments')}</li>`}
           <li>${off.length ? TT(`Walang Internet: ${esc(off.join(', '))}`, `No Internet: ${esc(off.join(', '))}`) : TT('May Internet ang lahat', 'Everyone gets the Internet')}</li>
           <li>${TT('Cable, IP plan, DHCP, VLAN, trunk, NAT, Wi-Fi at mga zone sa floor plan, tapos susubukan lahat', 'Cables, IP plan, DHCP, VLANs, trunks, NAT, Wi-Fi and floor-plan zones, then it tests everything')}</li></ul>
           ${w.mode === 'new' && wEnd(D).length ? `<p class="tiny muted">${TT('Gagawa ito ng bagong design; hindi gagalawin ang design na ito.', 'This makes a new design; this one is not touched.')}</p>` : w.mode === 'have' ? `<p class="tiny muted">${TT('Papalitan ang cable at config ng design na ito. May Undo pagkatapos.', 'The cables and configs of this design are replaced. Undo is there afterwards.')}</p>` : ''}
@@ -19587,6 +20274,8 @@ interface g0/0.10
         <div class="dz-q"><b class="small">${TT('Test bawat department (ping mula sa isang device ng row papunta sa column)', 'Test per department (ping from a device in the row to the column)')}</b>
           <div class="dz-wz-mx res" style="--n:${groups.length + (isp ? 1 : 0)}"><span></span>${groups.map(g => `<span class="h" title="${esc(g.x.n)}">${esc(g.x.n)}</span>`).join('')}${isp ? '<span class="h">🌐</span>' : ''}${rows}</div>
           <p class="tiny muted">✓ ${TT('gumagana', 'works')} · ✕ ${TT('hinarang ayon sa plano', 'blocked as planned')} · ⚠ ${TT('hindi ayon sa plano (tingnan ang Health)', 'not as planned (see Health)')}</p></div>
+        ${w.mode === 'have' && splitOpt() === 'vlan' ? `<div class="dz-q dz-miss"><b class="small">${TT('Kulang pa para sa VLAN bawat department', 'Still missing for one VLAN per department')}</b><p class="small">${TT('Magdagdag ng Router at Managed Switch (pindutin ang "Baguhin ang mga sagot", tapos sa "Mga device" ay may "+ Idagdag"). Sa ngayon, iisang LAN muna at Wi-Fi (AP) ang mga TP-Link.', 'Add a Router and a Managed Switch (press "Change the answers", then "Mga device" has "+ Add"). For now it is one LAN and the TP-Links are Wi-Fi (APs).')}</p></div>` : ''}
+        ${bad && w.notes && w.notes.length ? `<div class="dz-q"><b class="small">${TT('Bakit may ⚠', 'Why there is ⚠')}</b><ul class="small dz-ul">${w.notes.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
         ${w.trim && w.trim.length ? `<p class="tiny muted">${TT(`Hindi naisama dahil sa limit ng plan: ${esc(w.trim.join(', '))}.`, `Left out because of your plan's limit: ${esc(w.trim.join(', '))}.`)}</p>` : ''}
         <div class="row">${undo ? `<button type="button" class="btn sm ghost" data-wundo>↶ ${TT('I-undo', 'Undo')}</button>` : ''}<button type="button" class="btn sm" data-wagain>↻ ${TT('Baguhin ang mga sagot', 'Change the answers')}</button><button type="button" class="btn sm" data-wtest>▶ ${TT('Buksan ang Subukan', 'Open Test')}</button></div>`;
       const ud = body.querySelector('[data-wundo]'); if (ud) ud.onclick = () => { const o = JSON.parse(undo); undo = null; autoLast = null; Object.keys(D).forEach(k => delete D[k]); Object.assign(D, o); if (D.wiz) { D.wiz.built = 0; D.wiz.step = 3; } rebuild(); persist(); drawAll(); toast(TT((__EN?"Undone.":'Na-undo.'), 'Undone.')); };
@@ -19603,7 +20292,7 @@ interface g0/0.10
     }
 
     // ---------- missions tab ----------
-    let mFilt = 'all';
+    let mFilt = 'all', mShow = 60; // v2.23: 1000 missions, so the list shows 60 at a time
     function panelMission() {
       const m = MISSIONS.find(x => x.id === D.mission);
       let html = '';
@@ -19617,14 +20306,15 @@ interface g0/0.10
       const cnt = k => MISSIONS.filter(x => k === 'all' || (k === 'todo' ? !S.missions[x.id] : x.lvl === k)).length;
       // on the Free plan the open missions come first, then the locked ones
       const lst = MISSIONS.map((x, i) => [x, i]).filter(([x]) => fl === 'all' || (fl === 'todo' ? !S.missions[x.id] : x.lvl === fl)).sort((a, b) => mLocked(a[1]) - mLocked(b[1]) || a[1] - b[1]);
-      const prog = `<div class="card stack dz-mprog" style="gap:6px"><div class="row between"><b>${TT('Mga mission', 'Missions')}: ${dn}/${MISSIONS.length} ${TT('tapos', 'done')}</b><span class="pill ${dn === MISSIONS.length ? 'ok' : ''}">${Math.round(100 * dn / MISSIONS.length)}%</span></div><div class="bar ${dn === MISSIONS.length ? 'ok' : ''}"><i style="width:${100 * dn / MISSIONS.length}%"></i></div><p class="tiny muted">${TT('100 mission mula Basic hanggang Advanced: LAN, DHCP, Wi-Fi, server, Internet, firewall, VLAN, maraming switch, campus fiber, load balancer at buong network.', '100 missions from Basic to Advanced: LAN, DHCP, Wi-Fi, servers, Internet, firewall, VLANs, several switches, campus fiber, load balancers and whole networks.')}</p></div>`;
+      const prog = `<div class="card stack dz-mprog" style="gap:6px"><div class="row between"><b>${TT('Mga mission', 'Missions')}: ${dn}/${MISSIONS.length} ${TT('tapos', 'done')}</b><span class="pill ${dn === MISSIONS.length ? 'ok' : ''}">${Math.round(100 * dn / MISSIONS.length)}%</span></div><div class="bar ${dn === MISSIONS.length ? 'ok' : ''}"><i style="width:${100 * dn / MISSIONS.length}%"></i></div><p class="tiny muted">${TT(`${MISSIONS.length.toLocaleString()} mission mula Basic hanggang Advanced: LAN, DHCP, Wi-Fi, server, Internet, firewall, VLAN, maraming switch, campus fiber, load balancer at buong network.`, `${MISSIONS.length.toLocaleString()} missions from Basic to Advanced: LAN, DHCP, Wi-Fi, servers, Internet, firewall, VLANs, several switches, campus fiber, load balancers and whole networks.`)}</p></div>`;
       html = prog + html + `<div class="stack" style="gap:8px"><h4>${m ? TT((__EN?"Other missions":'Iba pang mission'), 'Other missions') : TT((__EN?"Choose a mission":'Pumili ng mission'), 'Pick a mission')}</h4><p class="tiny muted">${TT('Bawat mission ay gagawa ng bagong design na may mga device na nakalagay na. Ikaw ang magka-cable at magko-configure.', 'Each mission makes a new design with the devices already placed. You do the cabling and the config.')}</p>
         <div class="dz-mf" role="group" aria-label="Filter">${[['all', TT('Lahat', 'All')], ['Basic', 'Basic'], ['Intermediate', 'Intermediate'], ['Advanced', 'Advanced'], ['todo', TT('Hindi pa tapos', 'Not done')]].map(([k, n]) => `<button type="button" class="dz-mfb ${fl === k ? 'on' : ''}" data-mf="${k}" aria-pressed="${fl === k}">${n} <span>${cnt(k)}</span></button>`).join('')}</div>
-        <div class="dz-ml">${lst.map(([x, i]) => `<button class="dz-mi ${x.id === D.mission ? 'cur' : ''} ${mLocked(i) ? 'is-locked' : ''}" data-m="${x.id}" ${mLocked(i) ? `aria-label="${esc(x.t)} (${TT('naka-lock', 'locked')})"` : ''}><span class="dz-mn">${mLocked(i) ? LOCK_I : i + 1}</span><span class="dz-mt"><b>${esc(x.t)}</b><span class="tiny muted">${x.lvl}${x.fam && MFAM[x.fam] ? ' · ' + MFAM[x.fam] : ''} · ${esc(x.d)}</span></span>${S.missions[x.id] ? `<span class="pill ok">${TT('Tapos', 'Done')}</span>` : mLocked(i) ? '<span class="prem-badge sm">Premium</span>' : ''}</button>`).join('') || `<p class="tiny muted">${TT('Tapos na lahat dito. Galing!', 'All done here. Great job!')}</p>`}</div></div>`;
+        <div class="dz-ml">${lst.slice(0, mShow).map(([x, i]) => `<button class="dz-mi ${x.id === D.mission ? 'cur' : ''} ${mLocked(i) ? 'is-locked' : ''}" data-m="${x.id}" ${mLocked(i) ? `aria-label="${esc(x.t)} (${TT('naka-lock', 'locked')})"` : ''}><span class="dz-mn">${mLocked(i) ? LOCK_I : i + 1}</span><span class="dz-mt"><b>${esc(x.t)}</b><span class="tiny muted">${x.lvl}${x.fam && MFAM[x.fam] ? ' · ' + MFAM[x.fam] : ''} · ${esc(x.d)}</span></span>${S.missions[x.id] ? `<span class="pill ok">${TT('Tapos', 'Done')}</span>` : mLocked(i) ? '<span class="prem-badge sm">Premium</span>' : ''}</button>`).join('') || `<p class="tiny muted">${TT('Tapos na lahat dito. Galing!', 'All done here. Great job!')}</p>`}</div>${lst.length > mShow ? `<button type="button" class="btn sm ghost dz-mmore" data-mmore>${TT(`Ipakita pa (${(lst.length - mShow).toLocaleString()} pa)`, `Show more (${(lst.length - mShow).toLocaleString()} more)`)}</button>` : ''}</div>`;
       panel.innerHTML = html;
       // Free plan: the first missions are open, the rest show a lock and an upgrade note
       if (freeDz() && PR.lockNote && MISSIONS.some((x, i) => mLocked(i))) { const ml = panel.querySelector('.dz-mf'); if (ml) { const op = MISSIONS.filter((x, i) => !mLocked(i)), fd = op.filter(x => S.missions[x.id]).length; ml.before(PR.lockNote(TT(`Bukas ang ${op.length} mission sa plan mo (${fd}/${op.length} tapos). Mag-upgrade para mabuksan ang lahat ng ${MISSIONS.length}.`, `${op.length} missions are open on your plan (${fd}/${op.length} done). Upgrade to open all ${MISSIONS.length}.`), { compact: true, title: TT(`${tnm()} plan: ${op.length} mission`, `${tnm()} plan: ${op.length} mission${op.length === 1 ? '' : 's'}`) })); } }
-      panel.querySelectorAll('[data-mf]').forEach(b => b.onclick = () => { mFilt = b.dataset.mf; panelMission(); });
+      panel.querySelectorAll('[data-mf]').forEach(b => b.onclick = () => { mFilt = b.dataset.mf; mShow = 60; panelMission(); });
+      { const mm = panel.querySelector('[data-mmore]'); if (mm) mm.onclick = () => { const y = panel.scrollTop; mShow += 100; panelMission(); panel.scrollTop = y; }; }
       panel.querySelectorAll('[data-m]').forEach(b => b.onclick = () => startMission(b.dataset.m));
       const rc = panel.querySelector('[data-act=recheck]'); if (rc) rc.onclick = () => { rebuild(); drawAll(); };
     }
@@ -19873,9 +20563,7 @@ interface g0/0.10
         const P0 = PLANS[D.plan] || PLANS.office;
         if (!P0.inf && canGrow(P0)) { const gr = h(`<label class="dz-chk small"><input type="checkbox" ${D.grow ? 'checked' : ''}> ${TT('Walang hanggan: lumalaki habang nagdidisenyo', 'Unlimited: grows as you design')}<span class="tiny muted" style="display:block">${TT('Nananatili ang floor plan; may dagdag na espasyo sa paligid habang nagdadagdag ka.', 'The floor plan stays; more room appears around it as you add things.')}</span></label>`); pl.after(gr); gr.querySelector('input').onchange = e => { setGrow(e.target.checked); toast(e.target.checked ? TT('Walang hanggan na ang workspace.', 'The workspace is now unlimited.') : TT('Bumalik sa sukat ng floor plan.', 'Back to the floor plan size.')); }; }
         pl.querySelector('select').onchange = e => { D.plan = e.target.value; const P = plan(); Object.values(D.devs).forEach(d => { d.x = Math.max(30, Math.min(P.w - 30, d.x)); d.y = Math.max(30, Math.min(P.h - 40, d.y)); }); zoom = null; rebuild(); persist(); drawAll(); relayout(); toast(TT(`Floor plan: ${P.n}`, `Floor plan: ${P.n}`)); };
-        const sw = h(`<button class="btn sm" type="button">${TT('Buksan ang halimbawang Pilipinas WAN (Luzon, Visayas, Mindanao)', 'Open the Philippines WAN sample (Luzon, Visayas, Mindanao)')}</button>`);
-        s.querySelector('[data-act=sample]').after(sw);
-        sw.onclick = () => { if (designLimit()) return; const nd = sampleWan(); S.designs[nd.id] = nd; switchTo(nd.id); toast(TT('Binuksan ang Pilipinas WAN. Mag-zoom in sa bawat site; subukan ang ping mula Manila hanggang Davao.', 'Opened the Philippines WAN. Zoom in on each site; try a ping from Manila to Davao.')); }; }
+        /* v2.23: the Philippines WAN sample button was removed (the sample itself stays for tests) */ }
       const rn = s.querySelector('[data-f=rn]'); rn.onsubmit = e => { e.preventDefault(); D.name = rn.nm.value.trim() || D.name; persist(); drawBar(); toast((__EN?"Renamed.":'Na-rename.')); };
       { const gr = h(`<label class="dz-chk small"><input type="checkbox" name="gr" checked> ${TT('Walang hanggan: lumalaki habang nagdidisenyo', 'Unlimited: grows as you design')}</label>`); const nfx = s.querySelector('[data-f=new]'); nfx.querySelector('[name=pl]').closest('label').after(gr); const sync = () => { const pp = PLANS[nfx.pl.value]; gr.hidden = !pp || pp.inf || !canGrow(pp); }; nfx.pl.addEventListener('change', sync); sync(); }
       const nf = s.querySelector('[data-f=new]'); nf.onsubmit = e => { e.preventDefault(); if (designLimit()) return; const nd = newDesign(nf.nm.value.trim() || (__EN?"New design":'Bagong design'), nf.pl.value); if (nf.gr && nf.gr.checked && !PLANS[nd.plan].inf && canGrow(PLANS[nd.plan])) nd.grow = true; S.designs[nd.id] = nd; switchTo(nd.id); tab = 'dev'; drawSide(); toast((__EN?"Created a new design.":'Gumawa ng bagong design.')); };
@@ -20210,7 +20898,7 @@ interface g0/0.10
     return li;
   }
 
-  window.DESIGNER = { view, K, MISSIONS, PLANS, _test: { deptList, deptAllows, deptNoNet, aiParse, aiResolve, aiSuggest, aiDesign, aiSummary, aiApplySug, sampleWan, autoDesign, walkSeg, gwState, dhcpFix, newDesign, addDev, build, runTest, lint, pickPort, linkInfo, missionApi, sampleDesign, parseCidr } };
+  window.DESIGNER = { view, K, MISSIONS, PLANS, _test: { addLink, deptList, deptAllows, deptNoNet, aiParse, aiResolve, aiSuggest, aiDesign, aiSummary, aiApplySug, sampleWan, autoDesign, walkSeg, gwState, dhcpFix, newDesign, addDev, build, runTest, lint, pickPort, linkInfo, missionApi, sampleDesign, parseCidr } };
 })();
 
 ;
@@ -21666,17 +22354,20 @@ Total:       ${b.split('').map((x, i) => x === '1' ? 2 ** (7 - i) : 0).filter(Bo
       page.appendChild(sec);
     }
     // search + filter (with 100 cards each, finding a lab by name matters)
-    const all = Object.values(LABS).filter(l => !!l.challenge === challenges), dn = all.filter(l => S.labs[Object.keys(LABS).find(k => LABS[k] === l)]?.done).length;
+    const allE = Object.entries(LABS).filter(([, l]) => !!l.challenge === challenges), all = allE.map(e => e[1]), dn = allE.filter(([k]) => S.labs[k]?.done).length;
     const bar = h(`<div class="lab-find"><label class="lab-q">${icon('search')}<input type="search" placeholder="${TT('Hanapin (hal. OSPF, NAT, VLAN)…', 'Search (e.g. OSPF, NAT, VLAN)…')}" aria-label="${TT('Hanapin', 'Search')}"></label><div class="seg lab-f" role="group" aria-label="Filter"><button type="button" class="on" data-f="all">${TT('Lahat', 'All')} <span>${all.length}</span></button><button type="button" data-f="todo">${TT((__EN?"Not yet":'Hindi pa'), 'To do')} <span>${all.length - dn}</span></button><button type="button" data-f="done">${TT('Tapos na', 'Done')} <span>${dn}</span></button></div><p class="tiny muted lab-none" hidden>${TT('Walang tumugma.', 'No matches.')}</p></div>`);
     page.querySelector('.lesson-head').after(bar);
     let fl = 'all';
     const apply = () => {
       const q = bar.querySelector('input').value.trim().toLowerCase(); let shown = 0;
-      page.querySelectorAll('.lab-sec').forEach(sec => { let n = 0; sec.querySelectorAll('a.lab-card').forEach(a => { const id = a.getAttribute('href').slice(5), d = !!S.labs[id]?.done; const ok = (!q || a.textContent.toLowerCase().includes(q) || id.includes(q)) && (fl === 'all' || (fl === 'done') === d); a.hidden = !ok; if (ok) n++; }); sec.hidden = !n; shown += n; });
+      // v2.23: 1000 labs, so each section shows its first 12 (or 60 while searching) with a "Show more" button
+      page.querySelectorAll('.lab-sec').forEach(sec => { let n = 0; const lim = +(sec.dataset.lim || 0) || (q ? 60 : 12); sec.querySelectorAll('a.lab-card').forEach(a => { const id = a.getAttribute('href').slice(5), d = !!S.labs[id]?.done; const ok = (!q || a.textContent.toLowerCase().includes(q) || id.includes(q)) && (fl === 'all' || (fl === 'done') === d); a.hidden = !ok || n >= lim; if (ok) n++; }); sec.hidden = !n; shown += n;
+        let mb = sec.querySelector('.lab-more'); if (n > lim) { if (!mb) { mb = h(`<button type="button" class="btn sm ghost lab-more"></button>`); sec.appendChild(mb); mb.onclick = () => { sec.dataset.lim = lim + 48; apply(); }; } mb.hidden = false; mb.textContent = TT(`Ipakita pa (${(n - lim).toLocaleString()} pa)`, `Show more (${(n - lim).toLocaleString()} more)`); } else if (mb) mb.hidden = true; });
       bar.querySelector('.lab-none').hidden = !!shown;
     };
-    bar.querySelector('input').oninput = apply;
+    bar.querySelector('input').oninput = () => { page.querySelectorAll('.lab-sec').forEach(x => delete x.dataset.lim); apply(); };
     bar.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { fl = b.dataset.f; bar.querySelectorAll('[data-f]').forEach(x => x.classList.toggle('on', x === b)); apply(); });
+    apply();
     main.appendChild(page);
   }
 

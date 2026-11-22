@@ -1,37 +1,27 @@
 {
- "version": "2.22.0",
+ "version": "2.23.0",
  "date": "2026-11-22",
  "file": "CCNA-Lab-200-301.html",
  "notes": {
   "fil": [
-   "Bagong Auto-design wizard sa Network Designer: magtatanong ito ng mga department at ilang device bawat isa, sino ang puwedeng mag-access kanino (hal. IT → Sales oo, IT → HR hindi), at sino ang may Internet. Pipili ito ng device, magmumungkahi ng idadagdag (Idagdag o Huwag), iko-configure ang VLAN, DHCP, ACL at NAT, at susubukan kung tugma sa sagot mo",
-   "Designer: bumubukas ang bawat dropdown sa ilalim ng sarili nitong tab at kusang sumasara kapag nag-click sa workspace",
-   "Designer: Copy, Cut at Paste ng device (Ctrl+C, Ctrl+X, Ctrl+V, o right-click), kasama ang cable sa pagitan nila, pati sa ibang design",
-   "Designer: bagong File tab: I-save bilang file (Ctrl+S), Buksan ang file (Ctrl+O), PNG, Print/PDF, draw.io, GNS3, configs, bill of materials, IP plan, at listahan ng naka-save na design",
-   "Designer: malinaw na ang text sa PNG (print preview at screenshot) at mas mataas ang resolution",
-   "Designer: kusang lumalaki at lumiliit ang workspace ayon sa laki ng design mo",
-   "Designer: inalis ang AI Chat, screenshot, Plan, Find at Help button para mas malinis ang toolbar",
-   "Walang limit na ang Lab Simulator (lahat ng level), Lab Challenges at Missions sa lahat ng plan, pati Free",
-   "Kasama rin ang 2.21: Bagong pangalan at itsura: CDJ NetLab (CCNA Tutorials & Practice Labs), bagong icon at logo, at bagong kulay: Midnight Navy (dark) at Cloud White (light). Nandiyan pa rin ang Warm",
-   "Klase (auto-connect): gagawa ang Admin ng klase at may class code at QR. Isang beses lang ilalagay ng Trainor at Trainee ang code; kusa nang makikita ang progress, ang approval at kung sinong Trainor ang may hawak",
-   "Online na bayad sa PayMongo (GCash, Maya, QR Ph, card): kusang mag-a-activate ang plan pagkabayad (kapag na-set up na ng may-ari)",
-   "Nananatili ang sign-up code, Login code, at GCash/Maya QR bilang offline na paraan"
+   "Network Designer: kapag TP-Link Wi-Fi router lang ang meron at may mga department, itatanong na ng Auto-design kung VLAN bawat department (inirerekomenda) o TP-Link router bawat department",
+   "TP-Link: ang naka-Dynamic IP na WAN ay kumukuha na ng IP mula sa main router (DHCP) kahit naka-cable sa switch, at kusang WAN port ang gamit kapag ikinabit sa LAN ng ibang router",
+   "Auto-design: sariling Wi-Fi (SSID) bawat department, at department na rin ang TP-Link na naka-Access Point",
+   "Auto-design: one-way na access (hal. IT → HR puwede, HR → IT hindi), mga template (Opisina, School, Clinic, Internet café), at ipinapakita kung bakit may ⚠ sa resulta",
+   "Auto-design: 2 beses bawat buwan na sa Free",
+   "Designer: nasa ibaba na ang mga device, mas maliit ang mga row ng dropdown, at inalis ang workspace size bar at ang Philippines WAN sample button",
+   "1000 na ang Lab Simulator labs, 1000 Lab Challenges at 1000 Missions (dating 100 bawat isa), may \"Ipakita pa\" para mabilis pa rin ang listahan"
   ],
   "en": [
-   "New Auto-design wizard in the Network Designer: it asks for the departments and how many devices each, who may reach whom (e.g. IT → Sales yes, IT → HR no), and who gets the Internet. It picks the devices, suggests what to add (Add or Skip), configures VLANs, DHCP, ACLs and NAT, and tests that the result matches your answers",
-   "Designer: every dropdown opens under its own tab and folds back when you click the workspace",
-   "Designer: Copy, Cut and Paste devices (Ctrl+C, Ctrl+X, Ctrl+V, or right-click), with the cables between them, also into another design",
-   "Designer: a new File tab: Save as a file (Ctrl+S), Open a file (Ctrl+O), PNG, Print/PDF, draw.io, GNS3, configs, bill of materials, IP plan, and a list of saved designs",
-   "Designer: text in PNG images (print preview and screenshot) is sharp now, at a higher resolution",
-   "Designer: the workspace grows and shrinks with the size of your design",
-   "Designer: removed the AI Chat, screenshot, Plan, Find and Help buttons for a cleaner toolbar",
-   "Lab Simulator (every level), Lab Challenges and Missions are unlimited on every plan, Free included",
-   "Also in this release (from 2.21): New name and look: CDJ NetLab (CCNA Tutorials & Practice Labs), a new icon and logo, and new colors: Midnight Navy (dark) and Cloud White (light). Warm is still there",
-   "Class (auto-connect): the Admin makes a class with a class code and QR. Trainors and Trainees enter the code once; progress, approval and who their Trainor is then update by themselves",
-   "Online payment with PayMongo (GCash, Maya, QR Ph, card): the plan turns on by itself after paying (once the owner sets it up)",
-   "The sign-up code, sign-in code and GCash/Maya QR stay as the offline ways"
+   "Network Designer: when there are only TP-Link Wi-Fi routers and departments, Auto-design asks for one VLAN per department (recommended) or a TP-Link router per department",
+   "TP-Link: a Dynamic IP WAN now gets its IP from the main router (DHCP) even through a switch, and the WAN port is picked by itself when cabled to another router's LAN",
+   "Auto-design: one Wi-Fi name (SSID) per department, and TP-Links in Access Point mode belong to a department too",
+   "Auto-design: one-way access (e.g. IT → HR yes, HR → IT no), templates (Office, School, Clinic, Internet café), and it shows why a result has ⚠",
+   "Auto-design: 2 runs a month on Free",
+   "Designer: the devices are at the bottom now, dropdown rows are smaller, and the workspace size bar and the Philippines WAN sample button are gone",
+   "1000 Lab Simulator labs, 1000 Lab Challenges and 1000 Missions (was 100 each), with \"Show more\" so the lists stay fast"
   ]
  },
- "sig": "UACHXqBczV2zdFArKdSN2INDpIPPQJ8hvwmgah87_dQbp_41nFWmtnKHrgkTznO2QkvBojyzKUtAKFhcvniTAA",
- "size": 2991405
+ "sig": "4nNI2rIrd87-Wp4BKCKXNz8-y14PUZqG6tJka4Gmg5FzHPGbCpyIkj7Ajcznn3xvi48-QOJnn49UwFLzBHlICQ",
+ "size": 3070121
 }
