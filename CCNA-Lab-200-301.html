@@ -2058,6 +2058,10 @@ body.tour-on .bot-fab, body.tour-on .zfab { visibility: hidden; }
 .dz-wz-q4 .seg button { padding: 4px 8px; font-size: .76rem; }
 .dz-wz-q4 > small { flex-basis: 100%; }
 .dz-wz-tpls .row { gap: 6px; flex-wrap: wrap; }
+/* v2.23: the update dialog never pushes its buttons off a short screen: the notes scroll instead */
+.upd { overflow-y: auto; }
+.upd-card { max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); }
+.upd-n { max-height: min(38vh, 280px); overflow-y: auto; overscroll-behavior: contain; }
 
 </style>
 </head>
