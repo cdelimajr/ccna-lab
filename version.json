@@ -1,21 +1,21 @@
 {
- "version": "2.23.0",
+ "version": "2.23.1",
  "date": "2026-11-22",
  "file": "CCNA-Lab-200-301.html",
  "notes": {
   "fil": [
-   "Auto-design: VLAN o TP-Link router bawat department, at ang TP-Link WAN ay kumukuha na ng IP sa main router",
-   "Auto-design: one-way access, mga template, at 2 beses bawat buwan sa Free",
-   "Designer: nasa ibaba na ang mga device at mas malinis ang workspace",
-   "1000 na ang Lab Simulator, Lab Challenges at Missions"
+   "Auto-design (TP-Link router bawat department): nasa sariling kwarto na ang TP-Link ng bawat department, Wi-Fi ang lahat ng laptop at phone, at cable lang ang ISP → main router → switch → mga TP-Link",
+   "Designer: File muna sa Panels at listahan na ito; mas maninipis ang bar; fit-to-screen na lang sa ibaba; sa full screen, nakatago ang header",
+   "Bagong plans: Free 2, Essentials 20, Pro 100, at Premium lahat ng labs, challenges at missions; bagong presyo",
+   "Hindi na natatakpan ang button ng update pop-up"
   ],
   "en": [
-   "Auto-design: a VLAN or a TP-Link router per department, and a TP-Link WAN now gets its IP from the main router",
-   "Auto-design: one-way access, templates, and 2 runs a month on Free",
-   "Designer: the devices are at the bottom and the workspace is cleaner",
-   "1000 Lab Simulator labs, Lab Challenges and Missions"
+   "Auto-design (a TP-Link router per department): each department's TP-Link sits in its own room, every laptop and phone uses Wi-Fi, and cables run only ISP → main router → switch → TP-Links",
+   "Designer: File comes first in Panels and is a list; slimmer bars; only fit-to-screen on the canvas; the header hides in full screen",
+   "New plans: Free 2, Essentials 20, Pro 100 and Premium all labs, challenges and missions; new prices",
+   "The update pop-up's buttons are never hidden"
   ]
  },
- "sig": "oTyFkeEPF_CaCbhbNilDYn1eeILEf-Hk28YllYhxrh9gxE19m2yamUzYkewKTOFm6DpJgXEk1Nha3tBDpqYsDg",
- "size": 3070417
+ "sig": "FflF8CC41oBr_m_lo7qaa7YBQ_cspB29VuL1cEd9VVsgh_Uc9_EAlTuyJDE2ZSHtXa_5FwFGUaBWn463-cUYCg",
+ "size": 3081065
 }

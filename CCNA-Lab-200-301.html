@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>window.APP_VERSION="2.23.0";/*CCNA_APP_VERSION="2.23.0"*/
+<script>window.APP_VERSION="2.23.1";/*CCNA_APP_VERSION="2.23.1"*/
 (function(){try{if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent))return;var v=localStorage.getItem('ccna.upd.v');if(!v)return;
 var c=function(a,b){a=a.split('.');b=b.split('.');for(var i=0;i<3;i++){var d=(+a[i]||0)-(+b[i]||0);if(d)return d;}return 0;};var d=c(v,window.APP_VERSION);
 if(d<0){localStorage.removeItem('ccna.upd.html');localStorage.removeItem('ccna.upd.v');return;}if(d===0)return;
@@ -2062,6 +2062,33 @@ body.tour-on .bot-fab, body.tour-on .zfab { visibility: hidden; }
 .upd { overflow-y: auto; }
 .upd-card { max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); }
 .upd-n { max-height: min(38vh, 280px); overflow-y: auto; overscroll-behavior: contain; }
+/* v2.23.1: slimmer Panels and Devices bars (the side labels go), File first, File as a list, only "fit to screen" on the canvas */
+.dz .dz-top .dz-tb, .dz .dz-bot .dz-tb { padding: 4px 6px; gap: 6px; min-height: 0; }
+.dz .dz-cats[data-l]::before, .dz .dz-ptabs[data-l]::before { display: none; }
+.dz .dz-top .dz-cat, .dz .dz-bot .dz-cat { min-height: 32px; padding-top: 3px; padding-bottom: 3px; font-size: .8rem; }
+.dz .dz-top .dz-cat svg, .dz .dz-bot .dz-cat svg { width: 22px; height: 18px; }
+.dz .dz-bot { margin-top: 6px; }
+.dz-fmenu { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--panel); }
+.dz-fmi { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--fg); font: inherit; font-size: .88rem; text-align: left; cursor: pointer; }
+.dz-fmi:hover, .dz-fmi:focus-visible, .dz-fmi[aria-expanded="true"] { background: var(--panel-2); }
+.dz-fmi > i { font-style: normal; width: 22px; text-align: center; flex: none; }
+.dz-fmi > span { flex: 1; min-width: 0; }
+.dz-fmi kbd { font-size: .68rem; color: var(--fg-3); border: 1px solid var(--line-2); border-radius: 5px; padding: 1px 5px; background: var(--panel-2); }
+.dz-fchev { color: var(--fg-3); font-size: 1.1rem; line-height: 1; transition: transform .15s; }
+.dz-fmi[aria-expanded="true"] .dz-fchev { transform: rotate(90deg); }
+.dz-fmenu > :last-child { border-bottom: 0; }
+.dz-fsub { padding: 10px 12px 12px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--panel-2) 55%, var(--panel)); }
+.dz-fsub .dz-fcard { border: 0; box-shadow: none; padding: 0; background: none; }
+.dz-fsub .dz-fcard > b:first-child { display: none; }
+/* full screen: the "Network Designer" row hides and its buttons join the Panels bar */
+.dz.dz-full .dz-bar { display: none; }
+.dz-fsx { margin-left: auto; display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+.dz-fsx .dz-tools { display: flex; gap: 6px; }
+.dz-fsx svg.fsi { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dz-fsub .dz-fgrid { display: flex; flex-direction: column; gap: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--panel); }
+.dz-fsub .dz-fgrid .dz-fbtn { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 7px 10px; min-height: 0; box-shadow: none; }
+.dz-fsub .dz-fgrid .dz-fbtn:last-child { border-bottom: 0; }
+.dz-fsub .dz-fgrid .dz-fbtn span { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 
 </style>
 </head>
@@ -15394,7 +15421,7 @@ interface g0/0.10
   const cfg = () => {
     const pb = L && L.pub(), raw = ownerDev() ? (get(CK, {}) || {}) : Object.assign({}, (pb && pb.cfg) || {});
     if (typeof raw.trialDays === 'number') delete raw.trialDays; // old builds saved trialDays: 0 by default
-    const c = Object.assign({ gcash: '', maya: '', gotyme: '', bank: '', bankName: '', shopeepay: '', grabpay: '', coins: '', paypal: '', name: '', price: '249', priceYear: '1999', priceQ: '599', priceE: '99', priceYearE: '799', priceQE: '249', priceP: '179', priceYearP: '1499', priceQP: '449', linkME: '', linkYE: '', linkMP: '', linkYP: '', linkQ: '', linkQE: '', linkQP: '', trialDays: '7', bundle: '10:15,25:25,50:35', period: 'month', contact: '', qr: '', linkM: '', linkY: '', promoNote: '', sale: null }, raw);
+    const c = Object.assign({ gcash: '', maya: '', gotyme: '', bank: '', bankName: '', shopeepay: '', grabpay: '', coins: '', paypal: '', name: '', price: '799', priceYear: '7490', priceQ: '1990', priceE: '299', priceYearE: '2990', priceQE: '790', priceP: '499', priceYearP: '4790', priceQP: '1290', linkME: '', linkYE: '', linkMP: '', linkYP: '', linkQ: '', linkQE: '', linkQP: '', trialDays: '7', bundle: '10:15,25:25,50:35', period: 'month', contact: '', qr: '', linkM: '', linkY: '', promoNote: '', sale: null }, raw);
     // settings saved before v2.8 had one price "per month" or "per year": a yearly one becomes the 1-year plan
     if (raw.priceYear === undefined && raw.period === 'year') { c.priceYear = c.price; c.price = ''; }
     return c;
@@ -15482,12 +15509,13 @@ interface g0/0.10
   const U = Infinity;
   // labs: levels open + how many of them; challenges and missions: how many (in list order); designs, devices per design;
   // mini: Mini exam questions; subnetDay: Subnetting Trainer questions a day; ai / auto: per month
-  // v2.22: the Lab Simulator (every level), Lab Challenges and Designer Missions are unlimited on every plan
+  // v2.23.1: Lab Simulator, Lab Challenges and Missions: Free 2 each (Basic), Essentials 20 each (Basic + Intermediate),
+  // Pro 100 each (every level), Premium all of them. refs = CCNA Bot, Cheat sheets, Glossary and Tips
   const TL = {
-    free: { lv: ['Basic', 'Intermediate', 'Advanced'], labs: U, challenges: U, mini: 10, designs: 1, devices: 10, mLv: null, missions: U, subnetDay: 3, ai: 1, auto: 2, planWeeks: 4, fullKey: false, exam: false, extras: false, cert: 0 },
-    ess: { lv: ['Basic', 'Intermediate', 'Advanced'], labs: U, challenges: U, mini: 30, designs: 10, devices: 20, mLv: null, missions: U, subnetDay: U, ai: 20, auto: 10, planWeeks: 12, fullKey: true, exam: false, extras: true, cert: 0 },
-    pro: { lv: ['Basic', 'Intermediate', 'Advanced'], labs: U, challenges: U, mini: 30, designs: 50, devices: 100, mLv: null, missions: U, subnetDay: U, ai: 200, auto: 100, planWeeks: 12, fullKey: true, exam: false, extras: true, cert: 1 },
-    prem: { lv: ['Basic', 'Intermediate', 'Advanced'], labs: U, challenges: U, mini: 30, designs: U, devices: U, mLv: null, missions: U, subnetDay: U, ai: U, auto: U, planWeeks: 12, fullKey: true, exam: true, extras: true, cert: 2 }
+    free: { lv: ['Basic'], labs: 2, challenges: 2, mini: 10, designs: 1, devices: 5, mLv: ['Basic'], missions: 2, subnetDay: 3, ai: 1, auto: 1, planWeeks: 4, fullKey: false, exam: false, extras: false, cert: 0, refs: false },
+    ess: { lv: ['Basic', 'Intermediate'], labs: 20, challenges: 20, mini: 30, designs: 10, devices: 30, mLv: ['Basic', 'Intermediate'], missions: 20, subnetDay: 30, ai: 20, auto: 20, planWeeks: 12, fullKey: true, exam: false, extras: true, cert: 0, refs: true },
+    pro: { lv: ['Basic', 'Intermediate', 'Advanced'], labs: 100, challenges: 100, mini: 30, designs: 50, devices: 100, mLv: ['Basic', 'Intermediate', 'Advanced'], missions: 100, subnetDay: U, ai: 200, auto: 100, planWeeks: 12, fullKey: true, exam: false, extras: true, cert: 1, refs: true },
+    prem: { lv: ['Basic', 'Intermediate', 'Advanced'], labs: U, challenges: U, mini: 30, designs: U, devices: U, mLv: null, missions: U, subnetDay: U, ai: U, auto: U, planWeeks: 12, fullKey: true, exam: true, extras: true, cert: 2, refs: true }
   };
   const TNAME = { free: 'Free', ess: 'Essentials', pro: 'Pro', prem: 'Premium' };
   const TTAG = { free: t('Magsimula nang walang commitment', 'Start exploring with no commitment'), ess: t('Para sa estudyante at self-learner', 'For students and self-learners'), pro: t('Para sa seryosong nag-aaral at instructor', 'For serious learners and instructors'), prem: t('Para sa classroom at institusyon', 'For classrooms and institutions') };
@@ -15504,14 +15532,18 @@ interface g0/0.10
   const order = () => {
     if (ordC) return ordC; const L = window.LABS || {}, ks = Object.keys(L); if (!ks.length) return { b: [], c: [] };
     const ch = ks.filter(k => L[k].challenge);
-    return (ordC = { b: ks.filter(k => !L[k].challenge && (L[k].level || 'Basic') === 'Basic'), c: [...ch.filter(k => L[k].free), ...ch.filter(k => !L[k].free)] });
+    const lab = ks.filter(k => !L[k].challenge), lvR = k => ['Basic', 'Intermediate', 'Advanced'].indexOf(L[k].level || 'Basic');
+    return (ordC = { b: lab.filter(k => lvR(k) === 0), all: lab.slice().sort((a, b) => lvR(a) - lvR(b)), c: [...ch.filter(k => L[k].free), ...ch.filter(k => !L[k].free)] });
   };
   function labOk(id, tr) {
     const l = (window.LABS || {})[id]; if (!l) return true; const T = TL[tr] || TL.free;
     if (l.challenge) return T.challenges === U || order().c.indexOf(id) < T.challenges;
     const lv = l.level || 'Basic'; if (!T.lv.includes(lv)) return false;
-    return T.labs === U || lv !== 'Basic' || order().b.indexOf(id) < T.labs;
+    if (T.labs === U) return true;
+    // N labs shared evenly by the levels this plan opens (e.g. Essentials 20 = 10 Basic + 10 Intermediate), the first ones of each level
+    return order().all.filter(k => ((window.LABS[k] || {}).level || 'Basic') === lv).indexOf(id) < share(T.labs, T.lv, lv);
   }
+  const share = (n, lvs, lv) => { const i = lvs.indexOf(lv), k = lvs.length; return i < 0 ? 0 : Math.floor(n / k) + (i < n % k ? 1 : 0); };
   // the lowest plan that opens a lab, lesson or mission (for "Upgrade to Pro" messages)
   const needFor = f => TIERS.find(x => x !== 'free' && f(x)) || 'prem';
   const labFree = id => labOk(id, 'free');
@@ -15522,7 +15554,7 @@ interface g0/0.10
   function missionOk(m, tr) {
     const T = TL[tr] || TL.free; if (!T.mLv) return true; const id = m && (m.id || m); const M = allMissions().find(x => x.id === id); if (!M) return true;
     if (!T.mLv.includes(M.lvl)) return false; if (T.missions === U) return true;
-    return allMissions().filter(x => T.mLv.includes(x.lvl)).slice(0, T.missions).some(x => x.id === id);
+    return allMissions().filter(x => x.lvl === M.lvl).slice(0, share(T.missions, T.mLv, M.lvl)).some(x => x.id === id);
   }
   // Limits of the plan in use (read by the Designer, Subnetting Trainer, exam and study plan)
   const LIMITS = {}; ['designs', 'devices', 'subnetDay', 'planWeeks', 'labs', 'challenges', 'mini', 'missions', 'ai', 'auto'].forEach(k => Object.defineProperty(LIMITS, k, { enumerable: true, get: () => TL[tier()][k] }));
@@ -15638,7 +15670,7 @@ interface g0/0.10
   const allowFullExam = () => TL[tier()].exam;
   const fullKey = () => TL[tier()].fullKey;
   // feature: 'auto' (Designer auto-design), 'photo' (profile photo), 'examKey' (answer key of the 120 exam), 'pal:<id>' (color palette)
-  const can = f => f === 'auto' ? TL[tier()].auto > 0 : f === 'examKey' ? TL[tier()].exam : (f === 'photo' || (f.startsWith('pal:') && PREM_PAL.includes(f.slice(4)))) ? TL[tier()].extras : true;
+  const can = f => f === 'auto' ? TL[tier()].auto > 0 : f === 'examKey' ? TL[tier()].exam : f === 'refs' ? TL[tier()].refs !== false : (f === 'photo' || (f.startsWith('pal:') && PREM_PAL.includes(f.slice(4)))) ? TL[tier()].extras : true;
   // on sign-in: the one-time move from older versions
   function init() { tc = null; const u = me(), s = S(); if (u && s && !s.mig14) migrate(s, SAVE); }
 
@@ -15716,7 +15748,7 @@ interface g0/0.10
     if (st.src === 'clock') return t('<b>Mali ang petsa o oras ng device na ito</b> (naka-atras), kaya naka-hold ang plan mo. Ayusin ang oras (Settings → Time & language → Set time automatically) at buksan ulit ang app.', '<b>This device\'s date or time is wrong</b> (set back), so your plan is on hold. Fix the clock (Settings → Time & language → Set time automatically) and open the app again.');
     if (st.src === 'legacy') return t(`Premium mula sa lumang version, hanggang <b>${fmt(st.until)}</b>. Humingi sa Admin ng bagong code (CCNA2-) para tuloy-tuloy.`, `Premium from an older version, until <b>${fmt(st.until)}</b>. Ask the Admin for a new code (CCNA2-) to keep it going.`);
     if (st.tier === 'premium') return `${st.src === 'promo' ? t(`Libre ang ${nm} para sa lahat`, `${nm} is free for everyone`) : st.src === 'trial' || st.src === 'trial7' ? `${nm} trial` : nm} ${t('hanggang', 'until')} <b>${fmt(st.until)}</b> (${t('natitira', 'left')}: ${left(st.until - Date.now())})${st.note ? ` · ${esc(st.note)}` : ''}${st.next ? ` · ${t('Susunod', 'Then')}: ${tierName(st.next.plan)} ${t('hanggang', 'until')} ${fmt(st.next.until)}` : ''}`;
-    return st.src === 'expired' ? t(`Natapos ang plan mo noong ${fmt(st.was)}. Free plan ka na ngayon.`, `Your plan ended on ${fmt(st.was)}. You are on the Free plan now.`) : t('Free plan: Chapter 1–2 at unang lesson ng bawat chapter, walang limit na Lab Simulator, Lab Challenges at Missions, Mini exam (10) at limitadong tools.', 'Free plan: Chapters 1–2 and the first lesson of every chapter, unlimited Lab Simulator, Lab Challenges and Missions, the Mini exam (10) and limited tools.');
+    return st.src === 'expired' ? t(`Natapos ang plan mo noong ${fmt(st.was)}. Free plan ka na ngayon.`, `Your plan ended on ${fmt(st.was)}. You are on the Free plan now.`) : t('Free plan: Chapter 1–2 at unang lesson ng bawat chapter, 2 lab simulator, 2 lab challenge at 2 mission (Basic), Mini exam (10) at limitadong tools.', 'Free plan: Chapters 1–2 and the first lesson of every chapter, 2 lab simulators, 2 lab challenges and 2 missions (Basic), the Mini exam (10) and limited tools.');
   }
   // how much of the plan's limits is used (only the ones with a limit)
   function usage() {
@@ -15736,24 +15768,24 @@ interface g0/0.10
     const mlv = !T.mLv ? t('lahat ng', 'all') : T.mLv.length === 2 ? 'Basic + Intermediate' : 'Basic';
     const li = [];
     li.push(tr === 'free' ? t('Chapter 1–2 at unang lesson ng bawat chapter', 'Chapters 1–2 and the first lesson of every chapter') : t(`Lahat ng ${nLess} lessons`, `All ${nLess} lessons`));
-    li.push(t(`Lahat ng <b>${nLab}</b> lab simulator (${lvTxt}), walang limit`, `All <b>${nLab}</b> lab simulators (${lvTxt}), unlimited`));
-    li.push(T.challenges === U ? t(`Lahat ng <b>${chs}</b> lab challenge, walang limit`, `All <b>${chs}</b> lab challenges, unlimited`) : t(`<b>${T.challenges}</b> lab challenge`, `<b>${T.challenges}</b> lab challenge${T.challenges === 1 ? '' : 's'}`));
+    li.push(T.labs === U ? t(`Lahat ng <b>${nLab}</b> lab simulator (${lvTxt})`, `All <b>${nLab}</b> lab simulators (${lvTxt})`) : t(`<b>${nLab}</b> lab simulator (${lvTxt})`, `<b>${nLab}</b> lab simulator${nLab === 1 ? '' : 's'} (${lvTxt})`));
+    li.push(T.challenges === U ? t(`Lahat ng <b>${chs}</b> lab challenge`, `All <b>${chs}</b> lab challenges`) : t(`<b>${Math.min(T.challenges, chs)}</b> lab challenge`, `<b>${Math.min(T.challenges, chs)}</b> lab challenge${T.challenges === 1 ? '' : 's'}`));
     li.push(T.exam ? t(`Mini exam (${T.mini}) at buong 120-question exam (Real Exam mode)`, `Mini exam (${T.mini}) and the full 120-question exam (Real Exam mode)`) : t(`Mini exam: <b>${T.mini}</b> tanong`, `Mini exam: <b>${T.mini}</b> questions`));
-    li.push(T.designs === U ? t(`Network Designer: walang limit na design at device, at lahat ng <b>${nM}</b> mission`, `Network Designer: unlimited designs and devices, and all <b>${nM}</b> missions`) : t(`Network Designer: <b>${T.designs}</b> design, <b>${T.devices}</b> device bawat design, lahat ng <b>${nM}</b> mission`, `Network Designer: <b>${T.designs}</b> design${T.designs === 1 ? '' : 's'}, <b>${T.devices}</b> devices each, all <b>${nM}</b> missions`));
+    const mTx = T.mLv ? t(`<b>${nM}</b> mission (${T.mLv.length === 3 ? 'Basic, Intermediate at Advanced' : T.mLv.join(' at ')})`, `<b>${nM}</b> mission${nM === 1 ? '' : 's'} (${T.mLv.length === 3 ? 'Basic, Intermediate and Advanced' : T.mLv.join(' and ')})`) : t(`lahat ng <b>${nM}</b> mission`, `all <b>${nM}</b> missions`);
+    li.push(T.designs === U ? t(`Network Designer: walang limit na design at device, at ${mTx}`, `Network Designer: unlimited designs and devices, and ${mTx}`) : t(`Network Designer: <b>${T.designs}</b> design, <b>${T.devices}</b> device bawat design, ${mTx}`, `Network Designer: <b>${T.designs}</b> design${T.designs === 1 ? '' : 's'}, <b>${T.devices}</b> devices each, ${mTx}`));
     li.push(T.auto === U ? t('Auto-design: walang limit', 'Auto-design: unlimited') : T.auto ? t(`Auto-design: <b>${T.auto}</b> beses bawat buwan`, `Auto-design: <b>${T.auto}</b> times a month`) : t('Walang Auto-design', 'No Auto-design'));
     li.push(T.subnetDay === U ? t('Walang limit na Subnetting practice', 'Unlimited Subnetting practice') : t(`Subnetting Trainer: <b>${T.subnetDay}</b> tanong bawat araw (bukas ang Calculator at Reference)`, `Subnetting Trainer: <b>${T.subnetDay}</b> questions a day (Calculator and Reference stay open)`));
     li.push(T.fullKey ? (T.exam ? t('Buong Answer Key (pati 120-question exam) at 12-week study plan', 'Full Answer Key (including the 120-question exam) and the 12-week study plan') : t('Buong Answer Key ng lessons at challenges, at 12-week study plan', 'Full Answer Key for lessons and challenges, and the 12-week study plan')) : t(`Answer Key ng mga libreng lesson at challenge; study plan Week 1–${T.planWeeks}`, `Answer Key for the free lessons and challenges; study plan Weeks 1–${T.planWeeks}`));
-    li.push(T.cert === 2 ? t('Certificate of completion na may score sa buong exam', 'Certificate of completion with your full exam score') : T.cert === 1 ? t('Certificate of completion (lessons at mini exam)', 'Certificate of completion (lessons and mini exam)') : t('Walang certificate', 'No certificate'));
-    li.push(t('CCNA Bot: walang limit na tanong', 'CCNA Bot: unlimited questions'));
-    li.push(t('Cheat sheets, Glossary at mga tip', 'Cheat sheets, Glossary and tips') + (T.extras ? t('; larawan sa profile at lahat ng kulay ng app', '; profile photo and every app color') : ''));
+    if (T.cert) li.push(T.cert === 2 ? t('Certificate of completion na may score sa buong exam', 'Certificate of completion with your full exam score') : t('Certificate of completion (lessons at mini exam)', 'Certificate of completion (lessons and mini exam)'));
+    if (T.refs !== false) { li.push(t('CCNA Bot: walang limit na tanong', 'CCNA Bot: unlimited questions')); li.push(t('Cheat sheets, Glossary at mga tip', 'Cheat sheets, Glossary and tips') + (T.extras ? t('; larawan sa profile at lahat ng kulay ng app', '; profile photo and every app color') : '')); }
     return li;
   }
   function lockCard(kind, need) {
     need = need || 'prem';
-    const what = kind === 'challenge' ? t('Naka-lock ang challenge na ito', 'This challenge is locked') : kind === 'lab' ? t('Naka-lock ang lab na ito', 'This lab is locked') : kind === 'exam' ? t('Premium ang buong 120-question exam', 'The full 120-question exam is Premium') : t('Naka-lock ang lesson na ito', 'This lesson is locked');
+    const what = kind === 'refs' ? t('Kasama ito sa Essentials pataas', 'This comes with Essentials and up') : kind === 'challenge' ? t('Naka-lock ang challenge na ito', 'This challenge is locked') : kind === 'lab' ? t('Naka-lock ang lab na ito', 'This lab is locked') : kind === 'exam' ? t('Premium ang buong 120-question exam', 'The full 120-question exam is Premium') : t('Naka-lock ang lesson na ito', 'This lesson is locked');
     const c = cfg(), cur = tier();
     return h(`<div class="page"><div class="card stack prem-lock"><div class="prem-lock-ic">${ICON}</div><h2>${what}</h2>
-      <p class="muted">${t(`Bukas ito sa <b>${tierName(need)}</b>${need !== 'prem' ? ' at Premium' : ''}. Ang plan mo ngayon: <b>${tierName(cur)}</b>.`, `It opens with <b>${tierName(need)}</b>${need !== 'prem' ? ' and Premium' : ''}. Your plan now: <b>${tierName(cur)}</b>.`)}</p>
+      <p class="muted">${t(`Bukas ito sa <b>${tierName(need)}</b>${need === 'ess' ? ', Pro at Premium' : need !== 'prem' ? ' at Premium' : ''}. Ang plan mo ngayon: <b>${tierName(cur)}</b>.`, `It opens with <b>${tierName(need)}</b>${need === 'ess' ? ', Pro and Premium' : need !== 'prem' ? ' and Premium' : ''}. Your plan now: <b>${tierName(cur)}</b>.`)}</p>
       <ul class="small dz-ul prem-lock-ul">${features(need).slice(0, 5).map(x => `<li>${x}</li>`).join('')}</ul>
       ${plans(c, need).length ? `<p>${tierName(need)}: ${priceTxt(c, need)}</p>` : ''}
       <div class="row"><a class="btn primary" href="#upgrade">${STAR}${t(`Mag-upgrade sa ${tierName(need)}`, `Upgrade to ${tierName(need)}`)}</a><a class="btn" href="#upgrade">${t('Tingnan ang mga plan', 'See the plans')}</a></div></div></div>`);
@@ -16310,7 +16342,7 @@ interface g0/0.10
     if (mode === 'strip') return h(`<section class="card sc-strip" aria-label="${t('Mga tampok', 'Highlights')}">${items.map(([i, a, b]) => `<div class="sc-it"><span class="sc-ic">${i}</span><span><b>${a}</b><span class="tiny muted">${b}</span></span></div>`).join('')}</section>`);
     return h(`<aside class="sc-side" aria-label="${t('Mga tampok', 'Highlights')}"><p class="sc-eyebrow">CCNA 200-301</p><h2>${t('Matuto ng CCNA sa paggawa, hindi lang pagbasa.', 'Learn the CCNA by doing, not just reading.')}</h2>
       <ul class="sc-list">${items.map(([i, a, b]) => `<li><span class="sc-ic">${i}</span><span><b>${a}</b><span class="tiny">${b}</span></span></li>`).join('')}</ul>
-      <p class="tiny sc-free">${t('Libre ang simula: Chapter 1–2, walang limit na labs, challenges at missions, mini exam at CCNA Bot. May 7-araw na Premium trial.', 'Free to start: Chapters 1–2, unlimited labs, challenges and missions, a mini exam and the CCNA Bot. With a 7-day Premium trial.')}</p></aside>`);
+      <p class="tiny sc-free">${t('Libre ang simula: Chapter 1–2, 2 lab, 2 challenge at 2 mission, at mini exam. May 7-araw na Premium trial.', 'Free to start: Chapters 1–2, 2 labs, 2 challenges and 2 missions, and a mini exam. With a 7-day Premium trial.')}</p></aside>`);
   }
 
   // ---------- certificate ----------
@@ -17719,13 +17751,24 @@ interface g0/0.10
   function deptLayout(D, L, P, box) {
     const devs = Object.values(D.devs).filter(d => !K[d.k].note && !K[d.k].shape);
     const user = L.filter(x => !x.srv);
-    const infra = devs.filter(isInfra), sws = devs.filter(isAccSw);
+    // v2.23: a TP-Link router per department: each department's TP-Link (and its own switch) goes into the department's
+    // room; the main TP-Link and the main switch stay in the server room
+    const rsplit = !!(D.depts && D.depts.split === 'router'), tagged = d => user.some(x => x.id === (d.cfg || {}).dept);
+    const home = d => rsplit && K[d.k].soho && user.some(x => x.id === d.cfg.home);
+    const inDept = d => home(d) || (K[d.k].soho && d.cfg.mode !== 'ap' ? rsplit && tagged(d) : K[d.k].soho ? tagged(d) : false);
+    const mainSw = d => rsplit && isAccSw(d) && !tagged(d);
+    // the department that shares the main TP-Link also gets the Internet modem (ISP) and the main switch, so the cables stay short
+    const homeId = rsplit ? ((devs.find(home) || {}).cfg || {}).home || null : null;
+    const withHome = d => !!homeId && (K[d.k].isp || mainSw(d) || home(d));
+    const infra = devs.filter(d => !withHome(d) && ((isInfra(d) && !inDept(d)) || mainSw(d))), sws = devs.filter(d => isAccSw(d) && !mainSw(d));
     const mem = {}; user.forEach(x => { mem[x.id] = []; });
-    for (const d of devs) if (!isInfra(d) && !isAccSw(d)) { const t = mem[d.cfg.dept] ? d.cfg.dept : user[0].id; mem[t].push(d); }
+    for (const d of devs) if (withHome(d) && !isAccSw(d)) mem[homeId].push(d); else if ((!isInfra(d) || inDept(d)) && !isAccSw(d)) { const t = mem[d.cfg.dept] ? d.cfg.dept : user[0].id; mem[t].push(d); }
     const act = user.filter(x => mem[x.id].length).sort((a, b) => mem[b.id].length - mem[a.id].length);
     // switches: one per department first, the rest to the departments with the most devices per switch
     const swOf = {}; act.forEach(x => { swOf[x.id] = []; });
-    for (const s of sws.slice().sort((a, b) => a.x - b.x)) { if (!act.length) break; const t = act.slice().sort((a, b) => mem[b.id].length / (swOf[b.id].length + 1) - mem[a.id].length / (swOf[a.id].length + 1))[0]; swOf[t.id].push(s); s.cfg.dept = t.id; }
+    if (rsplit) for (const s of sws) { if (swOf[s.cfg.dept]) swOf[s.cfg.dept].push(s); }
+    if (homeId && swOf[homeId]) devs.filter(mainSw).forEach(s => swOf[homeId].push(s));
+    for (const s of rsplit ? [] : sws.slice().sort((a, b) => a.x - b.x)) { if (!act.length) break; const t = act.slice().sort((a, b) => mem[b.id].length / (swOf[b.id].length + 1) - mem[a.id].length / (swOf[a.id].length + 1))[0]; swOf[t.id].push(s); s.cfg.dept = t.id; }
     // ---- the places: rooms of the floor plan, or blocks that we draw ourselves
     const rank = d => { const k = K[d.k], b = bk(d.k); return k.isp ? 0 : k.fw ? 1 : (k.ios === 'router' || k.soho) ? 2 : b === 'ips' ? 2 : (k.l3 && k.l2) ? 3 : b === 'wlc' ? 3 : 4; };
     infra.sort((a, b) => rank(a) - rank(b) || a.x - b.x);
@@ -18074,7 +18117,7 @@ interface g0/0.10
   // The main TP-Link (if any is left) faces the ISP; the department routers get their WAN IP from it by DHCP.
   function autoDesignSoho(D, R, opt, { devs, of, Lb, log, byDist, isp, sohos }) {
     const DL = opt.depts, en = typeof __EN !== 'undefined' && __EN, t = (f, e) => en ? e : f;
-    const tryLink = (a, b) => { const r = linkBest(D, a, b); if (r.err) { R.notes.push(t(`Hindi naikabit ${Lb(a)} ↔ ${Lb(b)}: ${r.err}`, `Could not cable ${Lb(a)} ↔ ${Lb(b)}: ${r.err}`)); return null; } return r.l; };
+    const tryLink = (a, b) => { const r = linkBest(D, a, b); if (r.err) { const m = Math.round((Math.abs(D.devs[a].x - D.devs[b].x) + Math.abs(D.devs[a].y - D.devs[b].y)) / U + 3), far = m > COPPER_MAX; R.notes.push(far ? t(`Hindi naikabit ${Lb(a)} ↔ ${Lb(b)}: ${m} m, lampas sa 100 m ng cable. Ilapit ang dalawa.`, `Could not cable ${Lb(a)} ↔ ${Lb(b)}: ${m} m, over the 100 m cable limit. Move them closer.`) : t(`Hindi naikabit ${Lb(a)} ↔ ${Lb(b)}: ${r.err}`, `Could not cable ${Lb(a)} ↔ ${Lb(b)}: ${r.err}`)); return null; } return r.l; };
     // cable a router's WAN port (GigabitEthernet0/0) to `up`
     const wanLink = (r, up) => { const l = tryLink(r, up); if (!l) return null; const me = l.a === r ? 'ai' : 'bi'; if (l[me] !== 'GigabitEthernet0/0' && !D.links.some(x => x !== l && ((x.a === r && x.ai === 'GigabitEthernet0/0') || (x.b === r && x.bi === 'GigabitEthernet0/0')))) l[me] = 'GigabitEthernet0/0'; return l; };
     const user = DL.filter(x => !x.srv), dOf = id => { const d = D.devs[id]; return user.some(x => x.id === (d.cfg || {}).dept) ? d.cfg.dept : null; };
@@ -18095,6 +18138,7 @@ interface g0/0.10
     for (const x of user) { if (rOf[x.id] || !deptH[x.id]) continue; const re = new RegExp('(^| )' + nm(x.n).trim().replace(/ +/g, ' ') + '( |$)'); const r = free.find(s => re.test(nm(D.devs[s].label))); if (r) { rOf[x.id] = r; free.splice(free.indexOf(r), 1); } }   // by name: "ADMIN (WIFI)" → Admin
     for (const x of user.filter(x => deptH[x.id] && !rOf[x.id])) { const c = cent(x.id); if (!free.length || !c) break; const r = free.slice().sort((a, b) => dist(D.devs[a], c) - dist(D.devs[b], c))[0]; rOf[x.id] = r; free.splice(free.indexOf(r), 1); }
     const noR = user.filter(x => deptH[x.id] && !rOf[x.id]);
+    if (gw) D.devs[gw].cfg.home = noR.length === 1 ? noR[0].id : '';   // the one department without a TP-Link of its own shares the main router (and sits with it)
     const lanOf = x => `192.168.${x.v}`, mainNet = '192.168.1';
     // ---- main TP-Link (gateway) + switches
     const sws = of('managed', 'poe', 'smart', 'unmanaged', 'hub', 'core', 'l3');
@@ -18109,6 +18153,8 @@ interface g0/0.10
     let root = null; if (mainNeed && left.length && gw) { root = byDist(gw, left)[0]; left.splice(left.indexOf(root), 1); }
     for (const x of user) { if (!rOf[x.id] || needW(x) <= 4 || !left.length) continue; const s = byDist(rOf[x.id], left)[0]; left.splice(left.indexOf(s), 1); deptSw[x.id] = s; }
     if (!root && gw && left.length && (mainHosts.length || Object.keys(rOf).length > 3)) { root = byDist(gw, left)[0]; left.splice(left.indexOf(root), 1); }
+    for (const s0 of sws) D.devs[s0].cfg.dept = '';
+    for (const [id, s0] of Object.entries(deptSw)) D.devs[s0].cfg.dept = id;
     if (root && tryLink(gw, root)) tree.push(root);
     for (const s of left) { const tg = byDist(s, tree.filter(x => x !== gw))[0] || (tree.length ? gw : null); if (tg && tryLink(s, tg)) tree.push(s); else R.unused.push(Lb(s)); }
     // ---- department routers
@@ -18116,7 +18162,7 @@ interface g0/0.10
     for (const x of user) { const r = rOf[x.id]; if (!r) continue;
       Object.assign(D.devs[r].cfg, { mode: 'router', wan: 'auto', wanIp: '', wanGw: '', dhcp: true, lan: `${lanOf(x)}.1/24`, from: 100, to: 199, ssid: ssidOf(x), psk: D.devs[r].cfg.psk || 'ccna2026', dept: x.id });
       let up = null;
-      if (gw) { up = byDist(r, tree).find(s => !pickPort(D, s, 'copper', 'soho').err); if (up) wanLink(r, up); else R.notes.push(t(`${Lb(r)}: walang bakanteng port sa main LAN. Magdagdag ng switch.`, `${Lb(r)}: no free port on the main LAN. Add a switch.`)); }
+      if (gw) { up = [...byDist(r, tree.filter(s => s !== gw)), gw].find(s => !pickPort(D, s, 'copper', 'soho').err);   /* through the main switch first */ if (up) wanLink(r, up); else R.notes.push(t(`${Lb(r)}: walang bakanteng port sa main LAN. Magdagdag ng switch.`, `${Lb(r)}: no free port on the main LAN. Add a switch.`)); }
       else if (isp) { if (!pickPort(D, isp, 'copper', 'soho').err) { up = isp; wanLink(r, isp); } else R.notes.push(t(`${Lb(r)}: 4 port lang ang ISP. Maglagay ng isa pang TP-Link bilang main router.`, `${Lb(r)}: the ISP has 4 ports only. Add one more TP-Link as the main router.`)); }
       R.done.push(t(`${Lb(r)} (TP-Link) = router ng ${x.n}: ${lanOf(x)}.0/24, DHCP, Wi-Fi "${ssidOf(x)}"${up ? `, WAN → ${Lb(up)} (${up === isp ? 'Internet' : 'DHCP mula sa main router'})` : ''}`, `${Lb(r)} (TP-Link) = ${x.n}'s router: ${lanOf(x)}.0/24, DHCP, Wi-Fi "${ssidOf(x)}"${up ? `, WAN → ${Lb(up)} (${up === isp ? 'Internet' : 'DHCP from the main router'})` : ''}`));
       if (deptSw[x.id] && tryLink(deptSw[x.id], r)) R.done.push(t(`${Lb(deptSw[x.id])} ay switch ng ${x.n} (nakakabit sa LAN ng ${Lb(r)})`, `${Lb(deptSw[x.id])} is ${x.n}'s switch (on ${Lb(r)}'s LAN)`));
@@ -18133,7 +18179,7 @@ interface g0/0.10
     const place = (h, r, sw, n) => {
       const d = D.devs[h]; setIp(h, n);
       const wf = K[d.k].wifi && r && dist(D.devs[r], d) <= apRange(D.devs[r]);
-      if (K[d.k].wifi === 2 || (wf && K[d.k].wifi)) { if (wf) { Object.assign(d.cfg, { ssid: D.devs[r].cfg.ssid, psk: D.devs[r].cfg.psk }); wifiN++; } else R.notes.push(t(`${d.label}: lampas ${r ? apRange(D.devs[r]) / U : 30} m sa Wi-Fi ng ${r ? Lb(r) : 'department'}. Ilapit ito.`, `${d.label}: beyond the Wi-Fi range of ${r ? Lb(r) : 'its department'}. Move it closer.`)); return; }
+      if (K[d.k].wifi) {   /* v2.23: laptops, phones and tablets always use the Wi-Fi; only devices without Wi-Fi get a cable */ if (wf) { Object.assign(d.cfg, { ssid: D.devs[r].cfg.ssid, psk: D.devs[r].cfg.psk }); wifiN++; } else R.notes.push(t(`${d.label}: lampas ${r ? apRange(D.devs[r]) / U : 30} m sa Wi-Fi ng ${r ? Lb(r) : 'department'}. Ilapit ito.`, `${d.label}: beyond the Wi-Fi range of ${r ? Lb(r) : 'its department'}. Move it closer.`)); return; }
       const len = s => Math.round((Math.abs(D.devs[s].x - d.x) + Math.abs(D.devs[s].y - d.y)) / U + 3);
       const opts = [sw, r].filter(Boolean).filter(s => !pickPort(D, s, 'copper', d.k).err), tg = opts.find(s => len(s) <= COPPER_MAX);
       if (!opts.length) { R.notes.push(t(`${d.label}: puno na ang port ng ${r ? Lb(r) : 'main LAN'}. Magdagdag ng switch sa department.`, `${d.label}: ${r ? Lb(r) : 'the main LAN'} has no free port. Add a switch for the department.`)); return; }
@@ -18152,7 +18198,8 @@ interface g0/0.10
     if (cant.length) R.notes.push(t(`Hindi magagawa sa router bawat department: ${cant.join(', ')} (gusto mong magkausap). Ang NAT ng TP-Link ay humaharang sa papasok. Piliin ang VLAN kung kailangan ito.`, `Not possible with a router per department: ${cant.join(', ')} (you wanted them to talk). The TP-Link's NAT blocks anything coming in. Choose VLANs if you need this.`));
     if (net.length) R.notes.push(t(`Hindi kayang patayin ng TP-Link ang Internet ng ${net.join(', ')}. Piliin ang VLAN kung kailangan ito.`, `A TP-Link cannot turn off the Internet for ${net.join(', ')}. Choose VLANs if you need this.`));
     if (srvH.length && inR.some(x => deptAllows(DL, 'srv', x.id))) R.notes.push(t('Ang server ay hindi makakapagsimula ng koneksyon papunta sa department (dahil sa NAT); ang department ang kumokonekta sa server.', 'A server cannot start a connection to a department (because of NAT); the departments connect to the server.'));
-    if (noR.length) R.notes.push(t(`Walang sariling TP-Link ang ${noR.map(x => x.n).join(', ')}: nasa main LAN sila. Magdagdag ng TP-Link para sa kanila.`, `${noR.map(x => x.n).join(', ')} ha${noR.length > 1 ? 've' : 's'} no TP-Link of its own, so it is on the main LAN. Add a TP-Link for it.`));
+    if (noR.length === 1 && gw) R.done.push(t(`${noR[0].n}: kasama sa main router (${Lb(gw)}) at sa Wi-Fi nitong "Main-WiFi", ${mainNet}.0/24`, `${noR[0].n}: shares the main router (${Lb(gw)}) and its Wi-Fi "Main-WiFi", ${mainNet}.0/24`));
+    else if (noR.length) R.notes.push(t(`Walang sariling TP-Link ang ${noR.map(x => x.n).join(', ')}: nasa main LAN sila. Magdagdag ng TP-Link para sa kanila.`, `${noR.map(x => x.n).join(', ')} ha${noR.length > 1 ? 've' : 's'} no TP-Link of its own, so it is on the main LAN. Add a TP-Link for it.`));
     if (!isp) R.notes.push(t('Walang Internet (ISP) sa design: LAN lang ang gagana.', 'There is no Internet (ISP) in the design: only the LAN will work.'));
     for (const u of R.unused) R.notes.push(t((__EN?"Not used:":'Hindi ginamit: '), 'Not used: ') + u);
     D.depts = Object.assign({}, D.depts, { applied: true, split: 'router' });
@@ -18313,7 +18360,7 @@ interface g0/0.10
       st: E('Server at printer: static IP (hal. .10 at .20) para hindi nagbabago ang address nila. Ang mga PC ay DHCP.', 'Server and printer: a static IP (e.g. .10 and .20) so their address never changes. The PCs use DHCP.'),
       far: E('Malayo ang building: hanggang 100 m lang ang copper, kaya Fiber ang gamitin (right-click ang cable → Fiber).', 'The buildings are far apart: copper only reaches 100 m, so use Fiber (right-click the cable → Fiber).'),
       lb: E('Load balancer: VIP sa VLAN ng mga server, gateway = SVI, at idagdag ang mga server bilang backend.', 'Load balancer: a VIP in the servers\' VLAN, gateway = the SVI, and add the servers as backends.'),
-      auto: E('Natigil? Subukan ang Auto-design (2 bawat buwan sa Free) sa isang kopya para makita ang isang sagot, tapos gawin mo ito nang mano-mano.', 'Stuck? Run Auto-design (2 a month on Free) on a copy to see one answer, then build it yourself.')
+      auto: E('Natigil? Subukan ang Auto-design (1 bawat buwan sa Free) sa isang kopya para makita ang isang sagot, tapos gawin mo ito nang mano-mano.', 'Stuck? Run Auto-design (1 a month on Free) on a copy to see one answer, then build it yourself.')
     };
     const out = []; let si = 0;
     const NETF = ['lan', 'dhcp', 'wifi', 'srv', 'inet', 'fw', 'multi'];
@@ -18491,7 +18538,7 @@ interface g0/0.10
     const designLimit = () => { if (!PR || ownDesigns() < PR.LIMITS.designs) return false; toast(TT(`${tnm()} plan: ${PR.LIMITS.designs} sariling design lang (hindi kasama ang mga halimbawa at mission). Burahin ang isa o mag-upgrade.`, `${tnm()} plan: ${PR.LIMITS.designs} design${PR.LIMITS.designs === 1 ? '' : 's'} of your own (samples and missions don't count). Delete one or upgrade.`)); return true; };
     const mLocked = i => !!PR && !!PR.missionFree && !PR.missionFree(MISSIONS[i]);
     const LOCK_I = '<svg class="ic" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
-    const devLimit = (add = 1) => { if (!PR || D.mission /* v2.22: missions are unlimited on every plan */ || Object.values(D.devs).filter(d => !K[d.k].note && !K[d.k].shape).length + add <= PR.LIMITS.devices) return false; toast(TT(`${tnm()} plan: hanggang ${PR.LIMITS.devices} device bawat design. Mag-upgrade para mas marami.`, `${tnm()} plan: up to ${PR.LIMITS.devices} devices per design. Upgrade for more.`)); return true; };
+    const devLimit = (add = 1) => { if (!PR || D.mission /* missions keep their own devices */ || Object.values(D.devs).filter(d => !K[d.k].note && !K[d.k].shape).length + add <= PR.LIMITS.devices) return false; toast(TT(`${tnm()} plan: hanggang ${PR.LIMITS.devices} device bawat design. Mag-upgrade para mas marami.`, `${tnm()} plan: up to ${PR.LIMITS.devices} devices per design. Upgrade for more.`)); return true; };
     main.classList.add('dz-host');
 
     const page = h(`<div class="page wide dz">
@@ -18651,7 +18698,7 @@ interface g0/0.10
     // ---------- tools: panels menu, undo/redo, zoom ----------
     const ZP = [5, 10, 15, 25, 33, 50, 67, 75, 90, 100, 110, 125, 150, 175, 200, 250, 300];
     const CAB = { copper: 'Copper', fiber: 'Fiber', serial: 'Serial' };
-    const DROP = ['auto', 'health', 'mission', 'file'];
+    const DROP = ['file', 'auto', 'health', 'mission'];   // v2.23.1: File first
     const TABS = [['dev', '⚙', 'Config', (__EN?"Settings of the selected device or cable":'Settings ng napiling device o cable')], ['test', '▶', (__EN?"Test":'Subukan'), (__EN?"Ping, traceroute, test everything":'Ping, traceroute, test ng lahat')], ['health', '♥', 'Health', (__EN?"Problems and how to fix them":'Mga problema at paano ayusin')], ['auto', '⚡', 'Auto-design', TT('Wizard: department, access, Internet, device, config at test', 'Wizard: departments, access, Internet, devices, config and test')], ['mission', '◎', 'Missions', (__EN?"Guided exercises":'May-gabay na exercises')], ['file', '▤', 'File', TT('I-save, buksan, bago, kopya at print', 'Save, open, new, copy and print')]];
     function drawTools() {
       const z = Math.round(curZoom() * 100);
@@ -18714,7 +18761,7 @@ interface g0/0.10
       }, { passive: false });
       canvas.addEventListener('touchend', e => { if (e.touches.length < 2) tp = null; if (!e.touches.length) t0 = null; }, { passive: true });
     }
-    const zfab = h(`<div class="dz-zfab" role="group" aria-label="Zoom"><button type="button" data-zf="+" aria-label="Zoom in" title="Zoom in">+</button><button type="button" data-zf="100" class="dz-zpct" aria-label="Zoom 100%">100%</button><button type="button" data-zf="-" aria-label="Zoom out" title="Zoom out">−</button><button type="button" data-zf="fit" aria-label="${TT('Ipakita lahat', 'Fit to screen')}" title="${TT('Ipakita lahat', 'Fit to screen')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>`);
+    const zfab = h(`<div class="dz-zfab" role="group" aria-label="Zoom"><button type="button" data-zf="fit" aria-label="${TT('Ipakita lahat', 'Fit to screen')}" title="${TT('Ipakita lahat', 'Fit to screen')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>`);
     { const cw = document.createElement('div'); cw.className = 'dz-cwrap'; canvas.before(cw); cw.appendChild(canvas); cw.appendChild(zfab); } // the zoom buttons sit on the canvas itself
     zfab.onclick = e => { const b = e.target.closest('[data-zf]'); if (!b) return; const z = b.dataset.zf; if (z === 'fit') setZoom(null); else if (z === '100') zoomAt(1); else zoomAt(curZoom() * (z === '+' ? 1.25 : 0.8)); };
 
@@ -18751,6 +18798,10 @@ interface g0/0.10
     const relayout = () => { fitHeight(); drawTools(); sizeSvg(); };
     function toggleFull(v) {
       full = v == null ? !full : v; page.classList.toggle('dz-full', full); document.body.classList.toggle('dz-fs', full);
+      // v2.23.1: in full screen the "Network Designer" row hides; its buttons move to the right end of the Panels bar
+      { const bar = $('.dz-bar'), tb = $('.dz-top .dz-tb'); let slot = tb.querySelector('.dz-fsx');
+        if (full && !slot) { slot = document.createElement('div'); slot.className = 'dz-fsx'; tb.appendChild(slot); ['.dz-health', '.dz-tools', '.dz-ppb', '[data-act=fs]'].forEach((q, i) => { const e = bar.querySelector(q); if (!e) return; const ph = document.createElement('i'); ph.hidden = true; ph.dataset.fph = i; e.before(ph); slot.appendChild(e); }); }
+        else if (!full && slot) { [...slot.children].forEach((e, i) => { const ph = bar.querySelector('[data-fph]'); if (ph) ph.replaceWith(e); else bar.appendChild(e); }); slot.remove(); } }
       try { if (full && page.requestFullscreen && !document.fullscreenElement) page.requestFullscreen().catch(() => { }); else if (!full && document.fullscreenElement) document.exitFullscreen().catch(() => { }); } catch (er) { }
       requestAnimationFrame(relayout); setTimeout(relayout, 250);
     }
@@ -19925,7 +19976,7 @@ interface g0/0.10
       }
       if (L) {
         const Dx = r2.D, zs = lay ? lay.zones : deptBoxes(Dx, L), ap = Dx.depts && Dx.depts.applied;
-        for (const z of zs) { const x = L.find(q => q.id === z.id); if (!x) continue; const id = addDev(Dx, 'shp_rect', Math.round(z.x + z.w / 2), Math.round(z.y + z.h / 2)); Object.assign(Dx.devs[id].cfg, { w: Math.round(z.w), h: Math.round(z.h), c: x.c, fill: true, dash: true, sw: 2, text: (x.srv ? 'Servers / Data center' : x.n) + (ap ? ` · VLAN ${x.v} · 192.168.${x.v}.0/24` : ''), tpos: 'top', troom: !!z.room || !lay, lock: true, auto: 'dept', dept: x.id }); }
+        for (const z of zs) { const x = L.find(q => q.id === z.id); if (!x) continue; const id = addDev(Dx, 'shp_rect', Math.round(z.x + z.w / 2), Math.round(z.y + z.h / 2)); Object.assign(Dx.devs[id].cfg, { w: Math.round(z.w), h: Math.round(z.h), c: x.c, fill: true, dash: true, sw: 2, text: (x.srv ? 'Servers / Data center' : x.n) + (ap ? (Dx.depts.split === 'router' ? (() => { const r = Object.values(Dx.devs).find(d => K[d.k].soho && d.cfg.mode !== 'ap' && (d.cfg.dept === x.id || d.cfg.home === x.id)), c = r && parseCidr(r.cfg.lan); return c ? ` · ${IOS.netOf(c.ip, c.mask)}/${IOS.m2p(c.mask)}` : ''; })() : ` · VLAN ${x.v} · 192.168.${x.v}.0/24`) : ''), tpos: 'top', troom: !!z.room || !lay, lock: true, auto: 'dept', dept: x.id }); }
         r2.R.done.push(TT(`${zs.length} zone (naka-lock) sa floor plan na may pangalan, VLAN at network ng bawat department`, `${zs.length} locked zones on the floor plan with each department's name, VLAN and network`));
         // where each device belongs
         const loc = {};
@@ -20144,8 +20195,8 @@ interface g0/0.10
           <button type="button" class="set-opt ${w.split === 'router' ? 'on' : ''}" role="radio" aria-checked="${w.split === 'router'}" data-wsp="router">📶 ${TT('TP-Link router bawat department', 'A TP-Link router per department')}<small>${TT('Walang bibilhin. May sariling network at Wi-Fi ang bawat department, at hindi sila nagkakausap (NAT). Hindi masusunod ang "Oo" sa pagitan ng department.', 'Nothing to buy. Each department gets its own network and Wi-Fi, and they cannot reach each other (NAT). A "Yes" between departments cannot be met.')}</small></button></div></div>` : ''}<div class="dz-q"><b class="small">${TT('Saang department ang bawat device?', 'Which department is each device in?')}</b><span class="tiny muted">${TT('Hula batay sa kwarto o puwesto nito. Palitan kung mali.', 'A guess from its room or position. Change it if it is wrong.')}</span><div class="dz-dgrid"></div></div>`}`;
       if (w.mode === 'have' && L.length) {
         const LL = deptList(Object.assign({}, D, { depts: Object.assign({}, D.depts, { on: true }) })), gd = JSON.parse(JSON.stringify(D)); deptGuess(gd, LL, plan());
-        const ds = Object.values(gd.devs).filter(d => isEnd(d) || (K[d.k].ap && !K[d.k].soho)).sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }));
-        body.querySelector('.dz-dgrid').innerHTML = ds.map(d => `<label class="dz-drow"><svg viewBox="-26 -22 52 44" aria-hidden="true">${iconSvg(d.k)}</svg><span>${esc(d.label)}</span><select data-dd="${d.id}">${L.map(x => `<option value="${x.id}" ${d.cfg.dept === x.id ? 'selected' : ''}>${esc(x.n)}</option>`).join('')}</select></label>`).join('') || `<p class="tiny muted">${TT('Wala pang end device.', 'No end devices yet.')}</p>`;
+        const ds = Object.values(gd.devs).filter(d => isEnd(d) || (K[d.k].ap && (!K[d.k].soho || wSplitAsk()))).sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }));
+        body.querySelector('.dz-dgrid').innerHTML = ds.map(d => `<label class="dz-drow"><svg viewBox="-26 -22 52 44" aria-hidden="true">${iconSvg(d.k)}</svg><span>${esc(d.label)}</span><select data-dd="${d.id}">${K[d.k].soho ? `<option value="" ${L.some(x => x.id === d.cfg.dept) ? '' : 'selected'}>${TT('Main router / wala', 'Main router / none')}</option>` : ''}${L.map(x => `<option value="${x.id}" ${d.cfg.dept === x.id ? 'selected' : ''}>${esc(x.n)}</option>`).join('')}</select></label>`).join('') || `<p class="tiny muted">${TT('Wala pang end device.', 'No end devices yet.')}</p>`;
       } else if (w.mode === 'have') body.querySelector('.dz-dgrid').innerHTML = `<p class="tiny muted">${TT('Pumili muna ng department sa itaas.', 'Pick departments above first.')}</p>`;
       const again = () => { persist(); panelAuto(); };
       body.querySelectorAll('[data-wm]').forEach(b => b.onclick = () => { w.mode = b.dataset.wm; again(); });
@@ -20576,6 +20627,31 @@ interface g0/0.10
       s.querySelector('[data-act=dup]').onclick = () => { if (designLimit()) return; const nd = JSON.parse(JSON.stringify(D)); nd.id = uid(); nd.name = D.name + (__EN?" (copy)":' (kopya)'); nd.updated = Date.now(); S.designs[nd.id] = nd; switchTo(nd.id); tab = 'file'; drawSide(); toast((__EN?"Made a copy.":'Gumawa ng kopya.')); };
       const del = s.querySelector('[data-act=del]'); del.onclick = () => { if (!del.dataset.c) { del.dataset.c = 1; del.textContent = (__EN?"Sure? Tap again":'Sigurado? I-tap ulit'); setTimeout(() => { if (del.isConnected) { delete del.dataset.c; del.textContent = (__EN?"Delete":'Burahin'); } }, 3000); return; } delete S.designs[D.id]; const nx = Object.values(S.designs)[0]; if (nx) switchTo(nx.id); else { const nd = newDesign((__EN?"New design":'Bagong design'), 'office'); S.designs[nd.id] = nd; switchTo(nd.id); } tab = 'file'; drawSide(); toast((__EN?"Design deleted.":'Nabura ang design.')); };
       s.querySelector('[data-act=imp]').onclick = () => { const m = s.querySelector('.row .tiny'); if (designLimit()) return; try { const t = s.querySelector('textarea[placeholder]').value.trim(); if (!t.startsWith('CCNADZ:')) throw 0; const o = dec(t.slice(7)); if (!o || !o.devs || !Array.isArray(o.links)) throw 0; o.id = uid(); o.updated = Date.now(); o.name = (o.name || 'Imported') + ' (import)'; S.designs[o.id] = o; switchTo(o.id); toast((__EN?"Design imported.":'Na-import ang design.')); } catch (e) { m.textContent = (__EN?"Design code is not valid.":'Hindi valid ang design code.'); m.style.color = 'var(--bad)'; } };
+      // v2.23.1: File is a list (like a File menu); the rows with choices open just below themselves
+      {
+        const fc = s.firstElementChild, sub = el => { const d = document.createElement('div'); d.className = 'dz-fsub'; d.hidden = true; if (el) d.appendChild(el); return d; };
+        const cThis = s.querySelector('[data-f=rn]').closest('.card'), cNew = s.querySelector('[data-f=new]').closest('.card'), cImp = s.querySelector('[data-act=imp]').closest('.card');
+        const cSaved = fc.querySelector('.dz-flist').closest('.card'), grid = fc.querySelector('.dz-fgrid'), fsave = fc.querySelector('.dz-fsave');
+        const nSaved = Object.keys(S.designs).length;
+        const R_ = [
+          ['new', '＋', TT((__EN?"New design":'Bagong design'), 'New design'), '', cNew],
+          ['open', '📂', TT('Buksan ang file…', 'Open a file…'), 'Ctrl+O', null],
+          ['saved', '🗂', TT('Buksan ang naka-save na design', 'Open a saved design'), String(nSaved), cSaved],
+          ['json', '💾', TT('I-save bilang file (.json)', 'Save as a file (.json)'), 'Ctrl+S', null],
+          ['as', '⤓', TT('I-save bilang… (PNG, PDF, draw.io, GNS3, config, BOM, IP plan)', 'Save as… (PNG, PDF, draw.io, GNS3, configs, BOM, IP plan)'), '', grid],
+          ['imp', '⇩', TT('Mag-import ng design code', 'Import a design code'), '', cImp],
+          ['this', '✎', TT('Design na ito: pangalan, floor plan, kopya, burahin', 'This design: name, floor plan, copy, delete'), '', cThis]
+        ];
+        const menu = h(`<div class="dz-fmenu" role="menu" aria-label="File"></div>`);
+        for (const [k, ic, n, kb, el] of R_) {
+          const row = h(`<button type="button" class="dz-fmi" role="menuitem" ${el ? `aria-expanded="false" data-fm="${k}"` : `data-io2="${k}"`}><i aria-hidden="true">${ic}</i><span>${esc(n)}</span>${kb ? `<kbd>${esc(kb)}</kbd>` : ''}${el ? '<b class="dz-fchev" aria-hidden="true">›</b>' : ''}</button>`);
+          menu.appendChild(row);
+          if (el) { if (el.classList.contains('card')) el.classList.add('dz-fcard'); const sb = sub(el); menu.appendChild(sb); row.onclick = () => { const o = sb.hidden; menu.querySelectorAll('.dz-fsub').forEach(x => { x.hidden = true; }); menu.querySelectorAll('[data-fm]').forEach(x => x.setAttribute('aria-expanded', 'false')); sb.hidden = !o; row.setAttribute('aria-expanded', String(o)); if (o) setTimeout(() => sb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 30); }; }
+        }
+        fc.prepend(menu); if (fsave) fsave.remove();
+        // nothing else is left around the menu
+        [...s.children].forEach(x => { if (x !== fc) x.remove(); }); [...fc.children].forEach(x => { if (x !== menu) x.remove(); });
+      }
     }
 
     // ---------- init ----------
@@ -21304,6 +21380,8 @@ interface g0/0.10
     try { window.SFX && SFX.play('ping'); } catch (e) { }
   }
   function open() {
+    // v2.23.1: the CCNA Bot comes with Essentials and up
+    if (window.PREMIUM && !PREMIUM.can('refs')) { try { const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t('Kasama ang CCNA Bot sa Essentials pataas.', 'The CCNA Bot comes with Essentials and up.'); document.body.appendChild(d); setTimeout(() => d.remove(), 2600); } catch (e) { } location.hash = '#upgrade'; return; }
     if (pan) { pan.querySelector('textarea').focus(); return; }
     msgs = load(); { const lu = msgs.filter(m => m.w === 'u').pop(); CTX = lu ? { subj: subjOf(lu.t), q: lu.t } : { subj: '', q: '' }; }
     pan = h(`<section class="bot-pan" role="dialog" aria-modal="false" aria-label="CCNA Bot"><header class="bot-h"><span class="bot-hi" aria-hidden="true">${ICO}</span><div class="bot-ht"><b>CCNA Bot</b><span class="tiny muted">${t('Tanong tungkol sa app, CCNA at networking · offline', 'Questions about the app, CCNA and networking · offline')}</span></div><button type="button" class="bot-x" data-b="clear" title="${t('Burahin ang usapan', 'Clear the chat')}" aria-label="${t('Burahin ang usapan', 'Clear the chat')}">↺</button><button type="button" class="bot-x" data-b="x" aria-label="${t('Isara', 'Close')}">✕</button></header><div class="bot-log" role="log" aria-live="polite"></div><form class="bot-f" autocomplete="off"><label class="sr-only" for="bot-in">${t('Ang tanong mo', 'Your question')}</label><textarea id="bot-in" rows="1" maxlength="400" placeholder="${esc(t('Itanong dito…', 'Ask here…'))}"></textarea><button class="btn primary sm" type="submit" aria-label="${t('Ipadala', 'Send')}">➤</button></form></section>`);
@@ -21690,6 +21768,7 @@ window.startApp = () => {
     else if (r === 'exam') viewExam();
     else if (r === 'answers') viewAnswers();
     else if (r === 'plan') viewPlan();
+    else if (['tips', 'cheats', 'glossary'].includes(r) && PRM && ME && !PRM.can('refs')) main.appendChild(PRM.lockCard('refs', 'ess'));
     else if (r === 'tips') viewTips();
     else if (r === 'cheats') viewCheats();
     else if (r === 'glossary') viewGlossary();
@@ -22351,6 +22430,8 @@ Total:       ${b.split('').map((x, i) => x === '1' ? 2 ** (7 - i) : 0).filter(Bo
     const groups = {};
     if (challenges) (window.CH_CATS || []).forEach(c => { groups[c[1]] = []; });
     for (const [id, l] of Object.entries(LABS)) { if (!!l.challenge !== challenges) continue; const k = l.challenge ? ((window.CH_CATS || []).find(c => c[0] === l.cat) || [0, 'Challenges'])[1] : (lessonById(l.lesson)?.ch.title || (__EN?"More":'Iba pa')); (groups[k] = groups[k] || []).push([id, l]); }
+    // v2.23.1: the labs your plan opens come first in each section
+    if (PRM) for (const ls of Object.values(groups)) { const ok = new Map(ls.map(([id]) => [id, PRM.allowLab(id)])); ls.sort((a, b) => ok.get(b[0]) - ok.get(a[0])); }
     for (const [g, ls] of Object.entries(groups)) {
       if (!ls.length) continue;
       const sec = h(`<section class="stack lab-sec">${challenges && !window.CH_CATS ? '' : `<h2>${esc(g)} <span class="lab-n">${ls.length}</span></h2>`}<div class="grid c3"></div></section>`);
