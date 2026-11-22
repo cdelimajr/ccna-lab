@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fil">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CDJ NetLab · Bayad</title>
+<link rel="icon" type="image/png" href="icon.png"><meta name="theme-color" content="#0B1220">
+<style>
+:root { --bg: #F8FAFC; --panel: #fff; --fg: #0B1220; --fg2: #475569; --line: #E2E8F0; --accent: #0F766E; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0B1220; --panel: #172338; --fg: #F1F5F9; --fg2: #A8B5C7; --line: #24344F; --accent: #22D3CB; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 560px; margin: 0 auto; padding: 40px 16px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; margin-bottom: 24px; }
+.brand svg { width: 36px; height: 36px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+h1 { font-size: 1.5rem; margin: 0 0 8px; color: var(--accent); }
+p { color: var(--fg2); margin: 8px 0; }
+.ref { font-family: ui-monospace, Consolas, monospace; color: var(--fg); }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0B1220"/><path d="M16 9.9 8.6 22.1h14.8Z" fill="none" stroke="#22D3CB" stroke-width="1.9" stroke-linejoin="round"/><g fill="#22D3CB"><circle cx="16" cy="9.9" r="3.1"/><circle cx="8.6" cy="22.1" r="3.1"/><circle cx="23.4" cy="22.1" r="3.1"/></g></svg><span>CDJ NetLab</span></div>
+  <div class="card" id="ok">
+    <h1>Salamat sa bayad!</h1>
+    <p>Bumalik sa CDJ NetLab app. Kusang mag-a-activate ang plan mo sa loob ng ilang segundo (kailangan ng Internet).</p>
+    <p id="ref"></p>
+    <p>Thank you! Go back to the CDJ NetLab app. Your plan turns on by itself within a few seconds (Internet needed).</p>
+  </div>
+  <div class="card" id="cancel" hidden>
+    <h1>Hindi natuloy ang bayad</h1>
+    <p>Walang nabayaran. Bumalik sa app para subukan ulit, o gumamit ng GCash/Maya QR doon.</p>
+    <p>The payment was cancelled and nothing was charged. Go back to the app to try again.</p>
+  </div>
+</main>
+<script>
+  var q = new URLSearchParams(location.search);
+  if (q.get('cancel')) { document.getElementById('ok').hidden = true; document.getElementById('cancel').hidden = false; }
+  var r = q.get('ref'); if (r && /^[A-Z0-9-]{6,40}$/.test(r)) document.getElementById('ref').innerHTML = 'Ref: <span class="ref">' + r + '</span>';
+</script>
+</body>
+</html>

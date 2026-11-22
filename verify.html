@@ -3,16 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CCNA Lab · Certificate check</title>
-<meta name="description" content="Check that a CCNA Lab certificate of completion is genuine.">
+<title>CDJ NetLab · Certificate check</title>
+<link rel="icon" type="image/png" href="icon.png"><meta name="theme-color" content="#0B1220">
+<meta name="description" content="Check that a CDJ NetLab certificate of completion is genuine.">
 <meta name="robots" content="noindex">
 <style>
-:root { --bg: #f5f6f8; --panel: #fff; --fg: #1f2933; --fg2: #52606d; --line: #e1e5ea; --accent: #2f6f8f; --ok: #2f7a50; --ok-soft: #e3f1e8; --bad: #a8422f; --bad-soft: #f8e1dc; }
-@media (prefers-color-scheme: dark) { :root { --bg: #1b1e23; --panel: #22262c; --fg: #dfe2e6; --fg2: #a9b0ba; --line: #323841; --accent: #7eb3d3; --ok: #86c39b; --ok-soft: #1f3328; --bad: #e39a8c; --bad-soft: #3d2724; } }
+:root { --bg: #F8FAFC; --panel: #fff; --fg: #0B1220; --fg2: #475569; --line: #E2E8F0; --accent: #0F766E; --link: #1D4ED8; --ok: #2f7a50; --ok-soft: #e3f1e8; --bad: #a8422f; --bad-soft: #f8e1dc; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0B1220; --panel: #172338; --fg: #F1F5F9; --fg2: #A8B5C7; --line: #24344F; --accent: #22D3CB; --link: #7DD3FC; --ok: #86c39b; --ok-soft: #1f3328; --bad: #e39a8c; --bad-soft: #3d2724; } }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 main { max-width: 620px; margin: 0 auto; padding: 32px 16px 48px; }
-.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--accent); margin-bottom: 18px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--fg); margin-bottom: 18px; }
 .brand svg { width: 34px; height: 34px; }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
 h1 { font-size: 1.4rem; margin: 0 0 6px; }
@@ -27,15 +28,15 @@ textarea { width: 100%; min-height: 84px; border: 1px solid var(--line); border-
 button { margin-top: 10px; background: var(--accent); color: #fff; border: 0; border-radius: 10px; padding: 10px 18px; font: inherit; font-weight: 600; cursor: pointer; }
 .note { font-size: .85rem; color: var(--fg2); margin-top: 16px; }
 .mono { font-family: ui-monospace, monospace; }
-a { color: var(--accent); }
+a { color: var(--link, var(--accent)); }
 </style>
 </head>
 <body>
 <main>
-  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8" fill="currentColor"/><g stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"><circle cx="16" cy="16" r="3.2"/><path d="M16 5v7.8M16 19.2V27M5 16h7.8M19.2 16H27"/></g></svg>CCNA Lab 200-301</div>
+  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0B1220"/><path d="M16 9.9 8.6 22.1h14.8Z" fill="none" stroke="#22D3CB" stroke-width="1.9" stroke-linejoin="round"/><g fill="#22D3CB"><circle cx="16" cy="9.9" r="3.1"/><circle cx="8.6" cy="22.1" r="3.1"/><circle cx="23.4" cy="22.1" r="3.1"/></g></svg><span>CDJ NetLab</span></div>
   <div class="card">
     <h1 id="h">Certificate check</h1>
-    <p id="sub">Sinusuri ang digital signature ng may-ari ng CCNA Lab app. Hindi ito mapepeke. · Checks the CCNA Lab owner's digital signature, so it cannot be faked.</p>
+    <p id="sub">Sinusuri ang digital signature ng may-ari ng CDJ NetLab app. Hindi ito mapepeke. · Checks the CDJ NetLab owner's digital signature, so it cannot be faked.</p>
     <div id="out" role="status" aria-live="polite"></div>
     <div id="form">
       <label for="code" class="note" style="display:block;margin:0 0 6px">Verification code (CCNA2-…)</label>
@@ -43,8 +44,8 @@ a { color: var(--accent); }
       <button id="go" type="button">I-verify · Verify</button>
     </div>
     <button id="again" type="button" style="display:none">Mag-verify ng iba · Check another</button>
-    <p class="note">Ang certificate of completion ay galing sa CCNA Lab app. Hindi ito Cisco certification; ang CCNA ay nakukuha sa pagpasa sa Cisco exam 200-301. · A certificate of completion from the CCNA Lab app. It is not a Cisco certification; the CCNA is earned by passing Cisco exam 200-301.</p>
-    <p class="note"><a href="./">CCNA Lab: download</a></p>
+    <p class="note">Ang certificate of completion ay galing sa CDJ NetLab app. Hindi ito Cisco certification; ang CCNA ay nakukuha sa pagpasa sa Cisco exam 200-301. · A certificate of completion from the CDJ NetLab app. It is not a Cisco certification; the CCNA is earned by passing Cisco exam 200-301.</p>
+    <p class="note"><a href="./">CDJ NetLab: download</a></p>
   </div>
 </main>
 <script>

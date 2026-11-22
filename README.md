@@ -1,6 +1,6 @@
 # CCNA Lab 200-301: libreng download
 
-**Pinakabagong version: 2.20.1** (November 21, 2026)
+**Pinakabagong version: 2.22.0** (November 22, 2026)
 
 ### 👉 Isang link para sa lahat: **https://cdelimajr.github.io/ccna-lab/** (Windows, Android at browser version, may QR para sa phone)
 
@@ -36,31 +36,37 @@ Hiwalay ang accounts at progress ng Lite/Offline sa Full app. Para ilipat sila (
 
 Idinadagdag ang mga bagong account; kapag pareho ang username, pinagsasama ang progress at walang nawawala.
 
-## Bago sa 2.20.1
+## Bago sa 2.22.0
 
-- Home: bagong "Ituloy kung saan ka huminto" (exam na hindi tapos, huling lab at lesson) at araw-araw na review ng 10 tanong mula sa Mga mali ko
-- Lab sa phone: may Mga task button sa itaas ng terminal; mas malinis ang sidebar (Home at Lab Simulator sa itaas, wala nang dobleng link)
-- Sa phone, naka-off na ang + / − zoom buttons (may pinch zoom; puwedeng i-on sa Settings); ang tour na hindi natapos ay hindi na lalabas sa bawat page pagkalipas ng isang araw
-- Settings: "Lipat sa Admin" kung napili ang Mag-aaral nang hindi sinasadya (kapag wala pang Admin sa device)
-- Network Designer: ang End devices, Switches, Routers, AI Chat, Auto-design, Health, Missions at Mga design ay bumubukas na bilang tamang laki na window sa ibabaw ng diagram (hindi na natutulak pababa); sa phone, bottom sheet
-- Iisang installer at Android app para sa lahat: sa unang bukas, piliin ang Mag-aaral o Trainor/Admin
-- Bagong Settings page na naka-grupo: itsura at tunog, plan, PIN, seguridad ng login, para sa Admin/Trainor, at update. Ang Aking Profile ay para sa progress mo
-- Pagkatapos ng quiz at exam: Bagong quiz o Bagong set ng exam na iba ang mga tanong (3,200+ tanong sa bank, kasama ang 2,600+ bagong tanong sa lahat ng 6 na domain, inuuna ang hindi pa nakikita, at walang katapusang bagong-gawang tanong sa subnetting, IPv6, ACL at routing). Puwede ring palitan ang sagot o ulitin ang mga mali
-- 3 bagong lesson para sa CCNA v1.1: Virtualization (VM, container, VRF), AI at Machine Learning sa network, at Ansible at Terraform
+- Bagong Auto-design wizard sa Network Designer: magtatanong ito ng mga department at ilang device bawat isa, sino ang puwedeng mag-access kanino (hal. IT → Sales oo, IT → HR hindi), at sino ang may Internet. Pipili ito ng device, magmumungkahi ng idadagdag (Idagdag o Huwag), iko-configure ang VLAN, DHCP, ACL at NAT, at susubukan kung tugma sa sagot mo
+- Designer: bumubukas ang bawat dropdown sa ilalim ng sarili nitong tab at kusang sumasara kapag nag-click sa workspace
+- Designer: Copy, Cut at Paste ng device (Ctrl+C, Ctrl+X, Ctrl+V, o right-click), kasama ang cable sa pagitan nila, pati sa ibang design
+- Designer: bagong File tab: I-save bilang file (Ctrl+S), Buksan ang file (Ctrl+O), PNG, Print/PDF, draw.io, GNS3, configs, bill of materials, IP plan, at listahan ng naka-save na design
+- Designer: malinaw na ang text sa PNG (print preview at screenshot) at mas mataas ang resolution
+- Designer: kusang lumalaki at lumiliit ang workspace ayon sa laki ng design mo
+- Designer: inalis ang AI Chat, screenshot, Plan, Find at Help button para mas malinis ang toolbar
+- Walang limit na ang Lab Simulator (lahat ng level), Lab Challenges at Missions sa lahat ng plan, pati Free
+- Kasama rin ang 2.21: Bagong pangalan at itsura: CDJ NetLab (CCNA Tutorials & Practice Labs), bagong icon at logo, at bagong kulay: Midnight Navy (dark) at Cloud White (light). Nandiyan pa rin ang Warm
+- Klase (auto-connect): gagawa ang Admin ng klase at may class code at QR. Isang beses lang ilalagay ng Trainor at Trainee ang code; kusa nang makikita ang progress, ang approval at kung sinong Trainor ang may hawak
+- Online na bayad sa PayMongo (GCash, Maya, QR Ph, card): kusang mag-a-activate ang plan pagkabayad (kapag na-set up na ng may-ari)
+- Nananatili ang sign-up code, Login code, at GCash/Maya QR bilang offline na paraan
 
 ---
 
-**English:** Free CCNA 200-301 trainer. The download above is the one installer for everyone (always version 2.20.1 or newer); on the first open pick learner or Trainor/Admin. Extract the zip, run Setup.exe, and choose More info → Run anyway if Windows SmartScreen asks. If Smart App Control blocks it, save CCNA-Lab-200-301.html and open it in Edge or Chrome instead: same app, no install. Coming from Lite or Offline? In the old app open Admin → Backup and restore → Save as file, then in the Full app open Admin → Backup and restore → Open file… → Restore.
+**English:** Free CCNA 200-301 trainer. The download above is the one installer for everyone (always version 2.22.0 or newer); on the first open pick learner or Trainor/Admin. Extract the zip, run Setup.exe, and choose More info → Run anyway if Windows SmartScreen asks. If Smart App Control blocks it, save CCNA-Lab-200-301.html and open it in Edge or Chrome instead: same app, no install. Coming from Lite or Offline? In the old app open Admin → Backup and restore → Save as file, then in the Full app open Admin → Backup and restore → Open file… → Restore.
 
-- Home: a new "Pick up where you left off" (an unfinished exam, your last lab and lesson) and a daily review of 10 questions from My mistakes
-- Labs on a phone: a Tasks button above the terminal; a cleaner sidebar (Home and Lab Simulator on top, no double links)
-- On phones the + / − zoom buttons are off by default (pinch zoom works; turn them on in Settings); an unfinished tour stops showing on every page after a day
-- Settings: "Move to Admin" if Learner was picked by mistake (when the device has no Admin yet)
-- Network Designer: End devices, Switches, Routers, AI Chat, Auto-design, Health, Missions and Designs now open as right-sized windows over the diagram (it no longer gets pushed down); on phones, a bottom sheet
-- One installer and one Android app for everyone: on the first open, pick Learner or Trainor/Admin
-- A new Settings page in groups: look and sound, plan, PIN, sign-in security, Admin/Trainor tools, and updates. My Profile is for your progress
-- After a quiz or exam: a New quiz or a New exam set with different questions (3,200+ questions in the bank, including 2,600+ new questions across all 6 domains, unseen first, plus endless freshly made subnetting, IPv6, ACL and routing questions). You can also change an answer or retry the wrong ones
-- 3 new lessons for CCNA v1.1: Virtualization (VMs, containers, VRFs), AI and Machine Learning in networking, and Ansible and Terraform
+- New Auto-design wizard in the Network Designer: it asks for the departments and how many devices each, who may reach whom (e.g. IT → Sales yes, IT → HR no), and who gets the Internet. It picks the devices, suggests what to add (Add or Skip), configures VLANs, DHCP, ACLs and NAT, and tests that the result matches your answers
+- Designer: every dropdown opens under its own tab and folds back when you click the workspace
+- Designer: Copy, Cut and Paste devices (Ctrl+C, Ctrl+X, Ctrl+V, or right-click), with the cables between them, also into another design
+- Designer: a new File tab: Save as a file (Ctrl+S), Open a file (Ctrl+O), PNG, Print/PDF, draw.io, GNS3, configs, bill of materials, IP plan, and a list of saved designs
+- Designer: text in PNG images (print preview and screenshot) is sharp now, at a higher resolution
+- Designer: the workspace grows and shrinks with the size of your design
+- Designer: removed the AI Chat, screenshot, Plan, Find and Help buttons for a cleaner toolbar
+- Lab Simulator (every level), Lab Challenges and Missions are unlimited on every plan, Free included
+- Also in this release (from 2.21): New name and look: CDJ NetLab (CCNA Tutorials & Practice Labs), a new icon and logo, and new colors: Midnight Navy (dark) and Cloud White (light). Warm is still there
+- Class (auto-connect): the Admin makes a class with a class code and QR. Trainors and Trainees enter the code once; progress, approval and who their Trainor is then update by themselves
+- Online payment with PayMongo (GCash, Maya, QR Ph, card): the plan turns on by itself after paying (once the owner sets it up)
+- The sign-up code, sign-in code and GCash/Maya QR stay as the offline ways
 
 Gawa ni / Created by: **CODJ**
 
