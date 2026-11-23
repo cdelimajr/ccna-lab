@@ -1,21 +1,19 @@
 {
- "version": "2.23.1",
- "date": "2026-11-22",
+ "version": "2.24.0",
+ "date": "2026-11-23",
  "file": "CCNA-Lab-200-301.html",
  "notes": {
   "fil": [
-   "Auto-design (TP-Link router bawat department): nasa sariling kwarto na ang TP-Link ng bawat department, Wi-Fi ang lahat ng laptop at phone, at cable lang ang ISP → main router → switch → mga TP-Link",
-   "Designer: File muna sa Panels at listahan na ito; mas maninipis ang bar; fit-to-screen na lang sa ibaba; sa full screen, nakatago ang header",
-   "Bagong plans: Free 2, Essentials 20, Pro 100, at Premium lahat ng labs, challenges at missions; bagong presyo",
-   "Hindi na natatakpan ang button ng update pop-up"
+   "Designer: tuloy-tuloy na pag-cable. Piliin ang switch (⊕ o right-click → Ikabit ang cable), tapos i-click o i-tap isa-isa ang mga PC; hindi na kailangang piliin ulit ang switch. Kapag PC ang inuna mo, ang switch na ang magiging source. Tapos, Esc, right-click o click sa bakante para tumigil",
+   "Designer: sabay-sabay na cable. I-drag sa bakante para piliin ang maraming PC, tapos ⊕ o right-click sa switch → \"Ikabit dito ang mga napili\"; isang Undo lang para bawiin lahat",
+   "May bar sa itaas (sa phone, sa ibaba) na nagpapakita ng source, ilan na ang naikabit at ilang port pa ang bakante, at may guhit na sumusunod sa mouse papunta sa susunod na device"
   ],
   "en": [
-   "Auto-design (a TP-Link router per department): each department's TP-Link sits in its own room, every laptop and phone uses Wi-Fi, and cables run only ISP → main router → switch → TP-Links",
-   "Designer: File comes first in Panels and is a list; slimmer bars; only fit-to-screen on the canvas; the header hides in full screen",
-   "New plans: Free 2, Essentials 20, Pro 100 and Premium all labs, challenges and missions; new prices",
-   "The update pop-up's buttons are never hidden"
+   "Designer: continuous cabling. Pick the switch (⊕ or right-click → Connect a cable), then click or tap the PCs one after another; no need to pick the switch again. If you start from a PC, the switch becomes the source. Done, Esc, right-click or a click on empty space stops it",
+   "Designer: cable many at once. Drag on empty space to select many PCs, then ⊕ or right-click a switch → \"Cable the selected here\"; one Undo takes them all back",
+   "A bar on top (at the bottom on phones) shows the source, how many cables are done and how many ports are free, and a line follows the mouse to the next device"
   ]
  },
- "sig": "FflF8CC41oBr_m_lo7qaa7YBQ_cspB29VuL1cEd9VVsgh_Uc9_EAlTuyJDE2ZSHtXa_5FwFGUaBWn463-cUYCg",
- "size": 3081065
+ "sig": "oJ7WKtiHwDCfFq5gWZApp_LLY23Iuwf4T7Kh9DcKZk3TUJBPRT__D7VBS5bLlaE7706e64v0Z1E-6gF9-3hTAg",
+ "size": 3096730
 }

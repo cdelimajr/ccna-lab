@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>window.APP_VERSION="2.23.1";/*CCNA_APP_VERSION="2.23.1"*/
+<script>window.APP_VERSION="2.24.0";/*CCNA_APP_VERSION="2.24.0"*/
 (function(){try{if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent))return;var v=localStorage.getItem('ccna.upd.v');if(!v)return;
 var c=function(a,b){a=a.split('.');b=b.split('.');for(var i=0;i<3;i++){var d=(+a[i]||0)-(+b[i]||0);if(d)return d;}return 0;};var d=c(v,window.APP_VERSION);
 if(d<0){localStorage.removeItem('ccna.upd.html');localStorage.removeItem('ccna.upd.v');return;}if(d===0)return;
@@ -11,7 +11,7 @@ var h=localStorage.getItem('ccna.upd.html');if(!h||h.indexOf('CCNA_APP_VERSION="
 document.write(h.replace(/^\s*<!doctype html>/i,'')+'<plaintext style="display:none">');}catch(e){}})();</script>
 <title>CDJ NetLab</title>
 <meta name="description" content="CDJ NetLab: CCNA Tutorials &amp; Practice Labs. Interactive CCNA 200-301 trainer with an IOS CLI simulator, lessons, labs, and a practice exam.">
-<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAWfmNhQlgAABZ+anVtYgAAAB5qdW1kYzJwYQARABCAAACqADibcQNjMnBhAAAAFlhqdW1iAAAAR2p1bWRjMm1hABEAEIAAAKoAOJtxA3VybjpjMnBhOjY2OTIwMjAxLTUwYzItNGViOC1iYTQ1LTQ1ODJiOTU3NzUwNwAAAAOTanVtYgAAAClqdW1kYzJhcwARABCAAACqADibcQNjMnBhLmFzc2VydGlvbnMAAAAAuGp1bWIAAABEanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5pbmdyZWRpZW50LnYzAAAAABhjMnNoZWfsgGkTbyMOJAOXz97wlgAAAGxjYm9yo2lkYzpmb3JtYXRpaW1hZ2UvcG5namluc3RhbmNlSUR4LHhtcDppaWQ6YjA4MGRhNGEtMTI4OC00OGIxLTgwMzYtYzg4Y2ZlMmNmY2Q0bHJlbGF0aW9uc2hpcGhwYXJlbnRPZgAAAeJqdW1iAAAAQWp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuYWN0aW9ucy52MgAAAAAYYzJzaG3VXQjoS1aOJm+BJezDvtQAAAGZY2JvcqJnYWN0aW9uc4KiZmFjdGlvbmtjMnBhLm9wZW5lZGpwYXJhbWV0ZXJzoWtpbmdyZWRpZW50c4GiY3VybHgtc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5pbmdyZWRpZW50LnYzZGhhc2hYINflKDFnZMXFKclcJWdHZVAQx5YoSrOdcxzzpEy3h1ZapGZhY3Rpb254HWNvbS5hbnRocm9waWMuY2xhdWRlLnByb3ZpZGVkanBhcmFtZXRlcnOheB9jb20uYW50aHJvcGljLm9yaWdpbi1jb25maWRlbmNlZ3Vua25vd25rZGVzY3JpcHRpb254ZkNsYXVkZSBwcm92aWRlZCB0aGlzIGZpbGUgYXQgdGhlIHJlcXVlc3Qgb2YgYSB1c2VyIGFuZCBtYXkgaGF2ZSBjcmVhdGVkIG9yIG1vZGlmaWVkIHRoZSBmaWxlIGNvbnRlbnRzLm1zb2Z0d2FyZUFnZW50oWRuYW1lZkNsYXVkZXJhbGxBY3Rpb25zSW5jbHVkZWT1AAAAyGp1bWIAAABAanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5oYXNoLmRhdGEAAAAAGGMyc2jBK16JeZpnqruENSYk+ZDJAAAAgGNib3KlY2FsZ2ZzaGEyNTZjcGFkTQAAAAAAAAAAAAAAAABkaGFzaFggcq2Dr2YnjZB8UdmsoS32O6vLo9u2UMhd2jIAm//0LN9kbmFtZW5qdW1iZiBtYW5pZmVzdGpleGNsdXNpb25zgaJlc3RhcnQYIWZsZW5ndGgZFooAAAI+anVtYgAAACdqdW1kYzJjbAARABCAAACqADibcQNjMnBhLmNsYWltLnYyAAAAAg9jYm9ypWNhbGdmc2hhMjU2aXNpZ25hdHVyZXhNc2VsZiNqdW1iZj0vYzJwYS91cm46YzJwYTo2NjkyMDIwMS01MGMyLTRlYjgtYmE0NS00NTgyYjk1Nzc1MDcvYzJwYS5zaWduYXR1cmVqaW5zdGFuY2VJRHgseG1wOmlpZDplMTljMDE5Yy03OTg4LTRkOTktYTk1ZC1hNDIyNmQ0ZDg5MWFyY3JlYXRlZF9hc3NlcnRpb25zg6JjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgg1+UoMWdkxcUpyVwlZ0dlUBDHlihKs51zHPOkTLeHVlqiY3VybHgqc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5hY3Rpb25zLnYyZGhhc2hYIA2iACQIj+jWY8hc3Y/abUTGcVqkKxP8a/MDGbLlDOuJomN1cmx4KXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaGFzaC5kYXRhZGhhc2hYILtBKMHYRpksK4Krf3m2Ygd904uxy2K5+07ZFtprsMtSdGNsYWltX2dlbmVyYXRvcl9pbmZvo2RuYW1lb0FudGhyb3BpYyBGaWxlc2d2ZXJzaW9uZTEuMC4wa3NwZWNWZXJzaW9uZTIuNC4wAAAQOGp1bWIAAAAoanVtZGMyY3MAEQAQgAAAqgA4m3EDYzJwYS5zaWduYXR1cmUAAAAQCGNib3LShFkCEqIBJhghWQIKMIICBjCCAY2gAwIBAgIUQOWgCu7COdC+uIP6BkIFPWdVEwAwCgYIKoZIzj0EAwMwSTEXMBUGA1UEChMOQW50aHJvcGljLCBQQkMxLjAsBgNVBAMTJUFudGhyb3BpYyBDb250ZW50IENyZWRlbnRpYWxzIFJvb3QgQ0EwHhcNMjYwODA3MTg0MzU2WhcNMjgwODA2MTk0MzU2WjBEMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEpMCcGA1UEAxMgQW50aHJvcGljIENsYXVkZSBDb250ZW50IFNpZ25pbmcwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAASYegpry1AYBRTVNL1CpTlbROnY3dey+UrsF9C3phYrATN3ZHf93Mo8RQN0KOUuOn19P4oWNFWe5n2/She9N7eTo1gwVjAOBgNVHQ8BAf8EBAMCB4AwFQYDVR0lBA4wDAYKKwYBBAGD6F4CATAMBgNVHRMBAf8EAjAAMB8GA1UdIwQYMBaAFM5R4gSBTmRbI/jjxM+aPpzB11zCMAoGCCqGSM49BAMDA2cAMGQCMDFzHRSeAXrSy1WOzkbhPZ6Km2wGTmZ/2gK18k8BQGXyqz88Rdrz6CTX9flAnYNVxgIwcF9c3fVhqmJKpi+UhasNUMko69cyX6STPfta3Q8EjyzDjzoyrol46FP6VFHhvUcJoWNwYWRZDZ4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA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">
 <meta name="theme-color" content="#F8FAFC" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0B1220" media="(prefers-color-scheme: dark)">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2089,6 +2089,16 @@ body.tour-on .bot-fab, body.tour-on .zfab { visibility: hidden; }
 .dz-fsub .dz-fgrid .dz-fbtn { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 7px 10px; min-height: 0; box-shadow: none; }
 .dz-fsub .dz-fgrid .dz-fbtn:last-child { border-bottom: 0; }
 .dz-fsub .dz-fgrid .dz-fbtn span { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+/* v2.24: continuous cabling bar (the picked source stays until Done / Esc) */
+.dz-cabbar { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: 8; display: flex; align-items: center; gap: 10px; max-width: calc(100% - 20px); width: max-content; background: var(--panel); border: 1px solid var(--warn); border-radius: 12px; box-shadow: 0 10px 28px rgba(0,0,0,.2); padding: 6px 6px 6px 10px; animation: dzPop .12s ease-out; }
+.dz-cabbar[hidden] { display: none; }
+.dz-cbi { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: var(--warn-soft); }
+.dz-cbi svg { width: 22px; height: 22px; } .dz-cbi circle { fill: var(--accent); } .dz-cbi path { stroke: #fff; stroke-width: 2.2; stroke-linecap: round; fill: none; }
+.dz-cbt { display: grid; min-width: 0; line-height: 1.25; } .dz-cbt b { font-size: .84rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .dz-cbt small { font-size: .74rem; color: var(--fg-2); }
+.dz-cabbar .btn { flex: none; min-height: 34px; }
+.dz-pwire { stroke: var(--warn); opacity: .9; }
+.dz-cabbar ~ .dz-hint2 { top: 64px; }
+@media (max-width: 640px) { .dz-cabbar { top: auto; bottom: 8px; left: 64px; right: 8px; transform: none; width: auto; max-width: none; gap: 8px; padding: 5px 5px 5px 8px; } .dz-cbh { display: none; } .dz-cbt { flex: 1; } .dz-cbt small { font-size: .72rem; } }
 
 </style>
 </head>
@@ -18525,7 +18535,7 @@ interface g0/0.10
     let D = S.designs[S.designCur];
     if (!D) { const first = Object.values(S.designs)[0]; if (first) D = first; else { D = sampleDesign(); S.designs[D.id] = D; } S.designCur = D.id; save(); }
     let B = build(D);
-    let undo = null, sel = null, pending = null, placing = null, tab = 'dev', last = null, testRes = null, anim = null, dirtyT = null, matrix = null;
+    let undo = null, sel = null, pending = null, pendN = 0, pendLn = null, placing = null, tab = 'dev', last = null, testRes = null, anim = null, dirtyT = null, matrix = null;
     let sideOpen = false, panMenu = false, ctxm = null, wire = null, lastTap = null, lp = null;
     const terms = {};
     const narrow = () => innerWidth < 900;
@@ -18548,12 +18558,13 @@ interface g0/0.10
         <div class="dz-canvas"><svg class="dz-svg" role="application" aria-label="Floor plan"></svg></div>
         <aside class="dz-side" hidden aria-label="Panel"><div class="dz-sh"><span class="dz-sgrip" aria-hidden="true"></span><label class="dz-ssel"><select aria-label="Piliin ang panel"></select></label><div class="dz-wtabs" role="tablist" hidden></div><span class="dz-st"></span><span class="dz-saved" role="status" aria-live="polite"></span><button class="dz-x-btn" data-act="close" aria-label="Isara ang panel" title="Isara (Esc)">✕</button></div><div class="dz-panel"></div></aside>
         <div class="dz-ctx" hidden role="menu"></div>
+        <div class="dz-cabbar" hidden role="status" aria-live="polite"></div>
       </div>
       <div class="dz-bot"><div class="dz-pal" hidden aria-label="Devices"></div><div class="dz-tb dz-tbb" role="toolbar" aria-label="Devices"><div class="dz-cats" data-l="${TT((__EN?"Devices":'Mga device'), 'Devices')}"></div></div></div>
       <div class="dz-foot"><div class="dz-hint tiny"></div><p class="tiny muted dz-legend"><span><i class="lg ok"></i>up</span><span><i class="lg warn"></i>shutdown</span><span><i class="lg bad"></i>sira / &gt;100 m</span><span><i class="lg wifi"></i>Wi-Fi</span><span>Fiber = makapal, Serial = zig-zag</span></p></div></div>`);
     main.appendChild(page);
     const $ = s => page.querySelector(s);
-    const svg = $('.dz-svg'), canvas = $('.dz-canvas'), panel = $('.dz-panel'), drop = $('.dz-drop'), dropB = $('.dz-drop-b'), pal = $('.dz-pal'), cats = $('.dz-cats'), tools = $('.dz-tools'), hint = $('.dz-hint'), pmEl = $('.dz-pm'), side = $('.dz-side'), cm = $('.dz-ctx'), wrap = $('.dz-wrap');
+    const svg = $('.dz-svg'), canvas = $('.dz-canvas'), panel = $('.dz-panel'), drop = $('.dz-drop'), dropB = $('.dz-drop-b'), pal = $('.dz-pal'), cats = $('.dz-cats'), tools = $('.dz-tools'), hint = $('.dz-hint'), cabbar = $('.dz-cabbar'), pmEl = $('.dz-pm'), side = $('.dz-side'), cm = $('.dz-ctx'), wrap = $('.dz-wrap');
     let openCat = null, full = false, palBrand = '';
     const GIC = { end: 'pc', sw: 'switch', rt: 'router', wl: 'ap', ot: 'note' };
 
@@ -18710,9 +18721,14 @@ interface g0/0.10
       { const zp = page.querySelector('.dz-zpct'); if (zp) { zp.textContent = z + '%'; zp.title = TT(`Zoom: ${z}% · i-click para 100%`, `Zoom: ${z}% · click for 100%`); } }
       const touch = matchMedia('(hover: none)').matches;
       hint.textContent = placing ? TT(`${touch ? (__EN?"Tap":'I-tap') : (__EN?"Click":'I-click')} ang floor plan: ${K[placing].n} ang ilalagay sa bawat ${touch ? 'tap' : 'click'}. ${touch ? 'Buksan ulit ang listahan at pindutin ang device' : 'Esc o right-click'} para tumigil.`, `${touch ? 'Tap' : 'Click'} the floor plan: every ${touch ? 'tap' : 'click'} adds a ${K[placing].n}. ${touch ? 'Open the list again and tap the device' : 'Esc or right-click'} to stop.`)
-        : pending ? (__EN?`${L(pending)}: ${touch ? (__EN?"tap":'i-tap') : (__EN?"click":'i-click')} the device to connect the cable to. Esc to cancel.`:`${L(pending)}: ${touch ? (__EN?"tap":'i-tap') : (__EN?"click":'i-click')} ang device na kakabitan ng cable. Esc para kanselahin.`)
+        : pending ? TT(`${L(pending)}: ${touch ? (__EN?"tap":'i-tap') : (__EN?"click":'i-click')} isa-isa ang mga device na kakabitan ng cable. Hindi na kailangang piliin ulit ang ${L(pending)}. ${touch ? 'Tapos' : 'Esc, Tapos o right-click'} para tumigil.`, `${L(pending)}: ${touch ? 'tap' : 'click'} the devices to cable, one after another. No need to pick ${L(pending)} again. ${touch ? 'Done' : 'Esc, Done or right-click'} to stop.`)
           : touch ? (__EN?"Tap: select · Double-tap: config · Long-press: options · Drag ⊕ to another device: cable":'Tap: piliin · Double-tap: config · Pindutin nang matagal: options · I-drag ang ⊕ sa ibang device: cable')
             : TT('Click: piliin · I-drag sa bakante: piliin ang marami · Right-drag: igalaw ang view · Wheel: zoom · Double-click: config · Right-click: options · ⊕: cable · Ctrl+C / Ctrl+V: kopya / paste · Delete: burahin', 'Click: select · Drag on empty space: select many · Right-drag: move the view · Wheel: zoom · Double-click: config · Right-click: options · ⊕: cable · Ctrl+C / Ctrl+V: copy / paste · Delete: delete');
+      if (pending && D.devs[pending]) {
+        const f = freeN(pending);
+        cabbar.innerHTML = `<span class="dz-cbi" aria-hidden="true"><svg viewBox="-12 -12 24 24"><circle r="8.5"/><path d="M-4 0h8M0 -4v8"/></svg></span><span class="dz-cbt"><b>${TT('Cable mula sa', 'Cabling from')} ${esc(L(pending))}</b><small>${pendN ? TT(`${pendN} naikabit`, `${pendN} connected`) + ' · ' : ''}${TT(`${f} port na bakante`, `${f} free port${f === 1 ? '' : 's'}`)}<span class="dz-cbh"> · ${touch ? TT('i-tap ang susunod na device', 'tap the next device') : TT('i-click ang susunod na device', 'click the next device')}</span></small></span><button type="button" class="btn sm primary" data-act="cabdone">${TT('Tapos', 'Done')}</button>`;
+        cabbar.hidden = false;
+      } else if (!cabbar.hidden) { cabbar.hidden = true; cabbar.innerHTML = ''; }
       const fsb = page.querySelector('[data-act=fs]'); fsb.innerHTML = full ? '<svg class="fsi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>' : '<svg class="fsi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'; fsb.setAttribute('aria-label', full ? (__EN ? 'Exit full screen' : 'Lumabas sa full screen') : 'Full screen'); fsb.title = full ? (__EN ? 'Exit full screen (Esc)' : (__EN?"Exit full screen (Esc)":'Lumabas sa full screen (Esc)')) : (__EN ? 'Open the designer in full screen' : 'Buksan ang designer sa full screen'); fsb.setAttribute('aria-pressed', full);
     }
     const zMin = () => { const P = plan(); return P.inf ? 0.02 : P.w > 2500 || P.h > 2500 ? 0.04 : 0.25; };
@@ -19063,7 +19079,8 @@ interface g0/0.10
       ghostP = { k: placing, x: sn.x, y: sn.y }; guides = sn.gx != null || sn.gy != null ? { gx: sn.gx, gy: sn.gy, pt: { x: sn.x, y: sn.y }, skip: [] } : null;
       if (!hoverRaf) hoverRaf = requestAnimationFrame(() => { hoverRaf = null; drawOver(); });
     }
-    svg.addEventListener('pointerleave', () => { if (ghostP || (guides && !drag)) { ghostP = null; if (!drag) guides = null; drawOver(); } });
+    cabbar.addEventListener('click', e => { if (e.target.closest('[data-act=cabdone]')) endCable(); });
+    svg.addEventListener('pointerleave', () => { if (pendLn) clearPendLn(); if (ghostP || (guides && !drag)) { ghostP = null; if (!drag) guides = null; drawOver(); } });
     function endUp(dv, p) { const d = B.net.devs[dv]; if (!d) return true; const x = d.ifs[p]; return !!x && !x.shutdown && !x.errdis; }
     function devStatus(d) {
       const k = K[d.k];
@@ -19102,6 +19119,7 @@ interface g0/0.10
         const p = toPlan(e); band = { x0: p.x, y0: p.y, cx: e.clientX, cy: e.clientY, moved: false, pid: e.pointerId, el: null, add: e.shiftKey || e.ctrlKey || e.metaKey };
         try { svg.setPointerCapture(e.pointerId); } catch (er) { } return;
       }
+      if (ph && !pending && canBulk(ph.dataset.ph)) { e.preventDefault(); e.stopPropagation(); suppress = performance.now() + 350; bulkCable(ph.dataset.ph); return; }
       if (ph && !pending) {
         const d = D.devs[ph.dataset.ph];
         wire = { from: d.id, x0: e.clientX, y0: e.clientY, moved: false, pid: e.pointerId, el: null, tgt: null };
@@ -19136,6 +19154,13 @@ interface g0/0.10
         return;
       }
       if (lp && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 8) clearLp();
+      if (pending && !wire && !drag && e.pointerType === 'mouse' && D.devs[pending]) {
+        const A = D.devs[pending], p = toPlan(e), t = devAt(e.clientX, e.clientY), tg = t && t !== pending && !K[D.devs[t].k].note ? t : null;
+        if (!pendLn || !pendLn.isConnected) { pendLn = document.createElementNS('http://www.w3.org/2000/svg', 'line'); pendLn.setAttribute('class', 'dz-wire dz-pwire'); svg.insertBefore(pendLn, svg.querySelector('.dz-dev')); }
+        svg.querySelectorAll('.dz-dev.tgt').forEach(x => { if (x.dataset.dev !== tg) x.classList.remove('tgt'); }); if (tg) { const g = svg.querySelector(`[data-dev="${tg}"]`); if (g) g.classList.add('tgt'); }
+        const E = tg ? D.devs[tg] : p; pendLn.setAttribute('x1', A.x); pendLn.setAttribute('y1', A.y); pendLn.setAttribute('x2', E.x); pendLn.setAttribute('y2', E.y);
+        return;
+      }
       if (wire && e.pointerId === wire.pid) {
         if (!wire.moved && Math.hypot(e.clientX - wire.x0, e.clientY - wire.y0) < 5) return;
         wire.moved = true; const A = D.devs[wire.from], p = toPlan(e);
@@ -19180,14 +19205,14 @@ interface g0/0.10
         if (!b.add) msel = new Set(); hit.forEach(id => msel.add(id));
         if (msel.size === 1) { sel = { t: 'dev', id: [...msel][0] }; msel.clear(); } else sel = null;
         drawCanvas(); drawBar(); if (sideOpen && tab === 'dev') drawSide();
-        if (msel.size > 1) toast(TT(`${msel.size} device ang napili. I-drag para ilipat lahat; Delete para burahin.`, `${msel.size} devices selected. Drag to move them all; Delete to remove.`));
+        if (msel.size > 1) toast(TT(`${msel.size} device ang napili. I-drag para ilipat lahat; Delete para burahin; ⊕ o right-click sa switch para i-cable lahat doon.`, `${msel.size} devices selected. Drag to move them all; Delete to remove; ⊕ or right-click a switch to cable them all to it.`));
         return;
       }
       if (wire) {
         const w = wire; wire = null; suppress = performance.now() + 350;
         if (w.el) w.el.remove(); svg.querySelectorAll('.dz-dev.tgt').forEach(x => x.classList.remove('tgt'));
-        if (w.moved) { if (w.tgt) connect(w.from, w.tgt); else drawCanvas(); }
-        else { pending = w.from; sel = { t: 'dev', id: w.from }; drawTools(); drawCanvas(); }
+        if (w.moved) { if (w.tgt && connect(w.from, w.tgt)) cableNext(w.from, w.tgt); else drawCanvas(); }
+        else startCable(w.from);
         return;
       }
       if (!drag) return; const dd = drag; drag = null; if (guides) { guides = null; drawOver(); }
@@ -19203,15 +19228,15 @@ interface g0/0.10
       const dv = e.target.closest('[data-dev]'), lk = e.target.closest('[data-link]');
       if (placing) { const p = toPlan(e); place(placing, p.x, p.y); return; }
       if (dv) { tapOn({ t: 'dev', id: dv.dataset.dev }); return; }
-      if (pending) { pending = null; drawTools(); drawCanvas(); return; }
+      if (pending) { endCable(); return; }
       if (lk) { tapOn({ t: 'link', id: lk.dataset.link }); return; }
       lastTap = null; sel = null; msel.clear(); drawCanvas(); if (sideOpen && tab === 'dev') drawSide();
     });
     // single tap selects, a second tap within 380 ms opens the config panel
     function tapOn(t) {
       if (pending) {
-        if (t.t === 'dev' && t.id !== pending && !K[D.devs[t.id].k].note) { const a = pending; pending = null; connect(a, t.id); return; }
-        pending = null; drawTools(); drawCanvas(); return;
+        if (t.t === 'dev' && t.id !== pending && !K[D.devs[t.id].k].note) { const a = pending; if (connect(a, t.id)) cableNext(a, t.id); else { clearPendLn(); drawTools(); drawCanvas(); } return; }
+        endCable(); return;
       }
       if (msel.size && !(drag && drag.group)) msel.clear();
       const now = performance.now(), key = t.t + ':' + t.id;
@@ -19227,9 +19252,11 @@ interface g0/0.10
       openCtxAt(c);
     });
     function openCtxAt(c) {
+      if (pending) { endCable(); return; }
       if (placing) { placing = null; placedN = 0; drawPal(); drawTools(); return; }
       if (!c.dv && !c.lk) { closeCtx(); if (getClip()) { const at = toPlan({ clientX: c.x, clientY: c.y }); openCtx({ t: 'paste', at }, c.x, c.y); } return; }
       const t = c.dv ? { t: 'dev', id: c.dv } : { t: 'link', id: c.lk };
+      if (c.dv && canBulk(c.dv)) { t.bulk = bulkIds(c.dv).length; sel = t; pending = null; drawCanvas(); openCtx(t, c.x, c.y); return; }
       sel = t; msel.clear(); pending = null; drawCanvas(); if (sideOpen && tab === 'dev') drawSide(); openCtx(t, c.x, c.y);
     }
 
@@ -19239,6 +19266,7 @@ interface g0/0.10
       if (t.t === 'dev') {
         const d = D.devs[t.id]; if (!d) return; const k = K[d.k];
         items = [['cfg', '⚙', k.shape ? TT('I-edit ang shape', 'Edit shape') : k.note ? (__EN?"Edit note":'I-edit ang note') : (__EN?"Configure":'I-configure'), 'Double-click']];
+        if (t.bulk) items.push(['cabsel', '⇶', TT(`Ikabit dito ang ${t.bulk} napili`, `Cable the ${t.bulk} selected here`), '']);
         if (!k.note) items.push(['cab', '⊕', (__EN?"Connect a cable…":'Ikabit ang cable…'), '']);
         if (k.cli || k.host) items.push(['cli', '>_', k.host ? TT('Buksan ang Command Prompt', 'Open Command Prompt') : TT('Buksan ang CLI', 'Open the CLI'), '']);
         if (k.host && bk(d.k) !== 'lb') items.push(['test', '▶', (__EN?"Test (ping) from here":'Subukan (ping) mula dito'), '']);
@@ -19272,7 +19300,8 @@ interface g0/0.10
       const b = e.target.closest('[data-c]'); if (!b || !ctxm) return; const t = ctxm, a = b.dataset.c; closeCtx();
       if (a === 'cfg') { sel = t; openSide('dev', 'cfg'); }
       else if (a === 'cli') { sel = t; openSide('dev', 'cli'); }
-      else if (a === 'cab') { pending = t.id; sel = t; drawTools(); drawCanvas(); }
+      else if (a === 'cab') { msel.clear(); startCable(t.id); }
+      else if (a === 'cabsel') bulkCable(t.id);
       else if (a === 'test') { sel = t; testRes = null; openSide('dev', 'test'); }
       else if (a === 'dup') dupDev(t.id);
       else if (a === 'copy' || a === 'cut') { if (!msel.has(t.id)) { msel.clear(); sel = t; } copySel(a === 'cut'); }
@@ -19363,18 +19392,54 @@ interface g0/0.10
       l.t = t; l.ai = pa.p; l.bi = pb.p; rebuild(); persist(); drawAll(); toast((__EN?`Changed to ${CAB[t]}: ${sh(l.ai)} ↔ ${sh(l.bi)}.`:`Pinalitan ng ${CAB[t]}: ${sh(l.ai)} ↔ ${sh(l.bi)}.`));
     }
     // cable type is picked automatically: copper up to 100 m, fiber when longer, serial for router WAN ports
-    function connect(a, b, t) {
-      if (a === b) return;
-      if (D.links.some(l => (l.a === a && l.b === b) || (l.a === b && l.b === a))) { toast((__EN?"These two are already connected by a cable.":'May cable na sa pagitan ng dalawang ito.')); SND('err'); drawCanvas(); return; }
+    // picks the cable type and ports for a → b and adds the cable to D (no redraw); { l } or { err }
+    function mkLink(a, b, t) {
+      if (D.links.some(l => (l.a === a && l.b === b) || (l.a === b && l.b === a))) return { err: (__EN?"These two are already connected by a cable.":'May cable na sa pagitan ng dalawang ito.'), dup: 1 };
       const A = D.devs[a], Bd = D.devs[b]; const len = Math.hypot(A.x - Bd.x, A.y - Bd.y) / U;
       const far = len > 100 || !linkInfo(D, { a, b, t: 'copper' }).ok; const order = t ? [t] : far ? ['fiber', 'serial', 'copper'] : ['copper', 'fiber', 'serial'];
       let firstErr = null, pa, pb, ty;
       for (const c of order) { pa = pickPort(D, a, c, Bd.k); pb = pickPort(D, b, c, A.k); if (!pa.err && !pb.err) { ty = c; break; } if (!firstErr) firstErr = pa.err || pb.err; }
-      if (!ty) { toast(firstErr); SND('err'); drawCanvas(); return; }
-      const l = { id: uid(), a, ai: pa.p, b, bi: pb.p, t: ty }; D.links.push(l);
+      if (!ty) return { err: firstErr };
+      const l = { id: uid(), a, ai: pa.p, b, bi: pb.p, t: ty }; D.links.push(l); return { l };
+    }
+    function connect(a, b, t) {
+      if (a === b) return;
+      const r = mkLink(a, b, t);
+      if (r.err) { toast(r.err); SND('err'); drawCanvas(); return false; }
+      const l = r.l, ty = l.t, pa = { p: l.ai }, pb = { p: l.bi };
       const i = linkInfo(D, l); rebuild(); persist(); sel = { t: 'link', id: l.id }; drawAll();
       SND(i.ok ? 'link' : 'err');
       toast(i.ok ? `${CAB[ty]}: ${L(a)} ${sh(pa.p)} ↔ ${L(b)} ${sh(pb.p)} (${fmtLen(i)})` : (__EN?`Connected, but ${fmtLen(i)}: copper over 100 m, no link! Right-click the cable → Fiber.`:`Naikabit pero ${fmtLen(i)}: lampas 100 m ang copper, walang link! Right-click ang cable → Fiber.`));
+      return true;
+    }
+    // v2.24: continuous cabling. The source stays picked after each cable, so a switch takes PC after PC
+    // without picking the switch again. Esc, Tapos, right-click, a tap on empty space or on the source ends it.
+    const hasFree = id => !!D.devs[id] && !K[D.devs[id].k].note && ['copper', 'fiber', 'serial'].some(c => !pickPort(D, id, c).err);
+    const freeN = id => { const d = D.devs[id]; if (!d) return 0; const k = K[d.k], u = usedPorts(D, id); if (k.note) return 0; if (k.host) return k.wifi === 2 || u.has('eth0') ? 0 : 1; if (k.soho) return 5 - u.size; return portList(d).filter(p => !u.has(p)).length; };
+    function startCable(id) { if (!D.devs[id] || K[D.devs[id].k].note) return; pending = id; pendN = 0; sel = { t: 'dev', id }; clearPendLn(); drawTools(); drawCanvas(); }
+    function endCable(quiet) { const was = pending, n = pendN; pending = null; pendN = 0; clearPendLn(); drawTools(); drawCanvas(); if (!quiet && was && n > 1) toast(TT(`Tapos: ${n} cable ang naikabit sa ${L(was)}.`, `Done: ${n} cables connected to ${L(was)}.`)); }
+    function clearPendLn() { if (pendLn) { pendLn.remove(); pendLn = null; } svg.querySelectorAll('.dz-dev.tgt').forEach(x => x.classList.remove('tgt')); }
+    // after a cable a → b: keep a while it has a free port; when a is full (a PC) and b is a switch or router, b takes over
+    // v2.24: cable every selected device to one switch or router in one go (one undo step)
+    const bulkIds = tg => [...msel].filter(id => id !== tg && D.devs[id] && !K[D.devs[id].k].note && !K[D.devs[id].k].shape);
+    const canBulk = tg => msel.size > 1 && D.devs[tg] && !msel.has(tg) && !K[D.devs[tg].k].host && !K[D.devs[tg].k].note && !K[D.devs[tg].k].shape && bulkIds(tg).length > 0;
+    function bulkCable(tg) {
+      const T = D.devs[tg], ids = bulkIds(tg).sort((x, y) => Math.hypot(D.devs[x].x - T.x, D.devs[x].y - T.y) - Math.hypot(D.devs[y].x - T.x, D.devs[y].y - T.y));
+      let ok = 0, had = 0, far = 0; const fail = [];
+      for (const id of ids) { const r = mkLink(tg, id); if (r.l) { ok++; if (!linkInfo(D, r.l).ok) far++; } else if (r.dup) had++; else fail.push(L(id)); }
+      pending = null; pendN = 0; clearPendLn(); msel.clear(); sel = { t: 'dev', id: tg };
+      if (ok) { rebuild(); persist(); } drawAll(); SND(ok && !fail.length ? 'link' : 'err');
+      const parts = [TT(`${ok} cable ang naikabit sa ${L(tg)}.`, `${ok} cable${ok === 1 ? '' : 's'} connected to ${L(tg)}.`)];
+      if (had) parts.push(TT(`${had} ang may cable na rito.`, `${had} already had one.`));
+      if (fail.length) parts.push(TT(`Hindi naikabit (puno ang port o may cable na): ${fail.slice(0, 6).join(', ')}${fail.length > 6 ? '…' : ''}.`, `Not connected (no free port or already cabled): ${fail.slice(0, 6).join(', ')}${fail.length > 6 ? '…' : ''}.`));
+      if (far) parts.push(TT(`${far} ang lampas 100 m kaya walang link: ilapit ang switch o maglagay ng switch sa gitna.`, `${far} run over 100 m, so no link: move the switch closer or add a switch in between.`));
+      toast(parts.join(' '));
+    }
+    function cableNext(a, b) {
+      if (hasFree(a)) { pending = a; pendN++; }
+      else if (D.devs[b] && !K[D.devs[b].k].host && hasFree(b)) { pending = b; pendN = 1; sel = { t: 'dev', id: b }; }
+      else { const n = pendN + 1, src = a; pending = null; pendN = 0; if (n > 1) toast(TT(`Puno na ang port ng ${L(src)}: ${n} cable ang naikabit. Tapos na ang pag-cable.`, `${L(src)} has no free port left: ${n} cables connected. Cabling ended.`)); }
+      clearPendLn(); drawTools(); drawCanvas();
     }
 
     // ---------- floating panel ----------
@@ -20664,7 +20729,7 @@ interface g0/0.10
     const onKey = e => {
       if (!page.isConnected) return;
       if (e.key === 'Escape') {
-        if (ctxm) closeCtx(); else if (panMenu) { panMenu = false; } else if (placing || pending) { placing = null; pending = null; placedN = 0; } else if (msel.size) { msel.clear(); } else if (sideOpen && !typing(e)) closeSide(); else if (full) toggleFull(false);
+        if (ctxm) closeCtx(); else if (panMenu) { panMenu = false; } else if (pending) { endCable(); return; } else if (placing) { placing = null; placedN = 0; } else if (msel.size) { msel.clear(); } else if (sideOpen && !typing(e)) closeSide(); else if (full) toggleFull(false);
         drawPal(); drawTools(); drawCanvas(); return;
       }
       if (typing(e)) return;
