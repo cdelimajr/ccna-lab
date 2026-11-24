@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>window.APP_VERSION="2.24.0";/*CCNA_APP_VERSION="2.24.0"*/
+<script>window.APP_VERSION="2.25.0";/*CCNA_APP_VERSION="2.25.0"*/
 (function(){try{if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent))return;var v=localStorage.getItem('ccna.upd.v');if(!v)return;
 var c=function(a,b){a=a.split('.');b=b.split('.');for(var i=0;i<3;i++){var d=(+a[i]||0)-(+b[i]||0);if(d)return d;}return 0;};var d=c(v,window.APP_VERSION);
 if(d<0){localStorage.removeItem('ccna.upd.html');localStorage.removeItem('ccna.upd.v');return;}if(d===0)return;
@@ -2099,6 +2099,87 @@ body.tour-on .bot-fab, body.tour-on .zfab { visibility: hidden; }
 .dz-pwire { stroke: var(--warn); opacity: .9; }
 .dz-cabbar ~ .dz-hint2 { top: 64px; }
 @media (max-width: 640px) { .dz-cabbar { top: auto; bottom: 8px; left: 64px; right: 8px; transform: none; width: auto; max-width: none; gap: 8px; padding: 5px 5px 5px 8px; } .dz-cbh { display: none; } .dz-cbt { flex: 1; } .dz-cbt small { font-size: .72rem; } }
+
+/* ---------- v2.25: device window for a PC / laptop / server, laid out like the Windows "Wi-Fi Status" / "Ethernet Status" dialog ---------- */
+.dz-w10 { display: flex; flex-direction: column; gap: 12px; font-size: .86rem; }
+.dz-wtab { display: flex; border-bottom: 1px solid var(--line-2); margin-top: -2px; }
+.dz-wtab span { padding: 5px 14px 6px; border: 1px solid var(--line-2); border-bottom: 0; border-radius: 6px 6px 0 0; background: var(--panel); font-weight: 600; font-size: .8rem; margin-bottom: -1px; color: var(--fg); }
+.dz-wg { border: 0; border-top: 1px solid var(--line-2); margin: 4px 0 0; padding: 8px 2px 2px 14px; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.dz-wg > legend { padding: 0 10px 0 0; margin-left: -14px; font-weight: 700; font-size: .82rem; color: var(--fg); }
+.dz-wr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 24px; }
+.dz-wr > span { color: var(--fg-2); }
+.dz-wr > b { font-weight: 600; text-align: right; min-width: 0; overflow-wrap: anywhere; color: var(--fg); }
+.dz-wr > b.mono { font-family: var(--f-mono); font-size: .8rem; font-weight: 500; }
+.dz-wr > b.ok { color: var(--ok); } .dz-wr > b.warn { color: var(--warn); } .dz-wr > b.bad { color: var(--bad); } .dz-wr > b.muted { color: var(--fg-3); font-weight: 500; }
+.dz-wr .mono { font-family: var(--f-mono); font-size: .76rem; font-weight: 500; color: var(--fg-2); }
+.dz-wsig { width: 29px; height: 20px; display: block; margin-left: auto; }
+.dz-wsig rect { fill: var(--line-2); } .dz-wsig rect.on { fill: var(--ok); }
+.dz-wbtns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.dz-wbtn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 104px; padding: 6px 14px; border: 1px solid var(--line-2); border-radius: 5px; background: var(--panel); color: var(--fg); font: inherit; font-size: .82rem; font-weight: 500; cursor: pointer; box-shadow: 0 1px 0 rgba(15,23,42,.04); }
+.dz-wbtn:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--panel)); }
+.dz-wbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.dz-wbtn.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.dz-wsh { width: 15px; height: 15px; flex: none; } .dz-wsh .a { fill: #2f6fdb; } .dz-wsh .b { fill: #f3c623; }
+.dz-wbot { margin-top: 0; }
+.dz-wsub:empty { display: none; }
+.dz-wpane { margin-top: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; animation: dzWpane .16s ease-out; }
+@keyframes dzWpane { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .dz-wpane { animation: none; } }
+.dz-wpt { font-size: .82rem; }
+.dz-wpane .dz-form { gap: 8px; }
+.dz-wpane .check { display: flex; align-items: center; gap: 8px; font-size: .84rem; }
+.dz-wip { display: flex; flex-direction: column; gap: 8px; padding-left: 24px; transition: opacity .15s; }
+.dz-wip.dim { opacity: .55; }
+.dz-wdet { font-size: .78rem; } .dz-wdet td:first-child { color: var(--fg-2); white-space: nowrap; } .dz-wdet td.mono { font-family: var(--f-mono); overflow-wrap: anywhere; }
+.dz-wact { display: grid; grid-template-columns: auto minmax(0, 1fr) 64px minmax(0, 1fr); align-items: center; column-gap: 8px; row-gap: 2px; padding-right: 2px; }
+.dz-wact .h { color: var(--fg-2); display: flex; align-items: center; gap: 8px; }
+.dz-wact .hs { justify-content: flex-end; } .dz-wact .hs::after, .dz-wact .hr::before { content: ''; height: 1px; width: 22px; background: var(--line-2); }
+.dz-wact .l { color: var(--fg-2); }
+.dz-wact b { font-family: var(--f-mono); font-size: .8rem; font-weight: 600; } .dz-wact b.s { text-align: right; }
+.dz-wact .mid { display: block; width: 1px; height: 14px; background: var(--line-2); margin: 0 auto; }
+.dz-wpc { width: 64px; height: 40px; } .dz-wpc .ln { stroke: none; }
+.dz-wpc .sc { fill: color-mix(in srgb, #2f6fdb 22%, var(--panel)); stroke: #2f6fdb; stroke-width: 1.6; } .dz-wpc .sc.b { fill: color-mix(in srgb, #2f6fdb 32%, var(--panel)); }
+.dz-wpc .st { fill: none; stroke: var(--fg-3); stroke-width: 1.6; stroke-linecap: round; } .dz-wpc .ok { stroke: var(--ok); stroke-width: 2.4; stroke-linecap: round; fill: none; }
+.dz-wfoot { display: flex; justify-content: flex-end; border-top: 1px solid var(--line); padding-top: 10px; margin-top: 2px; }
+.dz-wdiag { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.dz-wdiag li { display: flex; gap: 8px; align-items: flex-start; }
+.dz-wdiag li > i { font-style: normal; font-weight: 700; width: 18px; height: 18px; border-radius: 50%; display: inline-grid; place-items: center; font-size: .7rem; flex: none; margin-top: 1px; }
+.dz-wdiag li.ok > i { background: var(--ok-soft); color: var(--ok); } .dz-wdiag li.bad > i { background: var(--bad-soft); color: var(--bad); }
+.dz-wdiag li > div { display: flex; flex-direction: column; min-width: 0; } .dz-wdiag li > div b { font-size: .82rem; } .dz-wdiag li.bad span { color: var(--bad); }
+.dz-wpane > .btn { align-self: flex-start; }
+@media (max-width: 899px) { .dz-wbtn { min-width: 0; flex: 1 1 auto; padding: 8px 10px; } .dz-wg { padding-left: 6px; } .dz-wg > legend { margin-left: -6px; } .dz-wip { padding-left: 0; } }
+
+/* v2.25: Test panel at the right end of the top bar: source → destination, test type, Run */
+.dz .dz-pm { flex: 1; } .dz .dz-pm .dz-ptabs { flex: 1; }
+.dz .dz-ptab[data-ptab=test] { margin-left: auto; }
+.dz .dz-ptab[data-ptab=test] .dz-pti { color: var(--ok); }
+.dz .dz-drop.dz-drop-r { left: auto; right: 0; width: min(600px, 100%); transform-origin: top right; container-type: inline-size; }
+.dz-tst-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) minmax(0, .85fr) auto; gap: 10px; align-items: end; }
+.dz-tst-row .fld > span { display: flex; align-items: center; gap: 6px; }
+.dz-tst-row .fld small { font-weight: 500; }
+.dz-tst-n { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: .68rem; font-weight: 700; }
+.dz-tst-row .fld input[name=custom] { margin-top: 6px; }
+.dz-swap { font-size: 1.05rem; padding: 6px 9px; margin-bottom: 2px; }
+.dz-tst-go { white-space: nowrap; }
+.dz-tst-sum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.dz-tst-path { font-weight: 600; margin-top: 2px; }
+@container (max-width: 700px) { .dz-tst-row { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); } .dz-tst-row > .fld:nth-of-type(3) { grid-column: 1 / 3; } .dz-tst-go { grid-column: 3; } }
+@media (max-width: 899px) {
+  .dz .dz-drop.dz-drop-r { left: 0; right: 0; width: auto; transform-origin: bottom center; }
+  .dz-tst-row { grid-template-columns: minmax(0, 1fr); } .dz-tst-row > .fld:nth-of-type(3), .dz-tst-row > .dz-tst-go { grid-column: auto; } .dz-tst-row > .dz-swap { justify-self: center; transform: rotate(90deg); margin: -4px 0; } .dz-tst-go { width: 100%; justify-content: center; }
+}
+/* v2.25: click-to-pick in the Test panel, interface status table */
+.dz-tst .fld.dz-next select { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.dz-tst .fld.dz-flash select { animation: dzFlash .6s ease-out; }
+@keyframes dzFlash { 0% { background: var(--accent-soft); } 100% { background: var(--panel); } }
+@media (prefers-reduced-motion: reduce) { .dz-tst .fld.dz-flash select { animation: none; } }
+.dz-tst-hint { margin: 6px 0 0; } .dz-tst-hint b { color: var(--fg); }
+@media (hover: none) { .dz-tst-hint { display: none; } }
+.dz-ifst { font-size: .78rem; } .dz-ifst td { vertical-align: top; }
+.dz-ifdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: middle; background: var(--fg-3); }
+.dz-ifdot.ok { background: var(--ok); } .dz-ifdot.warn { background: var(--warn); } .dz-ifdot.bad { background: var(--bad); }
+.dz-sec > summary .pill { margin-left: 6px; font-size: .66rem; padding: 0 7px; vertical-align: middle; }
+.dz-tst-all { padding: 10px 14px; } .dz-tst-all .dz-mx:empty { display: none; }
 
 </style>
 </head>
@@ -17309,13 +17390,15 @@ interface g0/0.10
       if (k.host) { const c = parseCidr(d.cfg.ip); const st = !d.cfg.dhcp && c ? { ip: c.ip, mask: c.mask, gw: isIp(d.cfg.gw) ? d.cfg.gw : null } : {}; hosts.push({ name: d.id, kind: d.k, dhcp: !!d.cfg.dhcp, ...st }); }
       else devices.push({ name: d.id, type: k.ios, ports: k.ports, config: baseCfg(d, D) });
     }
-    for (const l of D.links) if (linkInfo(D, l).ok) links.push([l.a, l.ai, l.b, l.bi]);
+    const nicOff = id => D.devs[id] && K[D.devs[id].k].host && D.devs[id].cfg.nicOff;   // v2.25: Disable in the device window
+    for (const l of D.links) if (linkInfo(D, l).ok && !nicOff(l.a) && !nicOff(l.b)) links.push([l.a, l.ai, l.b, l.bi]);
     // Wi-Fi association
     const cabled = new Set(D.links.flatMap(l => [l.a, l.b]));
     const aps = Object.values(D.devs).filter(isAp);
     const apFree = {}; aps.forEach(a => { const u = usedPorts(D, a.id); apFree[a.id] = portList(a).filter(p => /^Fast/.test(p) && !u.has(p) && !(K[a.k].soho && /0\/[1-4]$/.test(p))); });
     for (const c of Object.values(D.devs)) {
       if (!K[c.k].wifi || cabled.has(c.id)) continue;
+      if (c.cfg.nicOff) { assoc[c.id] = { why: 'off' }; continue; }
       if (!c.cfg.ssid) { assoc[c.id] = { why: 'nossid' }; continue; }
       const same = aps.filter(a => a.cfg.ssid === c.cfg.ssid);
       if (!same.length) { assoc[c.id] = { why: 'ssid' }; continue; }
@@ -17428,7 +17511,7 @@ interface g0/0.10
     return res;
   }
   function wifiWhy(a) {
-    if (!a) return ''; return { nossid: (__EN?"No SSID is set in its Wi-Fi settings.":'Walang SSID na naka-set sa Wi-Fi settings nito.'), ssid: (__EN?"No AP has this SSID.":'Walang AP na may ganitong SSID.'), psk: (__EN?"Wrong Wi-Fi password.":'Mali ang Wi-Fi password.'), range: (__EN?`Too far from the AP (${a.d} m; only up to ${a.r || WIFI_R / U} m).`:`Malayo sa AP (${a.d} m; hanggang ${a.r || WIFI_R / U} m lang).`), full: (__EN?"The AP is full.":'Puno na ang AP.') }[a.why] || (a.ap ? (__EN?`Connected to ${a.ap} (${a.d} m).`:`Konektado sa ${a.ap} (${a.d} m).`) : '');
+    if (!a) return ''; return { nossid: (__EN?"No SSID is set in its Wi-Fi settings.":'Walang SSID na naka-set sa Wi-Fi settings nito.'), ssid: (__EN?"No AP has this SSID.":'Walang AP na may ganitong SSID.'), psk: (__EN?"Wrong Wi-Fi password.":'Mali ang Wi-Fi password.'), range: (__EN?`Too far from the AP (${a.d} m; only up to ${a.r || WIFI_R / U} m).`:`Malayo sa AP (${a.d} m; hanggang ${a.r || WIFI_R / U} m lang).`), full: (__EN?"The AP is full.":'Puno na ang AP.'), off: E('Naka-disable ang network adapter.', 'The network adapter is disabled.') }[a.why] || (a.ap ? (__EN?`Connected to ${a.ap} (${a.d} m).`:`Konektado sa ${a.ap} (${a.d} m).`) : '');
   }
   function gwOf(net, id) { const h = net.hosts[id]; return h ? h.gw : null; }
 
@@ -17580,6 +17663,7 @@ interface g0/0.10
     const cabled = new Set(D.links.flatMap(l => [l.a, l.b]));
     for (const d of devs) {
       const k = K[d.k]; if (bk(d.k) === 'ap' || bk(d.k) === 'apout' || k.note) continue;
+      if (k.host && d.cfg.nicOff) { out.push({ l: 'warn', m: E(`${d.label}: naka-disable ang network adapter.`, `${d.label}: the network adapter is disabled.`), id: d.id, fx: { why: E('Pinindot ang Disable sa device window, kaya walang cable o Wi-Fi na gumagana rito.', 'Disable was pressed in the device window, so no cable or Wi-Fi works here.'), steps: [E(`Buksan ang ${d.label} → Config → Enable.`, `Open ${d.label} → Config → Enable.`)], act: [{ label: E('I-enable ang adapter', 'Enable the adapter'), run: () => { d.cfg.nicOff = false; return E(`Naka-enable na ang ${d.label}.`, `${d.label} is enabled.`); } }] } }); continue; }
       if (cabled.has(d.id) || (k.wifi && B.assoc[d.id] && B.assoc[d.id].ap)) continue;
       const a = B.assoc[d.id], aps = devs.filter(isAp); const act = [];
       const sws = infraSwitches(D, d.id);
@@ -17615,7 +17699,7 @@ interface g0/0.10
       out.push({ l: 'bad', m: `Duplicate IP ${ip}: ${w.map(L).join(', ')}.`, fx: { why: (__EN?"Two devices have the same IP. ARP gets confused: sometimes traffic goes to one, sometimes to the other.":'Dalawang device ang may parehong IP. Malilito ang ARP: minsan sa isa napupunta ang traffic, minsan sa isa pa.'), steps: [(__EN?"Give each device its own IP in the same subnet.":'Bigyan ng sariling IP ang bawat device sa parehong subnet.'), (__EN?"For PCs/laptops, DHCP is easier. Reserve (excluded-address) the static IPs of servers and printers.":'Para sa mga PC/laptop, mas madali ang DHCP. I-reserve (excluded-address) ang mga static IP ng server at printer.')], act } });
     }
     for (const d of devs) {
-      if (!K[d.k].host) continue; const h = net.hosts[d.id]; if (!h) continue;
+      if (!K[d.k].host || d.cfg.nicOff) continue; const h = net.hosts[d.id]; if (!h) continue;
       if (!cabled.has(d.id) && !(B.assoc[d.id] && B.assoc[d.id].ap)) continue;
       const fixGw = () => { const w = walkSeg(D, B, d.id); for (const g of w.gws) { const s = gwState(D, B, g); if (s.ip && (!h.ip || IOS.sameNet(s.ip, h.ip, h.mask))) return s; } return null; };
       if (d.cfg.dhcp && !h.ip) { out.push({ l: 'bad', m: (__EN?`${d.label}: set to DHCP but got no IP.`:`${d.label}: naka-DHCP pero walang nakuhang IP.`), id: d.id, fx: dhcpFix(D, B, d) }); continue; }
@@ -18535,6 +18619,7 @@ interface g0/0.10
     let D = S.designs[S.designCur];
     if (!D) { const first = Object.values(S.designs)[0]; if (first) D = first; else { D = sampleDesign(); S.designs[D.id] = D; } S.designCur = D.id; save(); }
     let B = build(D);
+    const actv = {}, upAt = {}; let hostSub = null, hostSubId = null, hostDiag = null, durT = null, testSrc = null, testPick = 'src';   // v2.25: device window (Activity, Duration, open part) and Test panel source
     let undo = null, sel = null, pending = null, pendN = 0, pendLn = null, placing = null, tab = 'dev', last = null, testRes = null, anim = null, dirtyT = null, matrix = null;
     let sideOpen = false, panMenu = false, ctxm = null, wire = null, lastTap = null, lp = null;
     const terms = {};
@@ -18679,7 +18764,7 @@ interface g0/0.10
       // v2.22: a click on the workspace (floor plan) folds the open dropdown back up, like a menu
       if (e.target.closest && e.target.closest('.dz-canvas') && !e.target.closest('.dz-zfab')) {
         if (openCat) { openCat = null; drawPal(); drawTools(); }
-        if (inDrop()) closeSide();
+        if (inDrop() && !(tab === 'test' && e.button === 0 && e.target.closest('[data-dev]'))) closeSide();   // v2.25: a device click fills the Test panel instead
       }
       if (ctxm && !e.target.closest('.dz-ctx')) closeCtx();
     };
@@ -18709,8 +18794,8 @@ interface g0/0.10
     // ---------- tools: panels menu, undo/redo, zoom ----------
     const ZP = [5, 10, 15, 25, 33, 50, 67, 75, 90, 100, 110, 125, 150, 175, 200, 250, 300];
     const CAB = { copper: 'Copper', fiber: 'Fiber', serial: 'Serial' };
-    const DROP = ['file', 'auto', 'health', 'mission'];   // v2.23.1: File first
-    const TABS = [['dev', '⚙', 'Config', (__EN?"Settings of the selected device or cable":'Settings ng napiling device o cable')], ['test', '▶', (__EN?"Test":'Subukan'), (__EN?"Ping, traceroute, test everything":'Ping, traceroute, test ng lahat')], ['health', '♥', 'Health', (__EN?"Problems and how to fix them":'Mga problema at paano ayusin')], ['auto', '⚡', 'Auto-design', TT('Wizard: department, access, Internet, device, config at test', 'Wizard: departments, access, Internet, devices, config and test')], ['mission', '◎', 'Missions', (__EN?"Guided exercises":'May-gabay na exercises')], ['file', '▤', 'File', TT('I-save, buksan, bago, kopya at print', 'Save, open, new, copy and print')]];
+    const DROP = ['file', 'auto', 'health', 'mission', 'test'];   // v2.23.1: File first; v2.25: Test at the right end
+    const TABS = [['dev', '⚙', 'Config', (__EN?"Settings of the selected device or cable":'Settings ng napiling device o cable')], ['test', '▶', 'Test', TT('Source, destination at uri ng test', 'Source, destination and test type')], ['health', '♥', 'Health', (__EN?"Problems and how to fix them":'Mga problema at paano ayusin')], ['auto', '⚡', 'Auto-design', TT('Wizard: department, access, Internet, device, config at test', 'Wizard: departments, access, Internet, devices, config and test')], ['mission', '◎', 'Missions', (__EN?"Guided exercises":'May-gabay na exercises')], ['file', '▤', 'File', TT('I-save, buksan, bago, kopya at print', 'Save, open, new, copy and print')]];
     function drawTools() {
       const z = Math.round(curZoom() * 100);
       const mDone = MISSIONS.filter(x => S.missions[x.id]).length;
@@ -18932,6 +19017,7 @@ interface g0/0.10
     // ---------- canvas ----------
     function linkStatus(l) {
       const i = linkInfo(D, l); if (!i.ok) return 'bad';
+      if ([l.a, l.b].some(x => D.devs[x] && K[D.devs[x].k].host && D.devs[x].cfg.nicOff)) return 'warn';
       const up = (dv, p) => { const d = B.net.devs[dv]; if (!d) return true; const x = d.ifs[p]; return x && !x.shutdown && !x.errdis; };
       return up(l.a, l.ai) && up(l.b, l.bi) ? 'ok' : 'warn';
     }
@@ -19083,7 +19169,7 @@ interface g0/0.10
     svg.addEventListener('pointerleave', () => { if (pendLn) clearPendLn(); if (ghostP || (guides && !drag)) { ghostP = null; if (!drag) guides = null; drawOver(); } });
     function endUp(dv, p) { const d = B.net.devs[dv]; if (!d) return true; const x = d.ifs[p]; return !!x && !x.shutdown && !x.errdis; }
     function devStatus(d) {
-      const k = K[d.k];
+      const k = K[d.k]; if (k.host && d.cfg.nicOff) return 'off';
       const conn = D.links.some(l => (l.a === d.id || l.b === d.id) && linkInfo(D, l).ok) || (B.assoc[d.id] && B.assoc[d.id].ap);
       if (!conn) return k.isp ? 'ok' : 'off';
       if (k.host) return (B.net.hosts[d.id] || {}).ip ? 'ok' : 'warn';
@@ -19242,7 +19328,8 @@ interface g0/0.10
       const now = performance.now(), key = t.t + ':' + t.id;
       const dbl = lastTap && lastTap.k === key && now - lastTap.t < 380;
       lastTap = dbl ? null : { k: key, t: now }; sel = t;
-      if (dbl) { if (ptrType !== 'mouse') sideGuard = { t: performance.now() + 600, x: ptrXY[0], y: ptrXY[1] }; openSide('dev'); } else { drawCanvas(); if (sideOpen && tab === 'dev') drawSide(); }
+      if (!dbl && sideOpen && tab === 'test' && t.t === 'dev' && testPickDev(t.id)) { lastTap = null; drawCanvas(); return; }
+      if (dbl) { if (ptrType !== 'mouse') sideGuard = { t: performance.now() + 600, x: ptrXY[0], y: ptrXY[1] }; openSide('dev'); } else { drawCanvas(); if (sideOpen && tab === 'test') return; if (sideOpen && tab === 'dev') drawSide(); }
     }
     svg.addEventListener('contextmenu', e => {
       e.preventDefault(); if (performance.now() < suppress) return;
@@ -19268,7 +19355,7 @@ interface g0/0.10
         items = [['cfg', '⚙', k.shape ? TT('I-edit ang shape', 'Edit shape') : k.note ? (__EN?"Edit note":'I-edit ang note') : (__EN?"Configure":'I-configure'), 'Double-click']];
         if (t.bulk) items.push(['cabsel', '⇶', TT(`Ikabit dito ang ${t.bulk} napili`, `Cable the ${t.bulk} selected here`), '']);
         if (!k.note) items.push(['cab', '⊕', (__EN?"Connect a cable…":'Ikabit ang cable…'), '']);
-        if (k.cli || k.host) items.push(['cli', '>_', k.host ? TT('Buksan ang Command Prompt', 'Open Command Prompt') : TT('Buksan ang CLI', 'Open the CLI'), '']);
+        if (k.cli || k.host) items.push(['cli', '>_', k.host ? TT('Buksan ang CMD', 'Open CMD') : TT('Buksan ang CLI', 'Open the CLI'), '']);
         if (k.host && bk(d.k) !== 'lb') items.push(['test', '▶', (__EN?"Test (ping) from here":'Subukan (ping) mula dito'), '']);
         if (k.shape) items.push(['lock', d.cfg.lock ? '🔓' : '🔒', d.cfg.lock ? TT('I-unlock', 'Unlock') : TT('I-lock (hindi magagalaw)', 'Lock (cannot be moved)'), '']);
         items.push(['copy', '⎘', TT('Kopyahin', 'Copy'), 'Ctrl+C'], ['cut', '✂', TT('I-cut', 'Cut'), 'Ctrl+X']);
@@ -19302,7 +19389,7 @@ interface g0/0.10
       else if (a === 'cli') { sel = t; openSide('dev', 'cli'); }
       else if (a === 'cab') { msel.clear(); startCable(t.id); }
       else if (a === 'cabsel') bulkCable(t.id);
-      else if (a === 'test') { sel = t; testRes = null; openSide('dev', 'test'); }
+      else if (a === 'test') { sel = t; testRes = null; testSrc = t.id; openSide('test'); }
       else if (a === 'dup') dupDev(t.id);
       else if (a === 'copy' || a === 'cut') { if (!msel.has(t.id)) { msel.clear(); sel = t; } copySel(a === 'cut'); }
       else if (a === 'paste') pasteClip(t.t === 'paste' ? t.at : null);
@@ -19546,9 +19633,11 @@ interface g0/0.10
     }
     $('.dz-health').addEventListener('click', e => { if (e.target.closest('[data-act=hl]')) openSide('health'); });
     $('.dz-dsel select').addEventListener('change', e => { switchTo(e.target.value); });
-    function switchTo(id) { autoLast = null; undo = null; D = S.designs[id]; S.designCur = id; sel = null; pending = null; testRes = null; Object.keys(terms).forEach(k => delete terms[k]); rebuild(); zoom = null; growPlan(true); resetHist(); save(); zoom = null; drawAll(); sizeSvg(); }
+    function switchTo(id) { [actv, upAt].forEach(o => Object.keys(o).forEach(k => delete o[k])); hostSubId = null; autoLast = null; undo = null; D = S.designs[id]; S.designCur = id; sel = null; pending = null; testRes = null; Object.keys(terms).forEach(k => delete terms[k]); rebuild(); zoom = null; growPlan(true); resetHist(); save(); zoom = null; drawAll(); sizeSvg(); }
 
-    function drawAll() { lintCache = null; drawPal(); drawTools(); drawCanvas(); drawBar(); drawSide(); }
+    // v2.25: when each PC / laptop got its link, for Duration in the device window
+    function trackUp() { for (const d of Object.values(D.devs)) { if (!K[d.k].host) continue; const up = !d.cfg.nicOff && (D.links.some(l => (l.a === d.id || l.b === d.id) && linkStatus(l) === 'ok') || !!(B.assoc[d.id] && B.assoc[d.id].ap)); if (!up) delete upAt[d.id]; else if (!upAt[d.id]) upAt[d.id] = Date.now(); } }
+    function drawAll() { lintCache = null; trackUp(); drawPal(); drawTools(); drawCanvas(); drawBar(); drawSide(); }
     let sideKey = '';
     let sideT = null;
     function drawSide() {
@@ -19558,16 +19647,16 @@ interface g0/0.10
       // a device window closes by itself when nothing is selected any more (click on empty floor)
       if (sideOpen && tab === 'dev' && !sel && side.classList.contains('dz-devwin')) { sideOpen = false; document.body.classList.remove('dz-sheet'); drawTools(); }
       const dd = inDrop();
-      if (dd) { if (panel.parentNode !== dropB) { panel.innerHTML = ''; dropB.appendChild(panel); } side.hidden = true; side.classList.remove('dz-devwin'); drop.id = 'dz-drop'; const T0 = TABS.find(x => x[0] === tab); $('.dz-drop-t').innerHTML = `<i aria-hidden="true">${T0[1]}</i> ${esc(T0[2])}<small class="muted">${esc(T0[3])}</small>`; drop.setAttribute('aria-label', T0[2]); showDrop(true);  anchorDrops(); }
+      if (dd) { if (panel.parentNode !== dropB) { panel.innerHTML = ''; dropB.appendChild(panel); } side.hidden = true; side.classList.remove('dz-devwin'); drop.id = 'dz-drop'; drop.classList.toggle('dz-drop-r', tab === 'test'); const T0 = TABS.find(x => x[0] === tab); $('.dz-drop-t').innerHTML = `<i aria-hidden="true">${T0[1]}</i> ${esc(T0[2])}<small class="muted">${esc(T0[3])}</small>`; drop.setAttribute('aria-label', T0[2]); showDrop(true);  anchorDrops(); }
       else { if (panel.parentNode === dropB) { if (sideOpen) { const ghost = panel.cloneNode(true); ghost.classList.add('dz-ghostp'); side.appendChild(panel); dropB.appendChild(ghost); } } showDrop(false); }
       if (!dd) side.hidden = !sideOpen; if (!sideOpen) { if (panel.parentNode !== dropB) panel.innerHTML = ''; side.classList.remove('dz-devwin'); return; }
       const T = TABS.find(x => x[0] === tab) || TABS[0];
       let sub = '';
       if (tab === 'dev' && sel) { if (sel.t === 'link') sub = 'Cable'; else if (D.devs[sel.id]) sub = K[D.devs[sel.id].k].shape ? K[D.devs[sel.id].k].n : K[D.devs[sel.id].k].note ? 'Note' : D.devs[sel.id].label; }
       $('.dz-ssel select').innerHTML = TABS.map(([t, ic, n]) => `<option value="${t}" ${t === T[0] ? 'selected' : ''}>${ic}  ${n}</option>`).join('');
-      // a device (or cable) opens as its own window with tabs: Config, CLI / Command Prompt, Test
+      // a device (or cable) opens as its own window with tabs: Config and CLI / CMD
       const dv = tab === 'dev' && sel && sel.t === 'dev' && D.devs[sel.id], kd = dv && K[dv.k];
-      const dts = dv ? [['cfg', '⚙', kd.shape || kd.note ? TT('I-edit', 'Edit') : 'Config'], ...(kd.cli || kd.host ? [['cli', '>_', kd.host ? 'Command Prompt' : 'CLI']] : []), ...(kd.shape || kd.note ? [] : [['test', '▶', TT((__EN?"Test":'Subukan'), 'Test')]])] : [];
+      const dts = dv ? [['cfg', '⚙', kd.shape || kd.note ? TT('I-edit', 'Edit') : 'Config'], ...(kd.cli || kd.host ? [['cli', '>_', kd.host ? 'CMD' : 'CLI']] : [])] : [];   // v2.25: Test moved to its own panel (top bar, right end)
       if (!dts.some(x => x[0] === dtab)) dtab = 'cfg';
       const devWin = tab === 'dev' && sel && (dv || sel.t === 'link');
       side.classList.toggle('dz-devwin', !!devWin);
@@ -19581,7 +19670,7 @@ interface g0/0.10
       const fsel = fi >= 0 && ae.selectionStart != null && /^(text|search|url|tel|password|)$/.test(ae.type || '') ? [ae.selectionStart, ae.selectionEnd] : null;
       panel.innerHTML = ''; panel.classList.toggle('dz-clitab', !!(dv && dtab === 'cli'));
       if (tab === 'dev') { if (dv && dtab === 'test') panelTest(); else panelDev(); } else if (tab === 'test') panelTest(); else if (tab === 'health') panelHealth(); else if (tab === 'auto') panelAuto(); else if (tab === 'mission') panelMission(); else panelFile();
-      if (devWin && dtab === 'cfg' && panel.querySelector('form [data-auto]')) panel.insertAdjacentHTML('beforeend', `<p class="tiny muted dz-autonote">${TT('✓ Kusang nase-save ang bawat binago: pindutin ang Enter o lumipat sa ibang field.', '✓ Every change saves by itself: press Enter or move to another field.')}</p>`);
+      const fAuto = devWin && dtab === 'cfg' && panel.querySelector('form [data-auto]'); if (fAuto) (fAuto.closest('.dz-wpane') || panel).insertAdjacentHTML('beforeend', `<p class="tiny muted dz-autonote">${TT('✓ Kusang nase-save ang bawat binago: pindutin ang Enter o lumipat sa ibang field.', '✓ Every change saves by itself: press Enter or move to another field.')}</p>`);
       wireAuto();
       panel.scrollTop = keep;
       if (fi >= 0) { const nx = [...panel.querySelectorAll('input,select,textarea,button')][fi]; if (nx && nx.tagName === ae.tagName) { nx.focus({ preventScroll: true }); if (fsel) try { nx.setSelectionRange(fsel[0], fsel[1]); } catch (e) { } } }
@@ -19625,36 +19714,129 @@ interface g0/0.10
       return ps.length ? `<div class="dz-ports">${ps.map(p => `<div><span class="mono">${portLabel(d, p)}</span><span>${esc(peerOf(d.id, p))}</span></div>`).join('')}</div>` : (__EN?"<p class=\"tiny muted\">Nothing connected yet. Drag the device's ⊕ onto another device.</p>":'<p class="tiny muted">Wala pang nakakabit. I-drag ang ⊕ ng device papunta sa ibang device.</p>');
     }
 
-    function hostPanel(d) {
-      const k = K[d.k], hn = B.net.hosts[d.id] || {}, c = d.cfg;
-      const a = B.assoc[d.id]; const cabled = D.links.some(l => l.a === d.id || l.b === d.id);
-      const stat = (__EN?`<div class="dz-stat"><div><span>Connection</span><b>${cabled ? 'Cable (' + esc(peerOf(d.id, 'eth0')) + ')' : a && a.ap ? 'Wi-Fi: ' + esc(L(a.ap)) + ` (${a.d} m)` : (__EN?"None":'Wala')}</b></div><div><span>IP</span><b class="mono">${hn.ip ? cidr(hn.ip, hn.mask) : '—'}</b></div><div><span>Gateway</span><b class="mono">${hn.gw || '—'}</b></div>${c.dhcp && !hn.ip && (B.lease[d.id] || {}).msg ? `<div class="err" style="grid-column:1/-1">${esc(B.lease[d.id].msg)}</div>` : ''}${!cabled && k.wifi && a && !a.ap ? `<div class="err" style="grid-column:1/-1">${esc(wifiWhy(a))}</div>` : ''}</div>`:`<div class="dz-stat"><div><span>Koneksyon</span><b>${cabled ? 'Cable (' + esc(peerOf(d.id, 'eth0')) + ')' : a && a.ap ? 'Wi-Fi: ' + esc(L(a.ap)) + ` (${a.d} m)` : (__EN?"None":'Wala')}</b></div><div><span>IP</span><b class="mono">${hn.ip ? cidr(hn.ip, hn.mask) : '—'}</b></div><div><span>Gateway</span><b class="mono">${hn.gw || '—'}</b></div>${c.dhcp && !hn.ip && (B.lease[d.id] || {}).msg ? `<div class="err" style="grid-column:1/-1">${esc(B.lease[d.id].msg)}</div>` : ''}${!cabled && k.wifi && a && !a.ap ? `<div class="err" style="grid-column:1/-1">${esc(wifiWhy(a))}</div>` : ''}</div>`);
-      const ipf = section('IP configuration', (__EN?`${stat}
-        <form class="dz-form" data-f="ip">
-          <div class="seg full"><label><input type="radio" name="mode" value="static" ${!c.dhcp ? 'checked' : ''}> Static</label><label><input type="radio" name="mode" value="dhcp" ${c.dhcp ? 'checked' : ''}> DHCP</label></div>
-          <label class="fld">${bk(d.k) === 'lb' ? 'VIP (virtual IP)' : 'IP address'} / prefix<input name="ip" value="${esc(c.ip || '')}" placeholder="192.168.1.10/24" inputmode="decimal" autocomplete="off"></label>
-          <label class="fld">Default gateway<input name="gw" value="${esc(c.gw || '')}" placeholder="192.168.1.1" inputmode="decimal" autocomplete="off"></label>
-          <label class="fld">DNS server<input name="dns" value="${esc(c.dns || '')}" placeholder="8.8.8.8" inputmode="decimal" autocomplete="off"></label>
-          <div class="err" hidden></div><button class="btn primary sm" type="submit" data-auto>Apply</button></form>`:`${stat}
-        <form class="dz-form" data-f="ip">
-          <div class="seg full"><label><input type="radio" name="mode" value="static" ${!c.dhcp ? 'checked' : ''}> Static</label><label><input type="radio" name="mode" value="dhcp" ${c.dhcp ? 'checked' : ''}> DHCP</label></div>
-          <label class="fld">${bk(d.k) === 'lb' ? 'VIP (virtual IP)' : 'IP address'} / prefix<input name="ip" value="${esc(c.ip || '')}" placeholder="192.168.1.10/24" inputmode="decimal" autocomplete="off"></label>
-          <label class="fld">Default gateway<input name="gw" value="${esc(c.gw || '')}" placeholder="192.168.1.1" inputmode="decimal" autocomplete="off"></label>
-          <label class="fld">DNS server<input name="dns" value="${esc(c.dns || '')}" placeholder="8.8.8.8" inputmode="decimal" autocomplete="off"></label>
-          <div class="err" hidden></div><button class="btn primary sm" type="submit" data-auto>I-apply</button></form>`), true);
-      const f = ipf.querySelector('form');
-      const sync = () => { const st = f.mode.value === 'static'; ['ip', 'gw', 'dns'].forEach(n => f[n].disabled = !st); };
-      f.querySelectorAll('[name=mode]').forEach(r => r.onchange = sync); sync();
-      f.onsubmit = e => {
-        e.preventDefault(); const err = f.querySelector('.err'); const dh = f.mode.value === 'dhcp';
-        if (!dh) { const p = parseCidr(f.ip.value); if (f.ip.value.trim() && !p) { err.hidden = false; err.textContent = 'IP format: 192.168.1.10/24 (o 192.168.1.10 255.255.255.0).'; return; } if (p && !isUsable(p.ip, p.mask)) { err.hidden = false; err.textContent = (__EN?`${p.ip} is the network or broadcast address of the /${IOS.m2p(p.mask)}. Pick a host address.`:`${p.ip} ay network o broadcast address ng /${IOS.m2p(p.mask)}. Pumili ng host address.`); return; } if (f.gw.value.trim() && !isIp(f.gw.value.trim())) { err.hidden = false; err.textContent = (__EN?"The gateway is not valid.":'Hindi valid ang gateway.'); return; } if (p && f.gw.value.trim() && !IOS.sameNet(p.ip, f.gw.value.trim(), p.mask)) { err.hidden = false; err.textContent = (__EN?`The gateway must be in the same subnet (${IOS.netOf(p.ip, p.mask)}/${IOS.m2p(p.mask)}).`:`Ang gateway ay dapat nasa parehong subnet (${IOS.netOf(p.ip, p.mask)}/${IOS.m2p(p.mask)}).`); return; } }
-        c.dhcp = dh; if (!dh) { c.ip = f.ip.value.trim(); c.gw = f.gw.value.trim(); c.dns = f.dns.value.trim(); }
-        rebuild(); persist(); drawAll(); toast(dh ? (B.net.hosts[d.id].ip ? (__EN?`Got an IP: ${B.net.hosts[d.id].ip}`:`Nakakuha ng IP: ${B.net.hosts[d.id].ip}`) : (__EN?"Set to DHCP, but no DHCP server has answered yet.":'Naka-DHCP, pero wala pang sumasagot na DHCP server.')) : (__EN?"IP saved.":'Na-save ang IP.'));
-      };
-      if (k.wifi) {
-        const w = section('Wi-Fi', (__EN?`<form class="dz-form" data-f="wifi"><label class="fld">SSID<input name="ssid" value="${esc(c.ssid || '')}" autocomplete="off"></label><label class="fld">Password<input name="psk" value="${esc(c.psk || '')}" autocomplete="off"></label><p class="tiny muted">Connects to the nearest AP with the same SSID and password, up to ${WIFI_R / U} m. ${k.wifi === 1 ? (__EN?"When cabled, the cable is used.":'Kapag naka-cable, cable ang gagamitin.') : ''}</p><button class="btn sm" type="submit" data-auto>Save Wi-Fi</button></form>`:`<form class="dz-form" data-f="wifi"><label class="fld">SSID<input name="ssid" value="${esc(c.ssid || '')}" autocomplete="off"></label><label class="fld">Password<input name="psk" value="${esc(c.psk || '')}" autocomplete="off"></label><p class="tiny muted">Kumokonekta sa pinakamalapit na AP na may parehong SSID at password, hanggang ${WIFI_R / U} m. ${k.wifi === 1 ? (__EN?"When cabled, the cable is used.":'Kapag naka-cable, cable ang gagamitin.') : ''}</p><button class="btn sm" type="submit" data-auto>I-save ang Wi-Fi</button></form>`), !cabled);
-        const wf = w.querySelector('form'); wf.onsubmit = e => { e.preventDefault(); c.ssid = wf.ssid.value.trim(); c.psk = wf.psk.value; rebuild(); persist(); drawAll(); const a2 = B.assoc[d.id]; toast(a2 && a2.ap ? (__EN?`Connected to ${L(a2.ap)}.`:`Nakakonekta sa ${L(a2.ap)}.`) : wifiWhy(a2) || (__EN?"Saved.":'Na-save.')); };
+    // ---------- v2.25: a PC / laptop / server opens like the Windows "Wi-Fi Status" / "Ethernet Status" window ----------
+    // Connection (IPv4/IPv6, media state, SSID, duration, speed, signal), Activity (bytes sent / received),
+    // then Details… / Wireless Properties and Properties / Disable / Diagnose open their part right under the buttons.
+    const ECHO = 74;   // one ping on the wire: 32 data + 8 ICMP + 20 IP + 14 Ethernet
+    const nfmt = n => Number(n || 0).toLocaleString('en-US');
+    function actAdd(id, tx, rx) {
+      if (!id || !D.devs[id]) return; const a = actv[id] || (actv[id] = { s: 0, r: 0 }); a.s += tx; a.r += rx;
+      const el = panel.querySelector(`.dz-wact[data-id="${id}"]`); if (el) { el.querySelector('.s').textContent = nfmt(a.s); el.querySelector('.r').textContent = nfmt(a.r); }
+    }
+    // a test of n pings: the source sends; when it works, the source gets the replies and the host it reached counts them too
+    function actTest(r, n = 4) {
+      if (!r || !r.src || r.code === 'nolink' || r.code === 'noip') return; const b = ECHO * n; actAdd(r.src, b, r.ok ? b : 0);
+      if (r.ok) { const o = ownerOf(B.net, r.dst); if (o && o !== r.src && D.devs[o] && K[D.devs[o].k].host) actAdd(o, b, b); }
+    }
+    const durFmt = ms => { const s = Math.max(0, Math.floor(ms / 1000)), dd = Math.floor(s / 86400), p = x => String(x).padStart(2, '0'); return (dd ? `${dd} day${dd > 1 ? 's' : ''} ` : '') + `${p(Math.floor(s % 86400 / 3600))}:${p(Math.floor(s % 3600 / 60))}:${p(s % 60)}`; };
+    function hostState(d) {
+      const k = K[d.k], c = d.cfg, hn = B.net.hosts[d.id] || {}, a = B.assoc[d.id];
+      const lk = D.links.find(l => l.a === d.id || l.b === d.id), wifi = !lk && !!k.wifi;
+      const st = { wifi, lk, a, hn, off: !!c.nicOff, bars: 0, speed: '—', peer: '—' };
+      st.up = !st.off && (lk ? linkStatus(lk) === 'ok' : !!(a && a.ap));
+      if (st.up) { if (!upAt[d.id]) upAt[d.id] = Date.now(); } else delete upAt[d.id];
+      if (lk) {
+        const [pid, pp] = lk.a === d.id ? [lk.b, lk.bi] : [lk.a, lk.ai], pd = D.devs[pid];
+        st.peer = esc(L(pid)) + (pd && !K[pd.k].host ? ` <span class="mono">${esc(portLabel(pd, pp))}</span>` : '') + ' · cable';
+        if (st.up) st.speed = lk.t === 'fiber' || /^Gigabit/.test(pp) || (pd && K[pd.k].host) ? '1.0 Gbps' : /^Serial/.test(pp) ? '1.5 Mbps' : '100.0 Mbps';
+      } else if (a && a.ap) {
+        const rg = apRange(D.devs[a.ap]) / U, q = a.d / (rg || 30);
+        st.peer = `${esc(L(a.ap))} · Wi-Fi ${a.d} m`;
+        if (st.up) { st.bars = q < .3 ? 5 : q < .5 ? 4 : q < .7 ? 3 : q < .85 ? 2 : 1; st.speed = ['', '54.0', '144.4', '300.0', '585.0', '866.7'][st.bars] + ' Mbps'; }
       }
+      st.media = st.off ? 'Disabled' : st.up ? 'Enabled' : 'Media disconnected'; st.mediac = st.off ? 'bad' : st.up ? '' : 'warn';
+      const isp = Object.values(D.devs).some(x => bk(x.k) === 'isp');
+      if (!st.up || !hn.ip) { st.v4 = TT('Walang network access', 'No network access'); st.v4c = 'bad'; }
+      else if (isp && runTest(D, B, d.id, '8.8.8.8', 'icmp').ok) { st.v4 = 'Internet'; st.v4c = 'ok'; }
+      else { st.v4 = TT('Walang Internet access', 'No Internet access'); st.v4c = 'warn'; }
+      st.dur = st.up ? durFmt(Date.now() - upAt[d.id]) : '—';
+      return st;
+    }
+    const shield = '<svg class="dz-wsh" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1 2.5 3v4.2c0 3.4 2.3 6.4 5.5 7.8 3.2-1.4 5.5-4.4 5.5-7.8V3z" class="a"/><path d="M8 1v14c3.2-1.4 5.5-4.4 5.5-7.8V3z" class="b"/></svg>';
+    function hostPanel(d) {
+      const k = K[d.k], c = d.cfg;
+      if (hostSubId !== d.id) { hostSubId = d.id; hostDiag = null; const h0 = B.net.hosts[d.id] || {}; hostSub = c.nicOff ? null : !c.dhcp && !h0.ip ? 'prop' : k.wifi && !D.links.some(l => l.a === d.id || l.b === d.id) && !(B.assoc[d.id] && B.assoc[d.id].ap) ? 'wifi' : null; }
+      const st = hostState(d), hn = st.hn, act = actv[d.id] || { s: 0, r: 0 };
+      const row = (l, v, cls = '') => `<div class="dz-wr"><span>${l}</span><b class="${cls}">${v}</b></div>`;
+      const bars = st.bars ? `<svg class="dz-wsig" viewBox="0 0 29 20" role="img" aria-label="${st.bars}/5">${[0, 1, 2, 3, 4].map(i => `<rect x="${i * 6}" y="${15 - i * 3.6}" width="4.4" height="${5 + i * 3.6}" rx="1" class="${i < st.bars ? 'on' : ''}"/>`).join('')}</svg>` : '—';
+      const btn = (s, t, ic = '') => `<button type="button" class="dz-wbtn ${hostSub === s ? 'on' : ''}" data-ws="${s}" aria-expanded="${hostSub === s}">${ic}${t}</button>`;
+      const w = h(`<div class="dz-w10">
+        <div class="dz-wtab"><span>${st.wifi ? 'Wi-Fi' : 'Ethernet'} Status</span></div>
+        <fieldset class="dz-wg"><legend>Connection</legend>
+          ${row('IPv4 Connectivity:', st.v4, st.v4c)}
+          ${row('IPv6 Connectivity:', TT('Walang network access', 'No network access'), 'muted')}
+          ${row('Media State:', st.media, st.mediac)}
+          ${st.wifi ? row('SSID:', esc(c.ssid || '—'), 'mono') : ''}
+          ${row(TT('Nakakabit sa:', 'Connected to:'), st.peer)}
+          ${row('Duration:', `<span class="dz-dur">${st.dur}</span>`, 'mono')}
+          ${row('Speed:', st.speed, 'mono')}
+          ${st.wifi ? row('Signal Quality:', bars) : ''}
+          <div class="dz-wbtns">${btn('det', 'Details…')}${k.wifi ? btn('wifi', 'Wireless Properties') : ''}</div>
+          <div class="dz-wsub" data-at="top"></div>
+        </fieldset>
+        <fieldset class="dz-wg"><legend>Activity</legend>
+          <div class="dz-wact" data-id="${d.id}">
+            <span></span><span class="h hs">Sent</span><svg class="dz-wpc" viewBox="0 0 64 40" aria-hidden="true"><path d="M2 20h12M50 20h12" class="ln"/><rect x="16" y="4" width="22" height="16" rx="2" class="sc"/><path d="M24 22h6v4h-6zM21 27h12" class="st"/><rect x="28" y="12" width="22" height="16" rx="2" class="sc b"/><path d="M36 30h6v4h-6zM33 35h12" class="st"/>${st.up ? '<path d="M40 24l6-6M44 24l2-2" class="ok"/>' : ''}</svg><span class="h hr">Received</span>
+            <span class="l">Bytes:</span><b class="s mono">${nfmt(act.s)}</b><i class="mid" aria-hidden="true"></i><b class="r mono">${nfmt(act.r)}</b>
+          </div>
+        </fieldset>
+        <div class="dz-wbtns dz-wbot">${btn('prop', 'Properties', shield)}${btn('off', st.off ? 'Enable' : 'Disable', shield)}${btn('diag', 'Diagnose')}</div>
+        <div class="dz-wsub" data-at="bot"></div>
+        <div class="dz-wfoot"><button type="button" class="dz-wbtn" data-ws="close">Close</button></div>
+      </div>`);
+      panel.appendChild(w);
+      // the part under the buttons
+      const sub = w.querySelector(`.dz-wsub[data-at=${hostSub === 'det' || hostSub === 'wifi' ? 'top' : 'bot'}]`);
+      if (hostSub === 'det') {
+        const ls = B.lease[d.id] || {}, rows = [
+          ['Description', `${esc(k.n)} ${st.wifi ? 'Wireless Adapter' : 'Ethernet Adapter'}`], ['Physical Address', hn.mac ? hn.mac.replace(/\./g, '').toUpperCase().replace(/(..)(?!$)/g, '$1-') : '—'],
+          ['DHCP Enabled', c.dhcp ? 'Yes' : 'No'], ['IPv4 Address', hn.ip || '—'], ['IPv4 Subnet Mask', hn.mask || '—'],
+          ['IPv4 Default Gateway', hn.gw || '—'], ...(c.dhcp ? [['IPv4 DHCP Server', hn.dhcpSrv || '—']] : []), ['IPv4 DNS Server', hn.dns || c.dns || '—'],
+          ['Link-local IPv6 Address', hn.mac && st.up ? 'fe80::' + hn.mac.replace(/\./g, '').slice(0, 4) + ':' + hn.mac.replace(/\./g, '').slice(4, 8) : '—']];
+        sub.innerHTML = `<div class="dz-wpane"><b class="dz-wpt">Network Connection Details</b><table class="dz-tbl dz-wdet"><tr><th>Property</th><th>Value</th></tr>${rows.map(([p, v]) => `<tr><td>${p}</td><td class="mono">${v}</td></tr>`).join('')}</table>${c.dhcp && !hn.ip && ls.msg ? `<div class="err">${esc(ls.msg)}</div>` : ''}${c.dhcp ? `<div class="dz-wbtns" style="margin-top:0"><button type="button" class="dz-wbtn" data-ws="rel">Release</button><button type="button" class="dz-wbtn" data-ws="ren">Renew</button><span class="tiny muted" style="align-self:center">${TT('Parang ipconfig /release at /renew', 'Same as ipconfig /release and /renew')}</span></div>` : ''}</div>`;
+      } else if (hostSub === 'wifi') {
+        sub.innerHTML = `<div class="dz-wpane"><b class="dz-wpt">Wireless Network Properties</b><form class="dz-form" data-f="wifi"><label class="fld">${TT('Pangalan ng network (SSID)', 'Network name (SSID)')}<input name="ssid" value="${esc(c.ssid || '')}" autocomplete="off"></label><label class="fld">${TT('Security key (password)', 'Network security key (password)')}<input name="psk" value="${esc(c.psk || '')}" autocomplete="off"></label><p class="tiny muted">${TT(`Kumokonekta sa pinakamalapit na AP na may parehong SSID at password, hanggang ${WIFI_R / U} m.${k.wifi === 1 ? ' Kapag naka-cable, cable ang gagamitin.' : ''}`, `Joins the nearest AP with the same SSID and password, up to ${WIFI_R / U} m.${k.wifi === 1 ? ' When a cable is plugged in, the cable is used.' : ''}`)}</p>${!st.up && st.a && !st.a.ap ? `<div class="err">${esc(wifiWhy(st.a))}</div>` : ''}<button class="btn sm" type="submit" data-auto>${TT('I-save ang Wi-Fi', 'Save Wi-Fi')}</button></form></div>`;
+        const wf = sub.querySelector('form'); wf.onsubmit = e => { e.preventDefault(); c.ssid = wf.ssid.value.trim(); c.psk = wf.psk.value; rebuild(); persist(); drawAll(); const a2 = B.assoc[d.id]; toast(a2 && a2.ap ? TT((__EN?`Connected to ${L(a2.ap)}.`:`Nakakonekta sa ${L(a2.ap)}.`), `Connected to ${L(a2.ap)}.`) : wifiWhy(a2) || TT((__EN?"Saved.":'Na-save.'), 'Saved.')); };
+      } else if (hostSub === 'prop') {
+        sub.innerHTML = `<div class="dz-wpane"><b class="dz-wpt">Internet Protocol Version 4 (TCP/IPv4) Properties</b>
+          <form class="dz-form" data-f="ip">
+          <label class="check"><input type="radio" name="mode" value="dhcp" ${c.dhcp ? 'checked' : ''}><span>${TT('Kusang kumuha ng IP address (DHCP)', 'Obtain an IP address automatically (DHCP)')}</span></label>
+          <label class="check"><input type="radio" name="mode" value="static" ${!c.dhcp ? 'checked' : ''}><span>${TT('Gamitin ang IP address na ito (static):', 'Use the following IP address (static):')}</span></label>
+          <div class="dz-wip">
+          <label class="fld">${bk(d.k) === 'lb' ? 'VIP (virtual IP)' : 'IP address'} / prefix<input name="ip" value="${esc(c.ip || '')}" placeholder="192.168.1.10/24" inputmode="decimal" autocomplete="off"></label>
+          <label class="fld">Default gateway<input name="gw" value="${esc(c.gw || '')}" placeholder="192.168.1.1" inputmode="decimal" autocomplete="off"></label>
+          <label class="fld">${TT('DNS server', 'Preferred DNS server')}<input name="dns" value="${esc(c.dns || '')}" placeholder="8.8.8.8" inputmode="decimal" autocomplete="off"></label></div>
+          <div class="err" hidden></div><button class="btn primary sm" type="submit" data-auto>I-apply</button></form></div>`;
+        const f = sub.querySelector('form');
+        const sync = () => { const s = f.mode.value === 'static'; ['ip', 'gw', 'dns'].forEach(n => f[n].disabled = !s); f.querySelector('.dz-wip').classList.toggle('dim', !s); };
+        f.querySelectorAll('[name=mode]').forEach(r => r.onchange = sync); sync();
+        f.onsubmit = e => {
+          e.preventDefault(); const err = f.querySelector('.err'); const dh = f.mode.value === 'dhcp';
+          if (!dh) { const p = parseCidr(f.ip.value); if (f.ip.value.trim() && !p) { err.hidden = false; err.textContent = 'IP format: 192.168.1.10/24 (o 192.168.1.10 255.255.255.0).'; return; } if (p && !isUsable(p.ip, p.mask)) { err.hidden = false; err.textContent = (__EN?`${p.ip} is the network or broadcast address of the /${IOS.m2p(p.mask)}. Pick a host address.`:`${p.ip} ay network o broadcast address ng /${IOS.m2p(p.mask)}. Pumili ng host address.`); return; } if (f.gw.value.trim() && !isIp(f.gw.value.trim())) { err.hidden = false; err.textContent = (__EN?"The gateway is not valid.":'Hindi valid ang gateway.'); return; } if (p && f.gw.value.trim() && !IOS.sameNet(p.ip, f.gw.value.trim(), p.mask)) { err.hidden = false; err.textContent = (__EN?`The gateway must be in the same subnet (${IOS.netOf(p.ip, p.mask)}/${IOS.m2p(p.mask)}).`:`Ang gateway ay dapat nasa parehong subnet (${IOS.netOf(p.ip, p.mask)}/${IOS.m2p(p.mask)}).`); return; } }
+          c.dhcp = dh; if (!dh) { c.ip = f.ip.value.trim(); c.gw = f.gw.value.trim(); c.dns = f.dns.value.trim(); }
+          rebuild(); persist(); drawAll(); toast(dh ? (B.net.hosts[d.id].ip ? (__EN?`Got an IP: ${B.net.hosts[d.id].ip}`:`Nakakuha ng IP: ${B.net.hosts[d.id].ip}`) : (__EN?"Set to DHCP, but no DHCP server has answered yet.":'Naka-DHCP, pero wala pang sumasagot na DHCP server.')) : (__EN?"IP saved.":'Na-save ang IP.'));
+        };
+      } else if (hostSub === 'diag' && hostDiag && hostDiag.id === d.id) {
+        const it = hostDiag.items, bad = it.find(x => !x.ok);
+        sub.innerHTML = `<div class="dz-wpane"><b class="dz-wpt">Windows Network Diagnostics</b><ol class="dz-wdiag">${it.map(x => `<li class="${x.ok ? 'ok' : 'bad'}"><i aria-hidden="true">${x.ok ? '✓' : '✕'}</i><div><b>${x.t}</b>${x.m ? `<span class="tiny">${esc(x.m)}</span>` : ''}</div></li>`).join('')}</ol>${bad ? `<button type="button" class="btn sm" data-ws="health">♥ ${TT('Buksan ang Health para sa ayos', 'Open Health for the fix')}</button>` : `<p class="tiny muted">${TT('Walang nakitang problema.', 'No problems found.')}</p>`}</div>`;
+      }
+      // the clock for Duration keeps running while the window is open
+      clearInterval(durT); if (st.up) durT = setInterval(() => { const el = w.isConnected && w.querySelector('.dz-dur'); if (!el || !upAt[d.id]) { clearInterval(durT); return; } el.textContent = durFmt(Date.now() - upAt[d.id]); }, 1000);
+      w.addEventListener('click', e => {
+        const b = e.target.closest('[data-ws]'); if (!b) return; const s = b.dataset.ws;
+        if (s === 'close') return closeSide();
+        if (s === 'health') return openSide('health');
+        if (s === 'rel' || s === 'ren') {
+          // v2.25: DHCP release / renew, like ipconfig /release and ipconfig /renew in CMD
+          const hx = B.net.hosts[d.id]; if (!hx) return;
+          if (s === 'rel') { if (!hx.ip) { toast(TT('Wala pang IP na ire-release.', 'There is no IP to release.')); return; } const old = hx.ip; IOS.pcExec(B.net, hx, 'ipconfig /release'); actAdd(d.id, 342, 0); toast(TT(`Na-release ang ${old}. Pindutin ang Renew para kumuha ulit.`, `${old} released. Press Renew to get one again.`)); }
+          else { const out = IOS.pcExec(B.net, hx, 'ipconfig /renew'); const er = out.find(x => x && x.c === 'err'); actAdd(d.id, 684, hx.ip ? 684 : 0); toast(hx.ip ? TT((__EN?`Got an IP: ${hx.ip}`:`Nakakuha ng IP: ${hx.ip}`), `Got an IP: ${hx.ip}`) : (er && er.t) || TT((__EN?"No DHCP server answered.":'Walang DHCP server na sumagot.'), 'No DHCP server answered.')); }
+          lintCache = null; drawSide(); drawCanvas(); drawBar(); return;
+        }
+        if (s === 'off') { flushAuto(); c.nicOff = !c.nicOff; hostSub = null; hostDiag = null; rebuild(); persist(); drawAll(); toast(c.nicOff ? TT(`Naka-disable ang network adapter ng ${d.label}: walang cable o Wi-Fi na gagana hanggang i-Enable.`, `${d.label}'s network adapter is disabled: no cable or Wi-Fi works until you Enable it.`) : TT(`Naka-enable na ulit ang network adapter ng ${d.label}.`, `${d.label}'s network adapter is enabled again.`)); return; }
+        if (s === 'diag') { hostSub = 'diag'; hostDiag = { id: d.id, items: diagnose(d) }; SND(hostDiag.items.every(x => x.ok) ? 'ping' : 'err'); drawSide(); showSub(); return; }
+        flushAuto(); hostSub = hostSub === s ? null : s; drawSide(); showSub();
+      });
       if (k.srv) {
         const sv = section('Services', `<div class="dz-checks">${['http', 'https', 'dns', 'ssh'].map(s => `<label class="check"><input type="checkbox" data-svc="${s}" ${c.svcs[s] ? 'checked' : ''}><span>${SVCS[s][0]}</span></label>`).join('')}</div>`, true);
         sv.querySelectorAll('[data-svc]').forEach(x => x.onchange = () => { c.svcs[x.dataset.svc] = x.checked; persist(); lintCache = null; drawBar(); });
@@ -19664,7 +19846,23 @@ interface g0/0.10
         const sv = section('Backend servers', (__EN?`${srv.length ? `<div class="dz-checks">${srv.map(s => `<label class="check"><input type="checkbox" data-b="${s.id}" ${c.backends.includes(s.id) ? 'checked' : ''}><span>${esc(s.label)} <span class="tiny muted mono">${(B.net.hosts[s.id] || {}).ip || (__EN?"no IP":'walang IP')}</span></span></label>`).join('')}</div>` : (__EN?"<p class=\"tiny muted\">Add a Server to the floor plan first.</p>":'<p class="tiny muted">Magdagdag muna ng Server sa floor plan.</p>')}<p class="tiny muted">One-arm mode: the VIP is on the same network as the servers or routed to them. Round-robin, with an HTTP health check.</p>`:`${srv.length ? `<div class="dz-checks">${srv.map(s => `<label class="check"><input type="checkbox" data-b="${s.id}" ${c.backends.includes(s.id) ? 'checked' : ''}><span>${esc(s.label)} <span class="tiny muted mono">${(B.net.hosts[s.id] || {}).ip || (__EN?"no IP":'walang IP')}</span></span></label>`).join('')}</div>` : (__EN?"<p class=\"tiny muted\">Add a Server to the floor plan first.</p>":'<p class="tiny muted">Magdagdag muna ng Server sa floor plan.</p>')}<p class="tiny muted">One-arm mode: ang VIP ay nasa parehong network ng mga server o naa-route papunta sa kanila. Round-robin, may health check (HTTP).</p>`), true);
         sv.querySelectorAll('[data-b]').forEach(x => x.onchange = () => { c.backends = x.checked ? [...new Set([...c.backends, x.dataset.b])] : c.backends.filter(b => b !== x.dataset.b); persist(); lintCache = null; drawBar(); drawTabs(); });
       }
+      { const ft = w.querySelector('.dz-wfoot'); panel.querySelectorAll(':scope > .dz-sec').forEach(x => w.insertBefore(x, ft)); }   // Services / Backend servers sit above Close
       termSection(d, true);
+    }
+    // bring the part that just opened into view inside the window
+    function showSub() { const pn = panel.querySelector('.dz-wpane'); if (!pn) return; const pr = panel.getBoundingClientRect(), r = pn.getBoundingClientRect(); if (r.bottom > pr.bottom) panel.scrollTop += Math.min(r.bottom - pr.bottom + 12, r.top - pr.top - 8); }
+    // Diagnose: the same checks Windows runs, one step at a time, stopping at the first one that fails
+    function diagnose(d) {
+      const st = hostState(d), hn = st.hn, out = [], isp = Object.values(D.devs).some(x => bk(x.k) === 'isp');
+      const add = (ok, t, m) => { out.push({ ok, t, m }); return ok; };
+      if (!add(!st.off, TT('Network adapter', 'Network adapter'), st.off ? TT('Naka-disable. Pindutin ang Enable.', 'It is disabled. Press Enable.') : '')) return out;
+      if (!add(st.up, st.wifi ? TT('Wi-Fi connection', 'Wi-Fi connection') : TT('Cable', 'Cable'), st.up ? '' : st.lk ? TT('Naka-shutdown o sira ang port sa kabila, o lampas 100 m ang cable.', 'The port on the other end is shut down or broken, or the cable is over 100 m.') : wifiWhy(st.a) || TT('Walang cable o Wi-Fi.', 'No cable or Wi-Fi.'))) return out;
+      if (!add(!!hn.ip, TT('IP address', 'IP address'), hn.ip ? `${hn.ip}/${IOS.m2p(hn.mask)}` : d.cfg.dhcp ? (B.lease[d.id] || {}).msg || TT((__EN?"No DHCP server answered.":'Walang DHCP server na sumagot.'), 'No DHCP server answered.') : TT('Walang IP. Buksan ang Properties.', 'No IP. Open Properties.'))) return out;
+      if (hn.gw) { const r = runTest(D, B, d.id, hn.gw, 'icmp'); actTest(r); if (!add(r.ok, `Default gateway (${hn.gw})`, r.ok ? TT('Sumasagot sa ping.', 'Answers ping.') : r.msg)) { animate(r); return out; } }
+      else if (isp) { add(false, 'Default gateway', TT('Walang default gateway, kaya hindi makakalabas sa sariling network.', 'No default gateway, so it cannot leave its own network.')); return out; }
+      if (isp) { const r = runTest(D, B, d.id, '8.8.8.8', 'icmp'); actTest(r); animate(r); if (!add(r.ok, 'Internet (8.8.8.8)', r.ok ? TT('Nakakarating sa Internet.', 'Reaches the Internet.') : r.msg)) return out;
+        const dns = hn.dns || d.cfg.dns; if (dns) { const r2 = runTest(D, B, d.id, dns, 'dns'); add(r2.ok, `DNS server (${dns})`, r2.ok ? '' : r2.msg); } }
+      return out;
     }
     function ispPanel(d) {
       const n = B.net.devs[d.id];
@@ -19735,8 +19933,17 @@ interface g0/0.10
     }
 
     // ----- routers, L3 switches, managed/smart switches -----
+    // v2.25: routers, switches and firewalls show their ports like "show ip interface brief", next to who is plugged in
+    function ifStatus(d) {
+      const n = B.net.devs[d.id]; if (!n) return;
+      const ps = Object.keys(n.ifs).filter(p => peerOf(d.id, p) || n.ifs[p].ip || /^Vlan/i.test(p));
+      if (!ps.length) return;
+      const up = ps.filter(p => !n.ifs[p].shutdown && IOS.ifUp(B.net, n, p)).length;
+      const spd = p => /^Gigabit/.test(p) ? '1 Gbps' : /^Fast/.test(p) ? '100 Mbps' : /^Serial/.test(p) ? '1.544 Mbps' : /^TenGig/.test(p) ? '10 Gbps' : '—';
+      section(`Interface status <span class="pill ${up === ps.length ? 'ok' : up ? 'warn' : 'bad'}">${up}/${ps.length} up</span>`, `<table class="dz-tbl dz-ifst"><tr><th>Interface</th><th>IP address</th><th>Status</th><th>${TT('Nakakabit sa', 'Connected to')}</th></tr>${ps.map(p => { const i = n.ifs[p], st = i.shutdown ? ['bad', 'admin down'] : IOS.ifUp(B.net, n, p) ? ['ok', 'up'] : ['warn', 'down']; return `<tr><td class="mono">${esc(portLabel(d, p))}<div class="tiny muted">${spd(p)}</div></td><td class="mono">${i.ip ? cidr(i.ip, i.mask) : '—'}</td><td><span class="dz-ifdot ${st[0]}"></span>${st[1]}</td><td>${esc(peerOf(d.id, p)) || '<span class="muted">—</span>'}</td></tr>`; }).join('')}</table><p class="tiny muted">${TT('Pareho ng <span class="mono">show ip interface brief</span> sa CLI. Ang "admin down" ay naka-shutdown; ang "down" ay walang cable o sira ang kabila.', 'Same as <span class="mono">show ip interface brief</span> in the CLI. "admin down" is shut down; "down" means no cable or the other end is down.')}</p>`, true);
+    }
     function infraPanel(d) {
-      const n = B.net.devs[d.id]; const k = K[d.k];
+      const n = B.net.devs[d.id]; const k = K[d.k]; ifStatus(d);
       const isR = bk(d.k) === 'router', isSw = k.l2, isL3 = !!k.l3;
       const hn = section('Device', (__EN?`<form class="dz-form row2"><label class="fld">Hostname<input name="hn" value="${esc(n.hostname)}" autocomplete="off"></label><button class="btn sm" type="submit" data-auto>Apply</button></form>${portsInfo(d)}`:`<form class="dz-form row2"><label class="fld">Hostname<input name="hn" value="${esc(n.hostname)}" autocomplete="off"></label><button class="btn sm" type="submit" data-auto>I-apply</button></form>${portsInfo(d)}`), true);
       const hf = hn.querySelector('form'); hf.onsubmit = e => { e.preventDefault(); const v = hf.hn.value.trim().replace(/\s+/g, '-'); if (v && v !== n.hostname) apply(d.id, [`hostname ${v}`]); };
@@ -19849,7 +20056,7 @@ interface g0/0.10
       };
     }
     function fwPanel(d) {
-      const n = B.net.devs[d.id]; const z = d.cfg.zones;
+      const n = B.net.devs[d.id]; const z = d.cfg.zones; ifStatus(d);
       const ps = [...new Set([...conPorts(d.id), ...Object.keys(n.ifs).filter(p => n.ifs[p].ip)])].sort();
       const sec = section((__EN?"Interfaces and zones":'Interfaces at zones'), ps.length ? (__EN?`<form class="dz-ifs">${ps.map(p => { const i = n.ifs[p]; return `<div class="dz-if" data-p="${p}"><div class="dz-ifh"><b class="mono">${sh(p)}</b><span class="tiny muted">${esc(peerOf(d.id, p))}</span></div><div class="dz-ifb"><input name="ip" value="${cidr(i.ip, i.mask)}" placeholder="IP/prefix" autocomplete="off" aria-label="IP"><select name="z" aria-label="Zone"><option value="">Zone…</option>${['inside', 'dmz', 'outside'].map(x => `<option value="${x}" ${z[p] === x ? 'selected' : ''}>${x} (${ZL[x]})</option>`).join('')}</select></div></div>`; }).join('')}<p class="tiny muted">Security level: inside 100, DMZ 50, outside 0. Default: traffic from higher to lower is allowed (stateful, so replies come back), the reverse is blocked.</p><div class="err" hidden></div><button class="btn sm primary" type="submit" data-auto>Apply</button></form>`:`<form class="dz-ifs">${ps.map(p => { const i = n.ifs[p]; return `<div class="dz-if" data-p="${p}"><div class="dz-ifh"><b class="mono">${sh(p)}</b><span class="tiny muted">${esc(peerOf(d.id, p))}</span></div><div class="dz-ifb"><input name="ip" value="${cidr(i.ip, i.mask)}" placeholder="IP/prefix" autocomplete="off" aria-label="IP"><select name="z" aria-label="Zone"><option value="">Zone…</option>${['inside', 'dmz', 'outside'].map(x => `<option value="${x}" ${z[p] === x ? 'selected' : ''}>${x} (${ZL[x]})</option>`).join('')}</select></div></div>`; }).join('')}<p class="tiny muted">Security level: inside 100, DMZ 50, outside 0. Default: pinapayagan mula mataas papuntang mababa (stateful, kaya pinapayagan ang balik), bawal ang kabaligtaran.</p><div class="err" hidden></div><button class="btn sm primary" type="submit" data-auto>I-apply</button></form>`) : (__EN?"<p class=\"tiny muted\">Cable the firewall first.</p>":'<p class="tiny muted">I-cable muna ang firewall.</p>'), true);
       const f = sec.querySelector('form');
@@ -19899,9 +20106,9 @@ interface g0/0.10
     function termSection(d, isHost) {
       if (!panel.classList.contains('dz-clitab')) return;
       const cliBox = (t, html) => { const w = h(`<div class="dz-cli"><div class="dz-sb">${html}</div></div>`); panel.appendChild(w); return w.querySelector('.dz-sb'); };
-      const sec = cliBox(isHost ? 'Command Prompt' : 'CLI (Cisco IOS)', `<div class="term-wrap dz-term"><div class="term" role="log"></div><form class="term-input" autocomplete="off"><span class="pr"></span><input type="text" aria-label="Command" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send"></form>${isHost ? '' : `<div class="term-keys">${['Tab', '?', '↑', 'Ctrl+Z'].map(k => `<button type="button" data-k="${k}">${k}</button>`).join('')}</div>`}</div><p class="tiny muted">${isHost ? (__EN?"Try: ipconfig, ping 192.168.1.1, tracert 8.8.8.8, ipconfig /renew":'Subukan: ipconfig, ping 192.168.1.1, tracert 8.8.8.8, ipconfig /renew') : (__EN?"The same commands work here and in Labs. The config you type is saved in the design.":'Pareho ang gumagana dito at sa Labs. Ang config na ita-type mo ay nase-save sa design.')}</p>`, false);
+      const sec = cliBox(isHost ? 'CMD' : 'CLI (Cisco IOS)', `<div class="term-wrap dz-term"><div class="term" role="log"></div><form class="term-input" autocomplete="off"><span class="pr"></span><input type="text" aria-label="Command" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send"></form>${isHost ? '' : `<div class="term-keys">${['Tab', '?', '↑', 'Ctrl+Z'].map(k => `<button type="button" data-k="${k}">${k}</button>`).join('')}</div>`}</div><p class="tiny muted">${isHost ? (__EN?"Try: ipconfig, ping 192.168.1.1, tracert 8.8.8.8, ipconfig /renew":'Subukan: ipconfig, ping 192.168.1.1, tracert 8.8.8.8, ipconfig /renew') : (__EN?"The same commands work here and in Labs. The config you type is saved in the design.":'Pareho ang gumagana dito at sa Labs. Ang config na ita-type mo ay nase-save sa design.')}</p>`, false);
       const term = sec.querySelector('.term'), form = sec.querySelector('form'), inp = form.querySelector('input'), pr = form.querySelector('.pr');
-      const buf = terms[d.id] = terms[d.id] || [{ t: isHost ? `${d.label}: Command Prompt (type "help")` : (__EN?`${d.label} console. Press Enter, then "enable".`:`${d.label} console. Pindutin ang Enter, tapos "enable".`), c: 'sys' }];
+      const buf = terms[d.id] = terms[d.id] || [{ t: isHost ? `${d.label}: CMD (type "help")` : (__EN?`${d.label} console. Press Enter, then "enable".`:`${d.label} console. Pindutin ang Enter, tapos "enable".`), c: 'sys' }];
       let hi = null;
       const prm = () => { const n = B.net.devs[d.id]; return n ? (n.pending ? '' : IOS.prompt(n) + ' ') : 'C:\\> '; };
       const draw = () => { term.innerHTML = buf.slice(-300).map(l => l.p != null ? `<div class="ln-in"><span class="pr">${esc(l.p)}</span>${esc(l.t)}</div>` : `<div class="${l.c === 'err' ? 'ln-err' : l.c === 'ok' ? 'ln-ok' : l.c === 'sys' ? 'ln-sys' : ''}">${esc(l.t) || '&nbsp;'}</div>`).join(''); term.scrollTop = term.scrollHeight; pr.textContent = prm(); const n = B.net.devs[d.id]; inp.type = n && n.pending && n.pendingSecret ? 'password' : 'text'; };
@@ -19913,6 +20120,8 @@ interface g0/0.10
         } else if (hsx) {
           if (cmd.trim().toLowerCase() === 'cls') { buf.length = 0; draw(); return; }
           const out = IOS.pcExec(B.net, hsx, cmd); buf.push({ p, t: cmd }, ...out.map(x => typeof x === 'string' ? { t: x } : x));
+          // v2.25: pings and tracert count in the Activity (bytes sent / received) of the device window
+          if (/^(ping|tracert)\s/i.test(cmd.trim())) { let tx = 0, rx = 0; out.forEach(x => { const t = String(typeof x === 'string' ? x : x && x.t || ''); if (/Reply from|TTL expired|unreachable|Request timed out|^\s*\d+\s+(<?\d+ ms|\*)/i.test(t)) { tx += ECHO; if (!/timed out|^\s*\d+\s+\*/i.test(t)) rx += ECHO; } }); actAdd(d.id, tx, rx); const m = /^ping\s+(\S+)/i.exec(cmd.trim()), o = m && rx && ownerOf(B.net, m[1]); if (o && o !== d.id && D.devs[o] && K[D.devs[o].k].host) actAdd(o, rx, rx); }
           if (/^ip\s/i.test(cmd.trim()) && hsx.ip) { d.cfg.dhcp = false; d.cfg.ip = cidr(hsx.ip, hsx.mask); d.cfg.gw = hsx.gw || ''; persist(); }
         }
         hi = null; draw(); drawCanvas();
@@ -19935,17 +20144,50 @@ interface g0/0.10
       if (Object.values(D.devs).some(d => bk(d.k) === 'isp')) t.push(['8.8.8.8', 'Internet: 8.8.8.8'], ['1.1.1.1', 'Internet: 1.1.1.1']);
       const seen = new Set(); return t.filter(([ip]) => !seen.has(ip) && seen.add(ip));
     }
+    // v2.25: the Test panel (top bar, right end): source → destination, test type, then Run
+    // v2.25: with the Test panel open, a click on the floor plan fills it: first the source (a PC, laptop or server), then the destination
+    function testPickDev(id) {
+      const f = panel.querySelector('form.dz-tst'), d = D.devs[id]; if (!f || !d) return false;
+      const isH = K[d.k].host && bk(d.k) !== 'lb', ip = devIps(B.net, id)[0];
+      const setDst = () => { if (!ip) { toast(TT(`${d.label}: walang IP, kaya hindi pwedeng destination.`, `${d.label} has no IP, so it cannot be the destination.`)); return false; } if (![...f.dst.options].some(o => o.value === ip)) f.dst.add(new Option(`${d.label} (${ip})`, ip), f.dst.options.length - 1); f.dst.value = ip; f.custom.hidden = true; testPick = 'src'; return true; };
+      let ok;
+      if (testPick === 'src' && isH) { f.src.value = id; testSrc = id; testPick = 'dst'; ok = true; }
+      else ok = setDst();
+      if (!ok) return true;
+      const el = testPick === 'dst' ? f.src : f.dst; el.closest('.fld').classList.remove('dz-flash'); void el.offsetWidth; el.closest('.fld').classList.add('dz-flash');
+      testPickHint(f); SND('tap'); return true;
+    }
+    function testPickHint(f) { const hEl = f.querySelector('.dz-tst-hint'); if (!hEl) return; f.querySelectorAll('.fld').forEach(x => x.classList.remove('dz-next')); (testPick === 'src' ? f.src : f.dst).closest('.fld').classList.add('dz-next'); hEl.innerHTML = testPick === 'src' ? TT('👆 I-click sa floor plan ang <b>source</b> (PC, laptop o server), tapos ang <b>destination</b>.', '👆 Click the <b>source</b> on the floor plan (PC, laptop or server), then the <b>destination</b>.') : TT('👆 Ngayon, i-click ang <b>destination</b> sa floor plan, o pindutin ang Patakbuhin.', '👆 Now click the <b>destination</b> on the floor plan, or press Run.'); }
     function panelTest() {
       const hostsL = Object.values(D.devs).filter(d => K[d.k].host && bk(d.k) !== 'lb');
-      if (!hostsL.length) { panel.innerHTML = (__EN?"<div class=\"dz-empty\"><p class=\"small muted\">Add a PC, laptop or server first to run tests.</p></div>":'<div class="dz-empty"><p class="small muted">Magdagdag muna ng PC, laptop o server para makapag-test.</p></div>'); return; }
+      if (!hostsL.length) { panel.innerHTML = `<div class="dz-empty"><p class="small muted">${TT('Magdagdag muna ng PC, laptop o server para makapag-test.', 'Add a PC, laptop or server first to run a test.')}</p></div>`; return; }
       const tg = targets();
-      const prevSrc = (testRes && testRes.src) || (sel && sel.t === 'dev' && D.devs[sel.id] && K[D.devs[sel.id].k].host ? sel.id : hostsL[0].id);
-      const s = h((__EN?`<div class="stack" style="gap:12px"><form class="dz-form"><label class="fld">From (source)<select name="src">${hostsL.map(d => `<option value="${d.id}" ${d.id === prevSrc ? 'selected' : ''}>${esc(d.label)}</option>`).join('')}</select></label><label class="fld">To (destination)<select name="dst">${tg.map(([ip, n]) => `<option value="${ip}" ${testRes && testRes.dst === ip ? 'selected' : ''}>${esc(n)}</option>`).join('')}<option value="__c">Other IP…</option></select></label><input name="custom" placeholder="e.g. 10.1.1.1" hidden autocomplete="off" aria-label="Custom IP"><label class="fld">Test type<select name="svc">${Object.entries(SVCS).map(([k, v]) => `<option value="${k}" ${testRes && testRes.svc === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></label><button class="btn primary" type="submit">${icon('play')}Run</button></form><div class="dz-res"></div><div class="card stack" style="gap:8px"><b>Operational test</b><p class="tiny muted">Pings every host to each other, to the gateway, and to the Internet (if there's an ISP).</p><button class="btn sm" data-act="all">Test everything</button><div class="dz-mx"></div></div></div>`:`<div class="stack" style="gap:12px"><form class="dz-form"><label class="fld">Mula (source)<select name="src">${hostsL.map(d => `<option value="${d.id}" ${d.id === prevSrc ? 'selected' : ''}>${esc(d.label)}</option>`).join('')}</select></label><label class="fld">Papunta (destination)<select name="dst">${tg.map(([ip, n]) => `<option value="${ip}" ${testRes && testRes.dst === ip ? 'selected' : ''}>${esc(n)}</option>`).join('')}<option value="__c">Ibang IP…</option></select></label><input name="custom" placeholder="hal. 10.1.1.1" hidden autocomplete="off" aria-label="Custom IP"><label class="fld">Uri ng test<select name="svc">${Object.entries(SVCS).map(([k, v]) => `<option value="${k}" ${testRes && testRes.svc === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></label><button class="btn primary" type="submit">${icon('play')}Patakbuhin</button></form><div class="dz-res"></div><div class="card stack" style="gap:8px"><b>Operational test</b><p class="tiny muted">Pina-ping ang lahat ng host sa isa't isa, sa gateway, at sa Internet (kung may ISP).</p><button class="btn sm" data-act="all">Subukan lahat</button><div class="dz-mx"></div></div></div>`));
+      const selH = sel && sel.t === 'dev' && D.devs[sel.id] && K[D.devs[sel.id].k].host && bk(D.devs[sel.id].k) !== 'lb' ? sel.id : null;
+      const prevSrc = [testSrc, testRes && testRes.src, selH, hostsL[0].id].find(x => x && D.devs[x] && hostsL.includes(D.devs[x]));
+      const myIp = (B.net.hosts[prevSrc] || {}).ip;
+      const prevDst = testRes && testRes.dst && tg.some(([ip]) => ip === testRes.dst) ? testRes.dst : (tg.find(([ip]) => { const o = ip !== myIp && ownerOf(B.net, ip); return o && D.devs[o] && K[D.devs[o].k].host; }) || tg.find(([ip]) => ip !== myIp) || [])[0];
+      const s = h(`<div class="stack" style="gap:12px"><form class="dz-form dz-tst">
+        <div class="dz-tst-row">
+          <label class="fld"><span><b class="dz-tst-n">1</b> Source <small class="muted">${TT('(mula)', '(from)')}</small></span><select name="src">${hostsL.map(d => `<option value="${d.id}" ${d.id === prevSrc ? 'selected' : ''}>${esc(d.label)}${(B.net.hosts[d.id] || {}).ip ? ' (' + B.net.hosts[d.id].ip + ')' : ''}</option>`).join('')}</select></label>
+          <button type="button" class="btn ghost sm dz-swap" data-act="swap" title="${TT('Pagpalitin ang source at destination', 'Swap source and destination')}" aria-label="${TT('Pagpalitin ang source at destination', 'Swap source and destination')}">⇄</button>
+          <label class="fld"><span><b class="dz-tst-n">2</b> Destination <small class="muted">${TT('(papunta)', '(to)')}</small></span><select name="dst">${tg.map(([ip, n]) => `<option value="${ip}" ${ip === prevDst ? 'selected' : ''}>${esc(n)}</option>`).join('')}<option value="__c">${TT('Ibang IP…', 'Other IP…')}</option></select><input name="custom" placeholder="${TT('hal.', 'e.g.')} 10.1.1.1" hidden autocomplete="off" aria-label="Custom IP"></label>
+          <label class="fld"><span><b class="dz-tst-n">3</b> ${TT('Uri ng test', 'Test type')}</span><select name="svc">${Object.entries(SVCS).map(([k, v]) => `<option value="${k}" ${testRes && testRes.svc === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></label>
+          <button class="btn primary dz-tst-go" type="submit">${icon('play')}${TT('Patakbuhin', 'Run')}</button>
+        </div><p class="tiny muted dz-tst-hint"></p></form><div class="dz-res"></div><div class="card stack dz-tst-all" style="gap:8px"><div class="row between" style="gap:10px;flex-wrap:wrap"><div><b>Operational test</b><div class="tiny muted">${TT("Pina-ping ang lahat ng host sa isa't isa, sa gateway, at sa Internet (kung may ISP).", 'Pings every host to each other, to the gateway, and to the Internet (if there is an ISP).')}</div></div><button class="btn sm" data-act="all">${TT('Subukan lahat', 'Test everything')}</button></div><div class="dz-mx"></div></div></div>`);
       panel.appendChild(s);
       const f = s.querySelector('form');
-      f.dst.onchange = () => { f.custom.hidden = f.dst.value !== '__c'; };
-      f.onsubmit = e => { e.preventDefault(); const dst = f.dst.value === '__c' ? f.custom.value.trim() : f.dst.value; testRes = runTest(D, B, f.src.value, dst, f.svc.value); showRes(); animate(testRes); SND(testRes.ok ? 'ping' : 'err'); };
-      const showRes = () => { const r = testRes; if (!r) return; s.querySelector('.dz-res').innerHTML = `<div class="dz-out ${r.ok ? 'ok' : 'bad'}"><b>${r.ok ? (__EN?"✓ Works":'✓ Gumagana') : (__EN?"✕ Didn't reach":'✕ Hindi umabot')}</b><p>${esc(r.msg)}</p>${r.hops && r.hops.length ? `<div class="tiny mono muted">Hops: ${r.hops.join(' → ')}</div>` : ''}</div>`; };
+      f.dst.onchange = () => { f.custom.hidden = f.dst.value !== '__c'; if (!f.custom.hidden) f.custom.focus(); };
+      f.src.onchange = () => { testSrc = f.src.value; }; testPickHint(f);
+      s.querySelector('[data-act=swap]').onclick = () => {
+        // the destination becomes the source when it is a PC, laptop or server; the old source becomes the destination
+        const dIp = f.dst.value === '__c' ? f.custom.value.trim() : f.dst.value, o = ownerOf(B.net, dIp), sIp = (B.net.hosts[f.src.value] || {}).ip;
+        if (!o || !hostsL.some(x => x.id === o)) { toast(TT('Ang destination ay hindi PC, laptop o server, kaya hindi ito pwedeng maging source.', 'The destination is not a PC, laptop or server, so it cannot be the source.')); return; }
+        f.src.value = o; testSrc = o; if (sIp && [...f.dst.options].some(x => x.value === sIp)) { f.dst.value = sIp; f.custom.hidden = true; } };
+      f.onsubmit = e => { e.preventDefault(); const dst = f.dst.value === '__c' ? f.custom.value.trim() : f.dst.value; testSrc = f.src.value; testRes = runTest(D, B, f.src.value, dst, f.svc.value); actTest(testRes); showRes(); animate(testRes); SND(testRes.ok ? 'ping' : 'err'); };
+      const showRes = () => {
+        const r = testRes; if (!r) return; const path = (r.chain || []).filter(x => D.devs[x]).map(x => esc(L(x)));
+        s.querySelector('.dz-res').innerHTML = `<div class="dz-out ${r.ok ? 'ok' : 'bad'}"><div class="dz-tst-sum"><b>${r.ok ? TT((__EN?"✓ Works":'✓ Gumagana'), '✓ It works') : TT((__EN?"✕ Didn't reach":'✕ Hindi umabot'), "✕ It didn't get through")}</b><span class="tiny muted">${esc(L(r.src))} → ${esc(r.dst)} · ${esc((SVCS[r.svc] || SVCS.icmp)[0])}</span></div><p>${esc(r.msg)}</p>${path.length > 1 ? `<div class="tiny dz-tst-path">${path.join(' <span aria-hidden="true">→</span> ')}</div>` : ''}${r.hops && r.hops.length ? `<div class="tiny mono muted">Hops: ${r.hops.join(' → ')}</div>` : ''}</div>`;
+      };
       showRes();
       s.querySelector('[data-act=all]').onclick = () => { matrix = runMatrix(); drawMx(); SND(matrix.n && matrix.ok === matrix.n ? 'win' : 'err'); };
       const drawMx0 = () => { if (matrix && matrix.blocked) s.querySelector('.dz-mx').insertAdjacentHTML('beforeend', `<p class="tiny muted">🔒 ${TT(`Kasama ang ${matrix.blocked} ping na sinadyang hinarang ng access rules ng department (pasado iyon).`, `Includes ${matrix.blocked} pings blocked on purpose by the department access rules (those pass).`)}</p>`); };

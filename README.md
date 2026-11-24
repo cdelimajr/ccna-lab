@@ -1,6 +1,6 @@
 # CCNA Lab 200-301: libreng download
 
-**Pinakabagong version: 2.24.0** (November 23, 2026)
+**Pinakabagong version: 2.25.0** (November 24, 2026)
 
 ### 👉 Isang link para sa lahat: **https://cdelimajr.github.io/ccna-lab/** (Windows, Android at browser version, may QR para sa phone)
 
@@ -36,19 +36,23 @@ Hiwalay ang accounts at progress ng Lite/Offline sa Full app. Para ilipat sila (
 
 Idinadagdag ang mga bagong account; kapag pareho ang username, pinagsasama ang progress at walang nawawala.
 
-## Bago sa 2.24.0
+## Bago sa 2.25.0
 
-- Designer: tuloy-tuloy na pag-cable. Piliin ang switch (⊕ o right-click → Ikabit ang cable), tapos i-click o i-tap isa-isa ang mga PC; hindi na kailangang piliin ulit ang switch. Kapag PC ang inuna mo, ang switch na ang magiging source. Tapos, Esc, right-click o click sa bakante para tumigil
-- Designer: sabay-sabay na cable. I-drag sa bakante para piliin ang maraming PC, tapos ⊕ o right-click sa switch → "Ikabit dito ang mga napili"; isang Undo lang para bawiin lahat
-- May bar sa itaas (sa phone, sa ibaba) na nagpapakita ng source, ilan na ang naikabit at ilang port pa ang bakante, at may guhit na sumusunod sa mouse papunta sa susunod na device
+- Designer: ang window ng PC, laptop at server ay parang "Wi-Fi Status" / "Ethernet Status" ng Windows: Connection (IPv4/IPv6 connectivity, media state, SSID, duration, speed, signal quality) at Activity (bytes na sent at received)
+- Mga button na parang Windows: Details… (IP, mask, gateway, DNS, MAC, at Release/Renew ng DHCP), Wireless Properties (SSID at password), Properties (DHCP o static IP), Disable/Enable ng network adapter, Diagnose (sinusuri hakbang-hakbang ang adapter, cable/Wi-Fi, IP, gateway, Internet at DNS), at Close
+- Ang "Command Prompt" tab ay CMD na; tinanggal ang Test tab sa device window
+- Bagong Test panel sa dulo (kanan) ng mga panel: source, destination at uri ng test. I-click sa floor plan ang source, tapos ang destination; may ⇄ para pagpalitin, at ipinapakita ang dinaanang devices
+- Router, switch at firewall: bagong "Interface status" (parang show ip interface brief) na may IP, up/down at kung ano ang nakakabit
 
 ---
 
-**English:** Free CCNA 200-301 trainer. The download above is the one installer for everyone (always version 2.24.0 or newer); on the first open pick learner or Trainor/Admin. Extract the zip, run Setup.exe, and choose More info → Run anyway if Windows SmartScreen asks. If Smart App Control blocks it, save CCNA-Lab-200-301.html and open it in Edge or Chrome instead: same app, no install. Coming from Lite or Offline? In the old app open Admin → Backup and restore → Save as file, then in the Full app open Admin → Backup and restore → Open file… → Restore.
+**English:** Free CCNA 200-301 trainer. The download above is the one installer for everyone (always version 2.25.0 or newer); on the first open pick learner or Trainor/Admin. Extract the zip, run Setup.exe, and choose More info → Run anyway if Windows SmartScreen asks. If Smart App Control blocks it, save CCNA-Lab-200-301.html and open it in Edge or Chrome instead: same app, no install. Coming from Lite or Offline? In the old app open Admin → Backup and restore → Save as file, then in the Full app open Admin → Backup and restore → Open file… → Restore.
 
-- Designer: continuous cabling. Pick the switch (⊕ or right-click → Connect a cable), then click or tap the PCs one after another; no need to pick the switch again. If you start from a PC, the switch becomes the source. Done, Esc, right-click or a click on empty space stops it
-- Designer: cable many at once. Drag on empty space to select many PCs, then ⊕ or right-click a switch → "Cable the selected here"; one Undo takes them all back
-- A bar on top (at the bottom on phones) shows the source, how many cables are done and how many ports are free, and a line follows the mouse to the next device
+- Designer: the PC, laptop and server window looks like the Windows "Wi-Fi Status" / "Ethernet Status": Connection (IPv4/IPv6 connectivity, media state, SSID, duration, speed, signal quality) and Activity (bytes sent and received)
+- Windows-style buttons: Details… (IP, mask, gateway, DNS, MAC, plus DHCP Release/Renew), Wireless Properties (SSID and password), Properties (DHCP or static IP), Disable/Enable the network adapter, Diagnose (checks adapter, cable/Wi-Fi, IP, gateway, Internet and DNS step by step), and Close
+- The "Command Prompt" tab is now CMD; the Test tab is gone from the device window
+- New Test panel at the right end of the panels: source, destination and test type. Click the source on the floor plan, then the destination; ⇄ swaps them, and the devices on the path are shown
+- Routers, switches and firewalls: new "Interface status" (like show ip interface brief) with IP, up/down and what is plugged in
 
 Gawa ni / Created by: **CODJ**
 
