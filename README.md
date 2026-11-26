@@ -1,6 +1,6 @@
 # CCNA Lab 200-301: libreng download
 
-**Pinakabagong version: 2.25.0** (November 24, 2026)
+**Pinakabagong version: 2.26.0** (November 26, 2026)
 
 ### 👉 Isang link para sa lahat: **https://cdelimajr.github.io/ccna-lab/** (Windows, Android at browser version, may QR para sa phone)
 
@@ -8,7 +8,7 @@ Libreng CCNA 200-301 trainer: lessons, CLI labs, 120-item practice exam at Netwo
 
 ## ⬇ [I-download ang installer (Windows 10/11)](https://github.com/cdelimajr/ccna-lab/raw/main/CCNA-Lab-200-301-Setup.zip)
 
-`CCNA-Lab-200-301-Setup.zip` · 80.4 MB · laging ang pinakabagong version ang nasa link na ito.
+`CCNA-Lab-200-301-Setup.zip` · 80.5 MB · laging ang pinakabagong version ang nasa link na ito.
 
 **Iisang installer para sa lahat:** trainee, trainor, admin at may-ari. Sa unang bukas, piliin ang **Mag-aaral ako** o **Trainor o Admin ako**. Ang mga lumang link ng Lite at Offline ay nagbibigay na rin ng installer na ito.
 
@@ -36,23 +36,25 @@ Hiwalay ang accounts at progress ng Lite/Offline sa Full app. Para ilipat sila (
 
 Idinadagdag ang mga bagong account; kapag pareho ang username, pinagsasama ang progress at walang nawawala.
 
-## Bago sa 2.25.0
+## Bago sa 2.26.0
 
-- Designer: ang window ng PC, laptop at server ay parang "Wi-Fi Status" / "Ethernet Status" ng Windows: Connection (IPv4/IPv6 connectivity, media state, SSID, duration, speed, signal quality) at Activity (bytes na sent at received)
-- Mga button na parang Windows: Details… (IP, mask, gateway, DNS, MAC, at Release/Renew ng DHCP), Wireless Properties (SSID at password), Properties (DHCP o static IP), Disable/Enable ng network adapter, Diagnose (sinusuri hakbang-hakbang ang adapter, cable/Wi-Fi, IP, gateway, Internet at DNS), at Close
-- Ang "Command Prompt" tab ay CMD na; tinanggal ang Test tab sa device window
-- Bagong Test panel sa dulo (kanan) ng mga panel: source, destination at uri ng test. I-click sa floor plan ang source, tapos ang destination; may ⇄ para pagpalitin, at ipinapakita ang dinaanang devices
-- Router, switch at firewall: bagong "Interface status" (parang show ip interface brief) na may IP, up/down at kung ano ang nakakabit
+- Bagong presyo: Essentials ₱199/buwan (₱499 sa 3 buwan, ₱1,490 sa 1 taon), Pro ₱349/buwan (₱899, ₱2,990), Premium ₱549/buwan (₱1,390, ₱4,490). Kasama na sa Pro ang buong 120-question exam; 10 device na sa isang design ng Free plan
+- Designer, Test: i-click ang source (hal. PC1), tapos ang destination (hal. PC8): tatakbo agad ang test, wala nang Patakbuhin. May bar na nagpapakita ng resulta, uri ng test at ↻ para ulitin
+- Designer, Lock: i-click ang 🔒 sa tabi ng kahit anong device o shape (o pindutin ang L). Kulay abo ang naka-lock; hindi na kailangan ang right-click
+- Designer: sa napiling device, may singsing ang mga nasa kabilang dulo ng cable o Wi-Fi at nakasulat ang port sa bawat dulo. Sa device window, "Nasa kabilang dulo": i-click para pumunta roon
+- Designer: bagong button sa floor plan para itago o ipakita ang Wi-Fi range (lumalabas pa rin sa AP na napili)
+- Designer: bagong button sa floor plan para i-lock o i-unlock lahat ng zone at shape nang sabay; hindi na ginagalaw ng Auto-design "Ayusin ang puwesto" ang mga naka-lock na device; isang mensahe (toast) na lang ang lumalabas, hindi na nagpapatong
 
 ---
 
-**English:** Free CCNA 200-301 trainer. The download above is the one installer for everyone (always version 2.25.0 or newer); on the first open pick learner or Trainor/Admin. Extract the zip, run Setup.exe, and choose More info → Run anyway if Windows SmartScreen asks. If Smart App Control blocks it, save CCNA-Lab-200-301.html and open it in Edge or Chrome instead: same app, no install. Coming from Lite or Offline? In the old app open Admin → Backup and restore → Save as file, then in the Full app open Admin → Backup and restore → Open file… → Restore.
+**English:** Free CCNA 200-301 trainer. The download above is the one installer for everyone (always version 2.26.0 or newer); on the first open pick learner or Trainor/Admin. Extract the zip, run Setup.exe, and choose More info → Run anyway if Windows SmartScreen asks. If Smart App Control blocks it, save CCNA-Lab-200-301.html and open it in Edge or Chrome instead: same app, no install. Coming from Lite or Offline? In the old app open Admin → Backup and restore → Save as file, then in the Full app open Admin → Backup and restore → Open file… → Restore.
 
-- Designer: the PC, laptop and server window looks like the Windows "Wi-Fi Status" / "Ethernet Status": Connection (IPv4/IPv6 connectivity, media state, SSID, duration, speed, signal quality) and Activity (bytes sent and received)
-- Windows-style buttons: Details… (IP, mask, gateway, DNS, MAC, plus DHCP Release/Renew), Wireless Properties (SSID and password), Properties (DHCP or static IP), Disable/Enable the network adapter, Diagnose (checks adapter, cable/Wi-Fi, IP, gateway, Internet and DNS step by step), and Close
-- The "Command Prompt" tab is now CMD; the Test tab is gone from the device window
-- New Test panel at the right end of the panels: source, destination and test type. Click the source on the floor plan, then the destination; ⇄ swaps them, and the devices on the path are shown
-- Routers, switches and firewalls: new "Interface status" (like show ip interface brief) with IP, up/down and what is plugged in
+- New prices: Essentials ₱199/month (₱499 for 3 months, ₱1,490 for 1 year), Pro ₱349/month (₱899, ₱2,990), Premium ₱549/month (₱1,390, ₱4,490). Pro now includes the full 120-question exam; Free designs hold 10 devices
+- Designer, Test: click the source (e.g. PC1), then the destination (e.g. PC8): the test runs right away, no Run button. A bar shows the result, the test type and ↻ to run it again
+- Designer, Lock: click the 🔒 next to any device or shape (or press L). Locked items turn gray; no right-click needed
+- Designer: on the selected device, the devices at the other end of each cable or Wi-Fi get a ring and each end shows its port. The device window lists "At the other end": click one to go there
+- Designer: a new button on the floor plan hides or shows the Wi-Fi range (the selected AP still shows it)
+- Designer: a new floor-plan button locks or unlocks every zone and shape at once; Auto-design "arrange" leaves locked devices where they are; only one message (toast) shows at a time, no more overlapping
 
 Gawa ni / Created by: **CODJ**
 

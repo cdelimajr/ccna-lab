@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>window.APP_VERSION="2.25.0";/*CCNA_APP_VERSION="2.25.0"*/
+<script>window.APP_VERSION="2.26.0";/*CCNA_APP_VERSION="2.26.0"*/
 (function(){try{if(location.protocol==='https:'&&!/Electron/.test(navigator.userAgent))return;var v=localStorage.getItem('ccna.upd.v');if(!v)return;
 var c=function(a,b){a=a.split('.');b=b.split('.');for(var i=0;i<3;i++){var d=(+a[i]||0)-(+b[i]||0);if(d)return d;}return 0;};var d=c(v,window.APP_VERSION);
 if(d<0){localStorage.removeItem('ccna.upd.html');localStorage.removeItem('ccna.upd.v');return;}if(d===0)return;
@@ -2180,6 +2180,69 @@ body.tour-on .bot-fab, body.tour-on .zfab { visibility: hidden; }
 .dz-ifdot.ok { background: var(--ok); } .dz-ifdot.warn { background: var(--warn); } .dz-ifdot.bad { background: var(--bad); }
 .dz-sec > summary .pill { margin-left: 6px; font-size: .66rem; padding: 0 7px; vertical-align: middle; }
 .dz-tst-all { padding: 10px 14px; } .dz-tst-all .dz-mx:empty { display: none; }
+
+/* ---------- v2.26: lock by color, far ends, test mode, Wi-Fi range toggle ---------- */
+:root { --dz-lock: #8a94a6; }
+/* lock: one click on the padlock; locked = gray outline (shapes keep their fill and text color) */
+.dz-lk { cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .12s; }
+.dz-lk circle:not(.phh) { fill: var(--panel); stroke: var(--line-2); stroke-width: 1.2; }
+.dz-lk circle.phh { fill: transparent; stroke: none; }
+.dz-lk path { fill: none; stroke: var(--fg-3); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.dz-lk.on { opacity: 1; pointer-events: auto; }
+.dz-lk.on circle:not(.phh) { fill: var(--dz-lock); stroke: var(--panel); stroke-width: 1.6; }
+.dz-lk.on path { stroke: #fff; }
+.dz-lk:hover circle:not(.phh) { stroke: var(--accent); stroke-width: 2; }
+.dz-dev.on .dz-lk { opacity: 1; pointer-events: auto; }
+@media (hover: hover) { .dz-dev:hover .dz-lk { opacity: 1; pointer-events: auto; } }
+.dz-shape.locked > g[style] { stroke: var(--dz-lock) !important; }
+.dz-shape.locked > g[style] path[style] { fill: var(--dz-lock) !important; }
+.dz-dev.locked { cursor: default; }
+.dz-lkring { fill: none; stroke: var(--dz-lock); stroke-width: 2.4; stroke-dasharray: 5 3.5; pointer-events: none; }
+.dz-dev.locked .dz-dl { fill: var(--dz-lock); }
+.lg.lock { background: var(--dz-lock); }
+.dz-wlk { flex: none; border: 1px solid var(--line-2); background: var(--panel); color: var(--fg-2); border-radius: 999px; padding: 5px 11px; font: 600 .76rem/1 var(--f-body, inherit); cursor: pointer; white-space: nowrap; }
+.dz-wlk:hover { border-color: var(--accent); color: var(--accent); }
+.dz-wlk.on { background: var(--dz-lock); border-color: var(--dz-lock); color: #fff; }
+/* far ends of the selected device */
+.dz-peer { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 3 3; opacity: .8; pointer-events: none; }
+.dz-dev.fehov .hit { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 3; }
+.dz-pl { font: 700 10.5px/1 var(--f-mono, ui-monospace, monospace); fill: var(--fg-2); paint-order: stroke; stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+.dz-pl.far { fill: var(--accent); }
+.dz-fe { display: grid; gap: 6px; margin: 2px 0 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel-2); }
+.dz-fe-h { font-size: .78rem; font-weight: 700; color: var(--fg-2); }
+.dz-fe-l { display: flex; flex-wrap: wrap; gap: 6px; }
+.dz-fe-i { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border: 1px solid var(--line-2); border-left: 3px solid var(--ok); border-radius: 10px; background: var(--panel); color: var(--fg); cursor: pointer; text-align: left; font: inherit; min-height: 36px; }
+.dz-fe-i.warn { border-left-color: var(--warn); } .dz-fe-i.bad { border-left-color: var(--bad); }
+.dz-fe-i:hover { border-color: var(--accent); }
+.dz-fe-i svg { width: 30px; height: 26px; flex: none; }
+.dz-fe-i span { display: grid; line-height: 1.2; } .dz-fe-i b { font-size: .8rem; } .dz-fe-i small { font-size: .68rem; color: var(--fg-3); }
+/* test mode */
+.dz-cabbar.dz-tbar { border-color: var(--accent); }
+.dz-tbi { background: var(--accent-soft); color: var(--accent); font-size: .8rem; }
+.dz-tq { font-style: normal; color: var(--accent); font-weight: 600; }
+.dz-tr { font-weight: 700; } .dz-tr.ok { color: var(--ok); } .dz-tr.bad { color: var(--bad); }
+.dz-tbar .dz-cbt small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 46ch; }
+.dz-tsvc { flex: none; height: 34px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--panel); color: var(--fg); font: 500 .78rem/1 var(--f-body, inherit); padding: 0 6px; max-width: 128px; }
+.dz-tbadge rect { fill: var(--accent); stroke: var(--panel); stroke-width: 2; }
+.dz-tbadge text { font: 700 10.5px/1 var(--f-body, sans-serif); fill: #fff; }
+.dz-tbadge.dst rect { fill: #5b6b86; } .dz-tbadge.dst.ok rect { fill: var(--ok); } .dz-tbadge.dst.bad rect { fill: var(--bad); }
+.dz-dev.tsel .hit { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2.5; }
+.dz-dev.tsel.dst .hit { stroke-dasharray: none; }
+.dz-tst-go { align-self: end; }
+/* Wi-Fi range toggle on the canvas */
+.dz-zfab .dz-zwifi .sl { stroke: currentColor; opacity: 0; }
+.dz-zfab .dz-zwifi.off { color: var(--fg-3); }
+.dz-zfab .dz-zwifi.off .sl { opacity: 1; }
+.dz-zfab button[hidden] { display: none; }
+@media (max-width: 640px) {
+  .dz-cabbar.dz-tbar { flex-wrap: wrap; left: 8px; right: 8px; gap: 6px; padding: 6px 8px; }
+  .dz-tbar .dz-tbi { display: none; }
+  .dz-tbar .dz-cbt { flex: 1 1 100%; } .dz-tbar .dz-cbt b { font-size: .8rem; } .dz-tbar .dz-cbt small { max-width: none; font-size: .7rem; }
+  .dz-tbar .dz-tsvc { flex: 1; max-width: none; height: 32px; } .dz-tbar .btn { min-height: 32px; padding: 0 10px; }
+}
+.dz-dev.locked > :not(.dz-ph):not(.dz-lk):not(.hit):not(.dz-lkring) { filter: grayscale(1); opacity: .8; }
+.dz-zfab .dz-zlock .cl { display: none; } .dz-zfab .dz-zlock.on .cl { display: inline; } .dz-zfab .dz-zlock.on .op { display: none; }
+.dz-zfab .dz-zlock.on { color: #fff; background: var(--dz-lock); }
 
 </style>
 </head>
@@ -15509,10 +15572,15 @@ interface g0/0.10
   const L = window.LIC;
   // payment settings: the owner's own settings on an owner device; everywhere else the owner's published (signed) settings
   const ownerDev = () => !!(L && L.hasOwner());
+  // v2.26: new prices (Essentials 199 / Pro 349 / Premium 549 a month). The owner's own saved settings that still hold
+  // the old default prices (never changed by hand) take the new ones; published prices change only when the owner publishes.
+  const PDEF = { price: '549', priceYear: '4490', priceQ: '1390', priceE: '199', priceYearE: '1490', priceQE: '499', priceP: '349', priceYearP: '2990', priceQP: '899' };
+  const POLD = { price: '799', priceYear: '7490', priceQ: '1990', priceE: '299', priceYearE: '2990', priceQE: '790', priceP: '499', priceYearP: '4790', priceQP: '1290' };
   const cfg = () => {
     const pb = L && L.pub(), raw = ownerDev() ? (get(CK, {}) || {}) : Object.assign({}, (pb && pb.cfg) || {});
+    if (ownerDev()) Object.keys(POLD).forEach(f => { if (String(raw[f]) === POLD[f]) raw[f] = PDEF[f]; });
     if (typeof raw.trialDays === 'number') delete raw.trialDays; // old builds saved trialDays: 0 by default
-    const c = Object.assign({ gcash: '', maya: '', gotyme: '', bank: '', bankName: '', shopeepay: '', grabpay: '', coins: '', paypal: '', name: '', price: '799', priceYear: '7490', priceQ: '1990', priceE: '299', priceYearE: '2990', priceQE: '790', priceP: '499', priceYearP: '4790', priceQP: '1290', linkME: '', linkYE: '', linkMP: '', linkYP: '', linkQ: '', linkQE: '', linkQP: '', trialDays: '7', bundle: '10:15,25:25,50:35', period: 'month', contact: '', qr: '', linkM: '', linkY: '', promoNote: '', sale: null }, raw);
+    const c = Object.assign({ gcash: '', maya: '', gotyme: '', bank: '', bankName: '', shopeepay: '', grabpay: '', coins: '', paypal: '', name: '', ...PDEF, linkME: '', linkYE: '', linkMP: '', linkYP: '', linkQ: '', linkQE: '', linkQP: '', trialDays: '7', bundle: '10:15,25:25,50:35', period: 'month', contact: '', qr: '', linkM: '', linkY: '', promoNote: '', sale: null }, raw);
     // settings saved before v2.8 had one price "per month" or "per year": a yearly one becomes the 1-year plan
     if (raw.priceYear === undefined && raw.period === 'year') { c.priceYear = c.price; c.price = ''; }
     return c;
@@ -15602,14 +15670,15 @@ interface g0/0.10
   // mini: Mini exam questions; subnetDay: Subnetting Trainer questions a day; ai / auto: per month
   // v2.23.1: Lab Simulator, Lab Challenges and Missions: Free 2 each (Basic), Essentials 20 each (Basic + Intermediate),
   // Pro 100 each (every level), Premium all of them. refs = CCNA Bot, Cheat sheets, Glossary and Tips
+  // v2.26: Free designs hold 10 devices (was 5); Pro opens the full 120-question exam (was Premium only)
   const TL = {
-    free: { lv: ['Basic'], labs: 2, challenges: 2, mini: 10, designs: 1, devices: 5, mLv: ['Basic'], missions: 2, subnetDay: 3, ai: 1, auto: 1, planWeeks: 4, fullKey: false, exam: false, extras: false, cert: 0, refs: false },
+    free: { lv: ['Basic'], labs: 2, challenges: 2, mini: 10, designs: 1, devices: 10, mLv: ['Basic'], missions: 2, subnetDay: 3, ai: 1, auto: 1, planWeeks: 4, fullKey: false, exam: false, extras: false, cert: 0, refs: false },
     ess: { lv: ['Basic', 'Intermediate'], labs: 20, challenges: 20, mini: 30, designs: 10, devices: 30, mLv: ['Basic', 'Intermediate'], missions: 20, subnetDay: 30, ai: 20, auto: 20, planWeeks: 12, fullKey: true, exam: false, extras: true, cert: 0, refs: true },
-    pro: { lv: ['Basic', 'Intermediate', 'Advanced'], labs: 100, challenges: 100, mini: 30, designs: 50, devices: 100, mLv: ['Basic', 'Intermediate', 'Advanced'], missions: 100, subnetDay: U, ai: 200, auto: 100, planWeeks: 12, fullKey: true, exam: false, extras: true, cert: 1, refs: true },
+    pro: { lv: ['Basic', 'Intermediate', 'Advanced'], labs: 100, challenges: 100, mini: 30, designs: 50, devices: 100, mLv: ['Basic', 'Intermediate', 'Advanced'], missions: 100, subnetDay: U, ai: 200, auto: 100, planWeeks: 12, fullKey: true, exam: true, extras: true, cert: 1, refs: true },
     prem: { lv: ['Basic', 'Intermediate', 'Advanced'], labs: U, challenges: U, mini: 30, designs: U, devices: U, mLv: null, missions: U, subnetDay: U, ai: U, auto: U, planWeeks: 12, fullKey: true, exam: true, extras: true, cert: 2, refs: true }
   };
   const TNAME = { free: 'Free', ess: 'Essentials', pro: 'Pro', prem: 'Premium' };
-  const TTAG = { free: t('Magsimula nang walang commitment', 'Start exploring with no commitment'), ess: t('Para sa estudyante at self-learner', 'For students and self-learners'), pro: t('Para sa seryosong nag-aaral at instructor', 'For serious learners and instructors'), prem: t('Para sa classroom at institusyon', 'For classrooms and institutions') };
+  const TTAG = { free: t('Magsimula nang walang commitment', 'Start exploring with no commitment'), ess: t('Para sa estudyante at self-learner', 'For students and self-learners'), pro: t('Para sa seryosong nag-aaral at instructor', 'For serious learners and instructors'), prem: t('Lahat bukas at walang limit, para sa todo-review', 'Everything open and unlimited, for all-out review') };
   const tierName = x => TNAME[x] || 'Premium';
 
   // ---------- what each plan opens ----------
@@ -15873,7 +15942,7 @@ interface g0/0.10
   }
   function lockCard(kind, need) {
     need = need || 'prem';
-    const what = kind === 'refs' ? t('Kasama ito sa Essentials pataas', 'This comes with Essentials and up') : kind === 'challenge' ? t('Naka-lock ang challenge na ito', 'This challenge is locked') : kind === 'lab' ? t('Naka-lock ang lab na ito', 'This lab is locked') : kind === 'exam' ? t('Premium ang buong 120-question exam', 'The full 120-question exam is Premium') : t('Naka-lock ang lesson na ito', 'This lesson is locked');
+    const what = kind === 'refs' ? t('Kasama ito sa Essentials pataas', 'This comes with Essentials and up') : kind === 'challenge' ? t('Naka-lock ang challenge na ito', 'This challenge is locked') : kind === 'lab' ? t('Naka-lock ang lab na ito', 'This lab is locked') : kind === 'exam' ? t('Pro at Premium ang buong 120-question exam', 'The full 120-question exam comes with Pro and Premium') : t('Naka-lock ang lesson na ito', 'This lesson is locked');
     const c = cfg(), cur = tier();
     return h(`<div class="page"><div class="card stack prem-lock"><div class="prem-lock-ic">${ICON}</div><h2>${what}</h2>
       <p class="muted">${t(`Bukas ito sa <b>${tierName(need)}</b>${need === 'ess' ? ', Pro at Premium' : need !== 'prem' ? ' at Premium' : ''}. Ang plan mo ngayon: <b>${tierName(cur)}</b>.`, `It opens with <b>${tierName(need)}</b>${need === 'ess' ? ', Pro and Premium' : need !== 'prem' ? ' and Premium' : ''}. Your plan now: <b>${tierName(cur)}</b>.`)}</p>
@@ -17915,7 +17984,7 @@ interface g0/0.10
       else grid(s, [...head, ...ends], 52);
     }
     let moved = 0;
-    for (const [id, [x, y]] of Object.entries(pos)) { const d = D.devs[id], nx = Math.round(x), ny = Math.round(y); if (Math.abs(nx - d.x) > 2 || Math.abs(ny - d.y) > 2) moved++; d.x = nx; d.y = ny; }
+    for (const [id, [x, y]] of Object.entries(pos)) { if (D.devs[id] && D.devs[id].cfg && D.devs[id].cfg.lock) continue; /* v2.26: locked devices stay put */ const d = D.devs[id], nx = Math.round(x), ny = Math.round(y); if (Math.abs(nx - d.x) > 2 || Math.abs(ny - d.y) > 2) moved++; d.x = nx; d.y = ny; }
     const zones = Object.entries(slots).map(([id, r]) => ({ id, x: r.x + 6, y: r.y + 6, w: r.w - 12, h: r.h - 12, room: r.n || null }));
     const loc = [];
     if (slots.srv) { const where = slots.srv.n && DPREF.srv.test(slots.srv.n) ? slots.srv.n : 'Server room'; infra.forEach(d => loc.push([d.label, where])); }
@@ -17984,7 +18053,7 @@ interface g0/0.10
     if (box) { sx = Math.max(.6, Math.min(1, (box[2] - 110) / W)); sy = Math.max(.6, Math.min(1, (box[3] - 120) / Hh)); ox = box[0] + box[2] / 2 - W * sx / 2; oy = box[1] + 55 + Math.max(0, (box[3] - 120 - Hh * sy) / 3); }
     else { const cx0 = devs.reduce((a, d) => a + d.x, 0) / devs.length, cy0 = devs.reduce((a, d) => a + d.y, 0) / devs.length; ox = cx0 - W / 2; oy = cy0 - Hh / 2; }
     let moved = 0;
-    for (const [id, [x, y]] of Object.entries(L.pos)) { const d = D.devs[id]; let nx = Math.round(ox + (x - minX) * sx), ny = Math.round(oy + (y - minY) * sy); if (box) { nx = Math.max(box[0] + 40, Math.min(box[0] + box[2] - 40, nx)); ny = Math.max(box[1] + 40, Math.min(box[1] + box[3] - 55, ny)); } if (Math.abs(nx - d.x) > 2 || Math.abs(ny - d.y) > 2) moved++; d.x = nx; d.y = ny; }
+    for (const [id, [x, y]] of Object.entries(L.pos)) { const d = D.devs[id]; if (d && d.cfg && d.cfg.lock) continue; /* v2.26: locked devices stay put */ let nx = Math.round(ox + (x - minX) * sx), ny = Math.round(oy + (y - minY) * sy); if (box) { nx = Math.max(box[0] + 40, Math.min(box[0] + box[2] - 40, nx)); ny = Math.max(box[1] + 40, Math.min(box[1] + box[3] - 55, ny)); } if (Math.abs(nx - d.x) > 2 || Math.abs(ny - d.y) > 2) moved++; d.x = nx; d.y = ny; }
     return moved;
   }
   function autoDesign(src, opt) {
@@ -18619,7 +18688,7 @@ interface g0/0.10
     let D = S.designs[S.designCur];
     if (!D) { const first = Object.values(S.designs)[0]; if (first) D = first; else { D = sampleDesign(); S.designs[D.id] = D; } S.designCur = D.id; save(); }
     let B = build(D);
-    const actv = {}, upAt = {}; let hostSub = null, hostSubId = null, hostDiag = null, durT = null, testSrc = null, testPick = 'src';   // v2.25: device window (Activity, Duration, open part) and Test panel source
+    const actv = {}, upAt = {}; let hostSub = null, hostSubId = null, hostDiag = null, durT = null, testSrc = null, testPick = 'src', tmode = false, tSvc = 'icmp';   // v2.25: device window (Activity, Duration, open part) and Test panel source
     let undo = null, sel = null, pending = null, pendN = 0, pendLn = null, placing = null, tab = 'dev', last = null, testRes = null, anim = null, dirtyT = null, matrix = null;
     let sideOpen = false, panMenu = false, ctxm = null, wire = null, lastTap = null, lp = null;
     const terms = {};
@@ -18649,6 +18718,7 @@ interface g0/0.10
       <div class="dz-foot"><div class="dz-hint tiny"></div><p class="tiny muted dz-legend"><span><i class="lg ok"></i>up</span><span><i class="lg warn"></i>shutdown</span><span><i class="lg bad"></i>sira / &gt;100 m</span><span><i class="lg wifi"></i>Wi-Fi</span><span>Fiber = makapal, Serial = zig-zag</span></p></div></div>`);
     main.appendChild(page);
     const $ = s => page.querySelector(s);
+    $('.dz-legend').insertAdjacentHTML('beforeend', `<span><i class="lg lock"></i>${TT('abo = naka-lock', 'gray = locked')}</span>`);   // v2.26
     const svg = $('.dz-svg'), canvas = $('.dz-canvas'), panel = $('.dz-panel'), drop = $('.dz-drop'), dropB = $('.dz-drop-b'), pal = $('.dz-pal'), cats = $('.dz-cats'), tools = $('.dz-tools'), hint = $('.dz-hint'), cabbar = $('.dz-cabbar'), pmEl = $('.dz-pm'), side = $('.dz-side'), cm = $('.dz-ctx'), wrap = $('.dz-wrap');
     let openCat = null, full = false, palBrand = '';
     const GIC = { end: 'pc', sw: 'switch', rt: 'router', wl: 'ap', ot: 'note' };
@@ -18800,20 +18870,28 @@ interface g0/0.10
       const z = Math.round(curZoom() * 100);
       const mDone = MISSIONS.filter(x => S.missions[x.id]).length;
       // Health, Missions, Auto-design and Designs: tabs in the same row as the device groups; each one drops down under the toolbar
-      pmEl.innerHTML = `<div class="dz-ptabs" role="group" data-l="${TT('Mga panel', 'Panels')}" aria-label="${TT('Mga panel', 'Panels')}">${DROP.map(t => { const T_ = TABS.find(x => x[0] === t), on = sideOpen && tab === t; return `<button type="button" class="dz-cat dz-ptab ${on ? 'on' : ''}" data-ptab="${t}" aria-expanded="${on}" aria-controls="dz-drop" title="${esc(T_[3])}"><i class="dz-pti" aria-hidden="true">${T_[1]}</i><span>${T_[2]}</span>${t === 'health' ? healthBadge() : t === 'mission' ? `<small class="dz-ptn">${mDone}/${MISSIONS.length}</small>` : ''}<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>`; }).join('')}</div>`;
+      pmEl.innerHTML = `<div class="dz-ptabs" role="group" data-l="${TT('Mga panel', 'Panels')}" aria-label="${TT('Mga panel', 'Panels')}">${DROP.map(t => { const T_ = TABS.find(x => x[0] === t), on = t === 'test' ? tOn() : sideOpen && tab === t; return `<button type="button" class="dz-cat dz-ptab ${on ? 'on' : ''}" data-ptab="${t}" aria-expanded="${on}" aria-controls="dz-drop" title="${esc(T_[3])}"><i class="dz-pti" aria-hidden="true">${T_[1]}</i><span>${T_[2]}</span>${t === 'health' ? healthBadge() : t === 'mission' ? `<small class="dz-ptn">${mDone}/${MISSIONS.length}</small>` : ''}<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>`; }).join('')}</div>`;
       // v2.22: the toolbar keeps undo / redo only (screenshot, plan menu, find and help are gone; saving and opening live in the File tab)
       tools.innerHTML = `<div class="seg dz-ur"><button data-u="undo" aria-label="Undo" title="Undo (Ctrl+Z)" ${hist.length ? '' : 'disabled'}>↶</button><button data-u="redo" aria-label="Redo" title="Redo (Ctrl+Y)" ${fwd.length ? '' : 'disabled'}>↷</button></div>`;
       { const zp = page.querySelector('.dz-zpct'); if (zp) { zp.textContent = z + '%'; zp.title = TT(`Zoom: ${z}% · i-click para 100%`, `Zoom: ${z}% · click for 100%`); } }
       const touch = matchMedia('(hover: none)').matches;
       hint.textContent = placing ? TT(`${touch ? (__EN?"Tap":'I-tap') : (__EN?"Click":'I-click')} ang floor plan: ${K[placing].n} ang ilalagay sa bawat ${touch ? 'tap' : 'click'}. ${touch ? 'Buksan ulit ang listahan at pindutin ang device' : 'Esc o right-click'} para tumigil.`, `${touch ? 'Tap' : 'Click'} the floor plan: every ${touch ? 'tap' : 'click'} adds a ${K[placing].n}. ${touch ? 'Open the list again and tap the device' : 'Esc or right-click'} to stop.`)
         : pending ? TT(`${L(pending)}: ${touch ? (__EN?"tap":'i-tap') : (__EN?"click":'i-click')} isa-isa ang mga device na kakabitan ng cable. Hindi na kailangang piliin ulit ang ${L(pending)}. ${touch ? 'Tapos' : 'Esc, Tapos o right-click'} para tumigil.`, `${L(pending)}: ${touch ? 'tap' : 'click'} the devices to cable, one after another. No need to pick ${L(pending)} again. ${touch ? 'Done' : 'Esc, Done or right-click'} to stop.`)
-          : touch ? (__EN?"Tap: select · Double-tap: config · Long-press: options · Drag ⊕ to another device: cable":'Tap: piliin · Double-tap: config · Pindutin nang matagal: options · I-drag ang ⊕ sa ibang device: cable')
-            : TT('Click: piliin · I-drag sa bakante: piliin ang marami · Right-drag: igalaw ang view · Wheel: zoom · Double-click: config · Right-click: options · ⊕: cable · Ctrl+C / Ctrl+V: kopya / paste · Delete: burahin', 'Click: select · Drag on empty space: select many · Right-drag: move the view · Wheel: zoom · Double-click: config · Right-click: options · ⊕: cable · Ctrl+C / Ctrl+V: copy / paste · Delete: delete');
+          : touch ? TT('Tap: piliin · Double-tap: config · Pindutin nang matagal: options · I-drag ang ⊕ sa ibang device: cable · 🔒: lock', 'Tap: select · Double-tap: config · Long-press: options · Drag the ⊕ to another device: cable · 🔒: lock')
+            : TT('Click: piliin · I-drag sa bakante: piliin ang marami · Right-drag: igalaw ang view · Wheel: zoom · Double-click: config · Right-click: options · ⊕: cable · Ctrl+C / Ctrl+V: kopya / paste · Delete: burahin · 🔒 o L: lock', 'Click: select · Drag on empty space: select many · Right-drag: move the view · Wheel: zoom · Double-click: config · Right-click: options · ⊕: cable · Ctrl+C / Ctrl+V: copy / paste · Delete: delete · 🔒 or L: lock');
       if (pending && D.devs[pending]) {
         const f = freeN(pending);
         cabbar.innerHTML = `<span class="dz-cbi" aria-hidden="true"><svg viewBox="-12 -12 24 24"><circle r="8.5"/><path d="M-4 0h8M0 -4v8"/></svg></span><span class="dz-cbt"><b>${TT('Cable mula sa', 'Cabling from')} ${esc(L(pending))}</b><small>${pendN ? TT(`${pendN} naikabit`, `${pendN} connected`) + ' · ' : ''}${TT(`${f} port na bakante`, `${f} free port${f === 1 ? '' : 's'}`)}<span class="dz-cbh"> · ${touch ? TT('i-tap ang susunod na device', 'tap the next device') : TT('i-click ang susunod na device', 'click the next device')}</span></small></span><button type="button" class="btn sm primary" data-act="cabdone">${TT('Tapos', 'Done')}</button>`;
         cabbar.hidden = false;
-      } else if (!cabbar.hidden) { cabbar.hidden = true; cabbar.innerHTML = ''; }
+        cabbar.classList.remove('dz-tbar');
+      } else if (tmode && !(sideOpen && tab === 'test')) {
+        // v2.26: test mode: click the source, then the destination, and the test runs right away
+        const r = testRes, sN = testSrc && D.devs[testSrc] ? L(testSrc) : '', dN = r && r.dstId && D.devs[r.dstId] ? L(r.dstId) : r ? r.dst : '';
+        const tl = sN ? `${esc(sN)} → ${dN && testPick === 'src' ? esc(dN) : `<i class="dz-tq">${touch ? TT('i-tap ang destination', 'tap the destination') : TT('i-click ang destination', 'click the destination')}</i>`}` : (touch ? TT('I-tap ang source (PC, laptop o server)', 'Tap the source (PC, laptop or server)') : TT('I-click ang source (PC, laptop o server)', 'Click the source (PC, laptop or server)'));
+        const rs = r && testPick === 'src' ? `<span class="dz-tr ${r.ok ? 'ok' : 'bad'}">${r.ok ? TT((__EN?"✓ Works":'✓ Gumagana'), '✓ It works') : TT((__EN?"✕ Didn't reach":'✕ Hindi umabot'), "✕ It didn't get through")}</span> ${esc((r.chain || []).filter(x => D.devs[x]).map(L).join(' → ') || r.msg)}` : sN ? (touch ? TT('Tatakbo agad ang test pagka-tap mo', 'The test runs as soon as you tap') : TT('Tatakbo agad ang test pagka-click mo', 'The test runs as soon as you click')) : TT('Tapos ang destination; tatakbo agad ang test', 'then the destination; the test runs right away');
+        cabbar.innerHTML = `<span class="dz-cbi dz-tbi" aria-hidden="true">▶</span><span class="dz-cbt"><b>${tl}</b><small>${rs}</small></span><select class="dz-tsvc" data-tsvc aria-label="${TT('Uri ng test', 'Test type')}">${Object.entries(SVCS).map(([k, v]) => `<option value="${k}" ${k === tSvc ? 'selected' : ''}>${v[0]}</option>`).join('')}</select>${r && testPick === 'src' ? `<button type="button" class="btn sm ghost" data-act="trerun" title="${TT('Ulitin ang test', 'Run again')}" aria-label="${TT('Ulitin ang test', 'Run again')}">↻</button>` : ''}<button type="button" class="btn sm ghost" data-act="tmore" title="${TT('Buksan ang Test panel (Ibang IP, Subukan lahat)', 'Open the Test panel (Other IP, Test everything)')}">${TT('Detalye', 'Details')}</button><button type="button" class="btn sm primary" data-act="tdone">${TT('Tapos', 'Done')}</button>`;
+        cabbar.hidden = false; cabbar.classList.add('dz-tbar');
+      } else if (!cabbar.hidden) { cabbar.hidden = true; cabbar.innerHTML = ''; cabbar.classList.remove('dz-tbar'); }
       const fsb = page.querySelector('[data-act=fs]'); fsb.innerHTML = full ? '<svg class="fsi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>' : '<svg class="fsi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'; fsb.setAttribute('aria-label', full ? (__EN ? 'Exit full screen' : 'Lumabas sa full screen') : 'Full screen'); fsb.title = full ? (__EN ? 'Exit full screen (Esc)' : (__EN?"Exit full screen (Esc)":'Lumabas sa full screen (Esc)')) : (__EN ? 'Open the designer in full screen' : 'Buksan ang designer sa full screen'); fsb.setAttribute('aria-pressed', full);
     }
     const zMin = () => { const P = plan(); return P.inf ? 0.02 : P.w > 2500 || P.h > 2500 ? 0.04 : 0.25; };
@@ -18821,7 +18899,7 @@ interface g0/0.10
     const onTools = e => {
       const pm = e.target.closest('[data-pm]'), tb = e.target.closest('[data-tab]'), z = e.target.closest('[data-z]'), u = e.target.closest('[data-u]');
       const pt = e.target.closest('[data-ptab]');
-      if (pt) { if (sideOpen && tab === pt.dataset.ptab) closeSide(); else openSide(pt.dataset.ptab); return; }
+      if (pt) { if (pt.dataset.ptab === 'test') { tOn() ? endTest() : startTest(); return; } if (sideOpen && tab === pt.dataset.ptab) closeSide(); else openSide(pt.dataset.ptab); return; }
       if (pm) { panMenu = !panMenu; drawTools(); return; }
       if (tb) { panMenu = false; openSide(tb.dataset.tab); return; }
       if (u) { u.dataset.u === 'undo' ? doUndo() : doRedo(); return; }
@@ -18862,9 +18940,10 @@ interface g0/0.10
       }, { passive: false });
       canvas.addEventListener('touchend', e => { if (e.touches.length < 2) tp = null; if (!e.touches.length) t0 = null; }, { passive: true });
     }
-    const zfab = h(`<div class="dz-zfab" role="group" aria-label="Zoom"><button type="button" data-zf="fit" aria-label="${TT('Ipakita lahat', 'Fit to screen')}" title="${TT('Ipakita lahat', 'Fit to screen')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>`);
+    const zfab = h(`<div class="dz-zfab" role="group" aria-label="Zoom"><button type="button" data-zf="fit" aria-label="${TT('Ipakita lahat', 'Fit to screen')}" title="${TT('Ipakita lahat', 'Fit to screen')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button type="button" data-zf="wifi" class="dz-zwifi" aria-pressed="true" hidden aria-label="${TT('Wi-Fi range', 'Wi-Fi range')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.2" r="1" fill="currentColor"/><path class="sl" d="M4 4l16 16"/></svg></button><button type="button" data-zf="lockz" class="dz-zlock" aria-pressed="false" hidden aria-label="${TT('I-lock lahat ng zone at shape', 'Lock every zone and shape')}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path class="op" d="M8 11V8a4 4 0 0 1 7.6-1.7"/><path class="cl" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button></div>`);
     { const cw = document.createElement('div'); cw.className = 'dz-cwrap'; canvas.before(cw); cw.appendChild(canvas); cw.appendChild(zfab); } // the zoom buttons sit on the canvas itself
-    zfab.onclick = e => { const b = e.target.closest('[data-zf]'); if (!b) return; const z = b.dataset.zf; if (z === 'fit') setZoom(null); else if (z === '100') zoomAt(1); else zoomAt(curZoom() * (z === '+' ? 1.25 : 0.8)); };
+    zfab.onclick = e => { const b = e.target.closest('[data-zf]'); if (!b) return; const z = b.dataset.zf; if (z === 'lockz') { const ss = Object.values(D.devs).filter(d => K[d.k].shape); if (!ss.length) return; const on = !ss.every(d => isLocked(d.id)); ss.forEach(d => setLock(d.id, on, true)); persist(); drawAll(); SND('tap'); toast(on ? TT(`Naka-lock ang ${ss.length} zone at shape (abo). I-click ulit para i-unlock lahat.`, `Locked ${ss.length} zones and shapes (gray). Click again to unlock them all.`) : TT(`Na-unlock ang ${ss.length} zone at shape.`, `Unlocked ${ss.length} zones and shapes.`)); return; }
+      if (z === 'wifi') { D.wifiHide = !D.wifiHide; persist(); drawCanvas(); toast(D.wifiHide ? TT('Nakatago ang Wi-Fi range. Lalabas lang ito sa AP na napili mo.', 'Wi-Fi range hidden. It shows only on the AP you select.') : TT('Ipinapakita ulit ang Wi-Fi range.', 'Wi-Fi range shown again.')); return; } if (z === 'fit') setZoom(null); else if (z === '100') zoomAt(1); else zoomAt(curZoom() * (z === '+' ? 1.25 : 0.8)); };
 
     // ---------- fit to screen ----------
     function fitHeight() {
@@ -19041,8 +19120,14 @@ interface g0/0.10
       { const bu = P.geo ? 1000 : P.w > 2000 ? 500 : 100, lb = P.geo ? Math.round(bu * P.geo) + ' km' : bu / U + ' m', sc = P.geo ? 8 : P.w > 2000 ? 3 : 1;
         s += `<g class="dz-scale" transform="translate(${P.w - bu - 30 * sc} ${P.h - 18 * sc}) scale(${sc})"><line x1="0" y1="0" x2="${bu / sc}" y2="0"/><line x1="0" y1="-5" x2="0" y2="5"/><line x1="${bu / sc}" y1="-5" x2="${bu / sc}" y2="5"/><text x="${bu / sc / 2}" y="-7" text-anchor="middle">${lb}</text></g>`; }
       for (const d of Object.values(D.devs)) if (K[d.k].shape) s += shapeSvg(d, (sel && sel.t === 'dev' && sel.id === d.id) || msel.has(d.id));
-      for (const a of Object.values(D.devs).filter(isAp)) s += `<circle cx="${a.x}" cy="${a.y}" r="${apRange(a)}" class="dz-wifi ${sel && sel.id === a.id ? 'on' : ''}"/>`;
+      for (const a of Object.values(D.devs).filter(isAp)) if (!D.wifiHide || (sel && sel.id === a.id)) s += `<circle cx="${a.x}" cy="${a.y}" r="${apRange(a)}" class="dz-wifi ${sel && sel.id === a.id ? 'on' : ''}"/>`;   // v2.26: Wi-Fi range can be hidden (the selected AP still shows it)
+      { const zb = page.querySelector('[data-zf=lockz]'); if (zb) { const ss = Object.values(D.devs).filter(d => K[d.k].shape), all = ss.length > 0 && ss.every(d => d.cfg && d.cfg.lock); zb.hidden = !ss.length; zb.classList.toggle('on', all); zb.setAttribute('aria-pressed', String(all)); zb.title = all ? TT('Naka-lock lahat ng zone at shape: i-click para i-unlock lahat', 'All zones and shapes locked: click to unlock them all') : TT('I-lock lahat ng zone at shape (hindi na magagalaw)', 'Lock every zone and shape in place'); } }
+      { const wb = page.querySelector('[data-zf=wifi]'); if (wb) { const any = Object.values(D.devs).some(isAp); wb.hidden = !any; wb.setAttribute('aria-pressed', String(!D.wifiHide)); wb.classList.toggle('off', !!D.wifiHide); wb.title = D.wifiHide ? TT('Ipakita ang Wi-Fi range', 'Show the Wi-Fi range') : TT('Itago ang Wi-Fi range (para malinis ang design)', 'Hide the Wi-Fi range (for a clean design)'); } }
       let top = '';
+      // v2.26: the selected device's far ends (cable or Wi-Fi) get a ring and the port name at each end of the cable
+      const selD = sel && sel.t === 'dev' && D.devs[sel.id] && !K[D.devs[sel.id].k].shape && !K[D.devs[sel.id].k].note ? sel.id : null, peers = new Set();
+      const selN = selD ? D.links.filter(l => l.a === selD || l.b === selD).length : 0;
+      if (selD) { D.links.forEach(l => { if (l.a === selD) peers.add(l.b); else if (l.b === selD) peers.add(l.a); }); Object.entries(B.assoc).forEach(([c, a]) => { if (!a.ap) return; if (c === selD) peers.add(a.ap); else if (a.ap === selD) peers.add(c); }); }
       for (const l of D.links) {
         const A = D.devs[l.a], Bd = D.devs[l.b]; if (!A || !Bd) continue;
         const stt = linkStatus(l), i = linkInfo(D, l), on = sel && sel.t === 'link' && sel.id === l.id;
@@ -19053,6 +19138,7 @@ interface g0/0.10
         else path = `M${A.x} ${A.y}L${Bd.x} ${Bd.y}`;
         s += `<g data-link="${l.id}" class="dz-link ${stt} ${l.t} ${on ? 'on' : ''}"><path d="${path}" class="hit"/><path d="${path}" class="ln"/>`;
         if (showDots) [[A, Bd], [Bd, A]].forEach(([p, q], k) => { const dx = q.x - p.x, dy = q.y - p.y, n = Math.hypot(dx, dy) || 1; const up = k === 0 ? endUp(l.a, l.ai) : endUp(l.b, l.bi); s += `<circle cx="${p.x + dx / n * 30}" cy="${p.y + dy / n * 30}" r="4.5" class="pdot ${i.ok && up ? 'ok' : i.ok ? 'warn' : 'bad'}"/>`; });
+        if (selD && (l.a === selD || l.b === selD)) [[A, Bd, l.ai, l.a], [Bd, A, l.bi, l.b]].forEach(([p, q, pi, pid]) => { const dx = q.x - p.x, dy = q.y - p.y, n = Math.hypot(dx, dy) || 1; if (n < 110) return; const far = pid !== selD; if (!far && selN > 3) return; /* many cables: only the far ends, so the labels do not pile up */ top += `<text x="${p.x + dx / n * 52}" y="${p.y + dy / n * 52 + 4}" text-anchor="middle" class="dz-pl ${far ? 'far' : ''}">${esc(D.devs[pid] ? portLabel(D.devs[pid], pi) : sh(pi))}</text>`; });
         if (on || i.why || i.km != null) s += `<text x="${mx}" y="${my - (on ? 18 : 8)}" text-anchor="middle" class="dz-ll">${on ? `${esc(sh(l.ai))} ↔ ${esc(sh(l.bi))} · ` : ''}${fmtLen(i)}${i.why === 'long' ? ' ✕' : ''}</text>`;
         s += `</g>`;
         if (on) top += (__EN?`<g class="dz-ldel" data-ldel="${l.id}" transform="translate(${mx} ${my})" role="button" aria-label="Remove cable"><title>Remove cable (Delete)</title><circle r="11"/><path d="M-4 -4L4 4M4 -4L-4 4"/></g>`:`<g class="dz-ldel" data-ldel="${l.id}" transform="translate(${mx} ${my})" role="button" aria-label="Tanggalin ang cable"><title>Tanggalin ang cable (Delete)</title><circle r="11"/><path d="M-4 -4L4 4M4 -4L-4 4"/></g>`);
@@ -19067,12 +19153,16 @@ interface g0/0.10
         if (k.note) { s += `<g data-dev="${d.id}" class="dz-dev dz-note ${on ? 'on' : ''}" transform="translate(${d.x} ${d.y})">${noteBox(d)}</g>`; continue; }
         const st = devStatus(d);
         const sub = k.host ? ((B.net.hosts[d.id] || {}).ip || (d.cfg.dhcp ? 'DHCP…' : (__EN?"no IP":'walang IP'))) : '';
-        s += (__EN?`<g data-dev="${d.id}" class="dz-dev ${on ? 'on' : ''} ${pend ? 'pend' : ''}" transform="translate(${d.x} ${d.y})"><circle r="30" class="hit"/>${iconSvg(d.k)}<text y="36" text-anchor="middle" class="dz-dl">${esc(d.label)}</text>${sub ? `<text y="49" text-anchor="middle" class="dz-ds">${esc(sub)}</text>` : ''}<g class="dz-ph" data-ph="${d.id}" transform="translate(33 4)"><title>Drag onto another device to add a cable</title><circle r="12" class="phh"/><circle r="8.5"/><path d="M-4 0h8M0 -4v8"/></g></g>`:`<g data-dev="${d.id}" class="dz-dev ${on ? 'on' : ''} ${pend ? 'pend' : ''}" transform="translate(${d.x} ${d.y})"><circle r="30" class="hit"/>${iconSvg(d.k)}<text y="36" text-anchor="middle" class="dz-dl">${esc(d.label)}</text>${sub ? `<text y="49" text-anchor="middle" class="dz-ds">${esc(sub)}</text>` : ''}<g class="dz-ph" data-ph="${d.id}" transform="translate(33 4)"><title>I-drag papunta sa ibang device para mag-cable</title><circle r="12" class="phh"/><circle r="8.5"/><path d="M-4 0h8M0 -4v8"/></g></g>`);
+        const lkd = !!d.cfg.lock, pr = peers.has(d.id), tR = tOn() && testSrc === d.id ? 'src' : tOn() && testRes && testPick === 'src' && testRes.dstId === d.id ? 'dst' : '';
+        if (tR) top += `<g class="dz-tbadge ${tR} ${tR === 'dst' && testRes ? (testRes.ok ? 'ok' : 'bad') : ''}" transform="translate(${d.x} ${d.y - 46})"><rect x="-38" y="-10" width="76" height="20" rx="10"/><text y="4.5" text-anchor="middle">${tR === 'src' ? TT('1 · Source', '1 · Source') : TT('2 · Destination', '2 · Destination').replace('Destination', 'Dest.')}</text></g>`;
+        s += `<g data-dev="${d.id}" class="dz-dev ${on ? 'on' : ''} ${pend ? 'pend' : ''} ${lkd ? 'locked' : ''} ${pr ? 'peer' : ''} ${tR ? 'tsel ' + tR : ''}" transform="translate(${d.x} ${d.y})"><circle r="30" class="hit"/>${lkd ? '<circle r="29" class="dz-lkring"/>' : ''}${pr ? '<circle r="31" class="dz-peer"/>' : ''}${iconSvg(d.k)}<text y="36" text-anchor="middle" class="dz-dl">${esc(d.label)}</text>${sub ? `<text y="49" text-anchor="middle" class="dz-ds">${esc(sub)}</text>` : ''}<g class="dz-ph" data-ph="${d.id}" transform="translate(33 4)"><title>I-drag papunta sa ibang device para mag-cable</title><circle r="12" class="phh"/><circle r="8.5"/><path d="M-4 0h8M0 -4v8"/></g>${lockBtn(d.id, lkd, -33, 4)}</g>`;
       }
       s += hTop + top + `<g class="dz-anim"></g><g class="dz-over">${overSvg()}</g>`;
       svg.innerHTML = s;
       sizeBadge(P);
     }
+    // v2.26: one click on the padlock locks or unlocks (any device or shape); locked = gray outline + closed padlock
+    function lockBtn(id, lk, x, y) { return `<g class="dz-lk ${lk ? 'on' : ''}" data-lk="${id}" transform="translate(${x} ${y})" role="button" aria-label="${lk ? TT('I-unlock', 'Unlock') : TT('I-lock', 'Lock')}"><title>${lk ? TT('Naka-lock: hindi magagalaw. I-click para i-unlock (o L).', 'Locked: it cannot be moved. Click to unlock (or L).') : TT('I-click para i-lock: hindi na magagalaw (o L).', 'Click to lock it in place (or L).')}</title><circle r="12" class="phh"/><circle r="9"/>${lk ? '<path d="M-3.5 -1v-2.5a3.5 3.5 0 0 1 7 0v2.5M-5 -1h10v6.5h-10z"/>' : '<path d="M-3.5 -1v-2.5a3.5 3.5 0 0 1 6.8 -1.2M-5 -1h10v6.5h-10z"/>'}</g>`; }
     // ---------- shapes ----------
     function shapeSvg(d, on) {
       const c = d.cfg, w = +c.w || 100, hh = +c.h || 0, sh_ = K[d.k].shape, col = SHC[c.c] || SHC.accent, sw = +c.sw || 2;
@@ -19091,7 +19181,7 @@ interface g0/0.10
       if (c.text && top_) { const [a_, ...b_] = String(c.text).slice(0, 60).split(' · '); const ty = -hh / 2 + (c.troom ? 33 : 19); txt = `<text x="${-w / 2 + 10}" y="${ty}" class="dz-zone-t" style="fill:${col}"><tspan class="n">${esc(a_)}</tspan>${b_.length ? `<tspan x="${-w / 2 + 10}" dy="13" class="s">${esc(b_.join(' · '))}</tspan>` : ''}</text>`; }
       const lk = !!c.lock;
       const selb = on ? `<rect class="dz-shp-sel" x="${-bw / 2 - 6}" y="${-bh / 2 - 6}" width="${bw + 12}" height="${bh + 12}" rx="4"/>${lk ? '' : `<g class="dz-rsz" data-rsz="${d.id}" transform="translate(${line ? w / 2 : w / 2 + 6} ${line ? 0 : hh / 2 + 6})"><title>${TT('I-drag para palakihin o paliitin', 'Drag to resize')}</title><rect x="-8" y="-8" width="16" height="16" rx="4"/></g>`}` : '';
-      const lockI = lk ? `<g class="dz-lock" transform="translate(${line ? -w / 2 : w / 2 - 16} ${line ? -16 : hh / 2 - 16})"><title>${TT('Naka-lock: hindi magagalaw o mapapalaki. Right-click → I-unlock.', 'Locked: it cannot be moved or resized. Right-click → Unlock.')}</title><rect x="-9" y="-9" width="18" height="18" rx="5"/><path d="M-4 -1v-3a4 4 0 0 1 8 0v3M-5.5 -1h11v7h-11z"/></g>` : '';
+      const lockI = lockBtn(d.id, lk, line ? -w / 2 : w / 2 - 16, line ? -16 : hh / 2 - 16);
       // size in metres: always on the selected shape, and on any shape that has "Show size" ticked
       const dimL = line ? `${(w / U).toFixed(1)} m` : `${(w / U).toFixed(1)} × ${(hh / U).toFixed(1)} m`;
       const dim = on || c.dim ? `<text class="dz-dim" y="${line ? 22 : hh / 2 + (on ? 26 : 16)}" text-anchor="middle" transform="rotate(${-(+c.rot || 0)} 0 ${line ? 22 : hh / 2 + (on ? 26 : 16)})">${dimL}</text>` : '';
@@ -19165,7 +19255,32 @@ interface g0/0.10
       ghostP = { k: placing, x: sn.x, y: sn.y }; guides = sn.gx != null || sn.gy != null ? { gx: sn.gx, gy: sn.gy, pt: { x: sn.x, y: sn.y }, skip: [] } : null;
       if (!hoverRaf) hoverRaf = requestAnimationFrame(() => { hoverRaf = null; drawOver(); });
     }
-    cabbar.addEventListener('click', e => { if (e.target.closest('[data-act=cabdone]')) endCable(); });
+    cabbar.addEventListener('click', e => { if (e.target.closest('[data-act=cabdone]')) endCable(); else if (e.target.closest('[data-act=tdone]')) endTest(); else if (e.target.closest('[data-act=tmore]')) openSide('test'); else if (e.target.closest('[data-act=trerun]') && testRes && testRes.dstId) testTap(testRes.dstId, true); });
+    cabbar.addEventListener('change', e => { if (!e.target.matches('[data-tsvc]')) return; tSvc = e.target.value; if (testRes && testRes.dstId && testPick === 'src') testTap(testRes.dstId, true); });
+    // ---------- v2.26: test mode (click the source, then the destination; it runs right away) ----------
+    function tOn() { return tmode || (sideOpen && tab === 'test'); }
+    function startTest(src) {
+      if (pending) endCable(true); placing = null; msel.clear(); tmode = true; testRes = null;
+      testSrc = src && D.devs[src] ? src : null; testPick = testSrc ? 'dst' : 'src';
+      if (sideOpen) closeSide(); sel = null;
+      drawPal(); drawTools(); drawCanvas();
+    }
+    function endTest() { tmode = false; testPick = 'src'; if (sideOpen && tab === 'test') closeSide(); drawTools(); drawCanvas(); }
+    function testPaint() { drawTools(); drawCanvas(); if (sideOpen && tab === 'test') drawSide(); }
+    // a click on a device in test mode: the 1st click is the source, the 2nd the destination (the test runs at once)
+    function testTap(id, again) {
+      const d = D.devs[id]; if (!d) return; const k = K[d.k]; if (k.shape || k.note) return;
+      const isH = k.host && bk(d.k) !== 'lb';
+      if (!again && (testPick === 'src' || !testSrc || !D.devs[testSrc])) {
+        if (!isH) { toast(TT(`Ang source ay PC, laptop o server. Ang ${d.label} ay puwedeng destination: i-click muna ang source.`, `The source is a PC, laptop or server. ${d.label} can be the destination: click the source first.`)); SND('err'); return; }
+        testSrc = id; testRes = null; testPick = 'dst'; SND('tap'); testPaint(); return;
+      }
+      if (!again && id === testSrc) { testSrc = null; testPick = 'src'; testRes = null; testPaint(); return; }   // a 2nd click on the source lets go of it
+      const ip = devIps(B.net, id)[0];
+      if (!ip) { toast(TT(`${d.label}: walang IP, kaya hindi pwedeng destination.`, `${d.label} has no IP, so it cannot be the destination.`)); SND('err'); return; }
+      testRes = Object.assign(runTest(D, B, testSrc, ip, tSvc), { dstId: id }); actTest(testRes); testPick = 'src';
+      testPaint(); animate(testRes); SND(testRes.ok ? 'ping' : 'err');
+    }
     svg.addEventListener('pointerleave', () => { if (pendLn) clearPendLn(); if (ghostP || (guides && !drag)) { ghostP = null; if (!drag) guides = null; drawOver(); } });
     function endUp(dv, p) { const d = B.net.devs[dv]; if (!d) return true; const x = d.ifs[p]; return !!x && !x.shutdown && !x.errdis; }
     function devStatus(d) {
@@ -19196,6 +19311,8 @@ interface g0/0.10
           rsz = vx.dataset.vm ? { id: vid, vi: null, ins: i, pid: e.pointerId, moved: false } : { id: vid, vi: i, pid: e.pointerId, moved: false }; try { svg.setPointerCapture(e.pointerId); } catch (er) { } e.preventDefault(); e.stopPropagation(); return;
         }
       }
+      const lkb = e.target.closest('[data-lk]');
+      if (lkb && !placing && !pending && D.devs[lkb.dataset.lk]) { e.preventDefault(); e.stopPropagation(); suppress = performance.now() + 400; setLock(lkb.dataset.lk, !isLocked(lkb.dataset.lk)); return; }
       const rz = e.target.closest('[data-rsz]');
       if (rz && !placing && D.devs[rz.dataset.rsz]) { rsz = { id: rz.dataset.rsz, pid: e.pointerId, moved: false }; try { svg.setPointerCapture(e.pointerId); } catch (er) { } e.preventDefault(); e.stopPropagation(); return; }
       const ph = e.target.closest('[data-ph]'), dv0 = e.target.closest('[data-dev]'), lk = e.target.closest('[data-link]');
@@ -19287,7 +19404,7 @@ interface g0/0.10
         if (!b.moved) return; // a plain click: the click handler clears the selection
         suppress = performance.now() + 350;
         const x0 = Math.min(b.x0, b.x1), x1 = Math.max(b.x0, b.x1), y0 = Math.min(b.y0, b.y1), y1 = Math.max(b.y0, b.y1);
-        const hit = Object.values(D.devs).filter(d => d.x >= x0 && d.x <= x1 && d.y >= y0 && d.y <= y1 && !isLocked(d.id)).map(d => d.id);
+        const hit = Object.values(D.devs).filter(d => d.x >= x0 && d.x <= x1 && d.y >= y0 && d.y <= y1 && !(isLocked(d.id) && K[d.k].shape)).map(d => d.id);
         if (!b.add) msel = new Set(); hit.forEach(id => msel.add(id));
         if (msel.size === 1) { sel = { t: 'dev', id: [...msel][0] }; msel.clear(); } else sel = null;
         drawCanvas(); drawBar(); if (sideOpen && tab === 'dev') drawSide();
@@ -19324,11 +19441,11 @@ interface g0/0.10
         if (t.t === 'dev' && t.id !== pending && !K[D.devs[t.id].k].note) { const a = pending; if (connect(a, t.id)) cableNext(a, t.id); else { clearPendLn(); drawTools(); drawCanvas(); } return; }
         endCable(); return;
       }
+      if (tOn() && t.t === 'dev') { lastTap = null; testTap(t.id); return; }
       if (msel.size && !(drag && drag.group)) msel.clear();
       const now = performance.now(), key = t.t + ':' + t.id;
       const dbl = lastTap && lastTap.k === key && now - lastTap.t < 380;
       lastTap = dbl ? null : { k: key, t: now }; sel = t;
-      if (!dbl && sideOpen && tab === 'test' && t.t === 'dev' && testPickDev(t.id)) { lastTap = null; drawCanvas(); return; }
       if (dbl) { if (ptrType !== 'mouse') sideGuard = { t: performance.now() + 600, x: ptrXY[0], y: ptrXY[1] }; openSide('dev'); } else { drawCanvas(); if (sideOpen && tab === 'test') return; if (sideOpen && tab === 'dev') drawSide(); }
     }
     svg.addEventListener('contextmenu', e => {
@@ -19357,7 +19474,7 @@ interface g0/0.10
         if (!k.note) items.push(['cab', '⊕', (__EN?"Connect a cable…":'Ikabit ang cable…'), '']);
         if (k.cli || k.host) items.push(['cli', '>_', k.host ? TT('Buksan ang CMD', 'Open CMD') : TT('Buksan ang CLI', 'Open the CLI'), '']);
         if (k.host && bk(d.k) !== 'lb') items.push(['test', '▶', (__EN?"Test (ping) from here":'Subukan (ping) mula dito'), '']);
-        if (k.shape) items.push(['lock', d.cfg.lock ? '🔓' : '🔒', d.cfg.lock ? TT('I-unlock', 'Unlock') : TT('I-lock (hindi magagalaw)', 'Lock (cannot be moved)'), '']);
+        items.push(['lock', d.cfg.lock ? '🔓' : '🔒', d.cfg.lock ? TT('I-unlock', 'Unlock') : TT('I-lock (hindi magagalaw)', 'Lock (cannot be moved)'), 'L']);
         items.push(['copy', '⎘', TT('Kopyahin', 'Copy'), 'Ctrl+C'], ['cut', '✂', TT('I-cut', 'Cut'), 'Ctrl+X']);
         if (getClip()) items.push(['paste', '📋', TT('I-paste', 'Paste'), 'Ctrl+V']);
         items.push(['dup', '⧉', 'Duplicate', 'Ctrl+D']);
@@ -19389,7 +19506,7 @@ interface g0/0.10
       else if (a === 'cli') { sel = t; openSide('dev', 'cli'); }
       else if (a === 'cab') { msel.clear(); startCable(t.id); }
       else if (a === 'cabsel') bulkCable(t.id);
-      else if (a === 'test') { sel = t; testRes = null; testSrc = t.id; openSide('test'); }
+      else if (a === 'test') startTest(t.id);
       else if (a === 'dup') dupDev(t.id);
       else if (a === 'copy' || a === 'cut') { if (!msel.has(t.id)) { msel.clear(); sel = t; } copySel(a === 'cut'); }
       else if (a === 'paste') pasteClip(t.t === 'paste' ? t.at : null);
@@ -19403,11 +19520,11 @@ interface g0/0.10
     });
 
     // ---------- edit operations ----------
-    function isLocked(id) { const d = D.devs[id]; return !!(d && K[d.k].shape && d.cfg && d.cfg.lock); }
-    function setLock(id, on) { const d = D.devs[id]; if (!d) return; d.cfg.lock = !!on; persist(); drawAll(); SND('tap'); toast(on ? TT('Naka-lock ang shape: hindi na ito magagalaw, mapapalaki o mabubura nang hindi sinasadya.', 'Shape locked: it can no longer be moved, resized or deleted by accident.') : TT('Na-unlock ang shape.', 'Shape unlocked.')); }
+    function isLocked(id) { const d = D.devs[id]; return !!(d && d.cfg && d.cfg.lock); }
+    function setLock(id, on, quiet) { const d = D.devs[id]; if (!d) return; d.cfg = d.cfg || {}; if (on) d.cfg.lock = true; else delete d.cfg.lock; if (quiet) return; persist(); drawAll(); SND('tap'); const nm = K[d.k].shape ? TT('ang shape', 'the shape') : d.label; toast(on ? TT(`Naka-lock ${nm} (abo): hindi na magagalaw. I-click ulit ang 🔒 para i-unlock.`, `Locked ${nm} (gray): it cannot be moved. Click the 🔒 again to unlock.`) : TT(`Na-unlock ${nm}.`, `Unlocked ${nm}.`)); }
     function delDev(id) {
       const d = D.devs[id]; if (!d) return;
-      if (isLocked(id)) { toast(TT('Naka-lock ang shape na ito. I-unlock muna (right-click → I-unlock).', 'This shape is locked. Unlock it first (right-click → Unlock).')); SND('err'); return; }
+      if (isLocked(id)) { toast(TT(`Naka-lock ang ${K[d.k].shape ? 'shape' : d.label}. I-click muna ang 🔒 para i-unlock.`, `${K[d.k].shape ? 'This shape' : d.label} is locked. Click its 🔒 to unlock it first.`)); SND('err'); return; }
       delete D.devs[id]; D.links = D.links.filter(l => l.a !== id && l.b !== id); D.log = D.log.filter(x => x.d !== id);
       Object.values(D.devs).forEach(x => { if (x.cfg && x.cfg.backends) x.cfg.backends = x.cfg.backends.filter(b => b !== id); });
       delete terms[id]; if (sel && sel.id === id) sel = null; if (pending === id) pending = null;
@@ -19698,6 +19815,18 @@ interface g0/0.10
       panel.appendChild(head);
       { const nm = head.querySelector('.dz-name'); let nt = null; const upd = () => { const v = nm.value.trim().slice(0, 20); if (v && v !== d.label) { d.label = v; drawCanvas(); $('.dz-st').textContent = v; clearTimeout(nt); nt = setTimeout(() => { persist(); drawBar(); winSaved(); }, 500); } }; nm.addEventListener('input', upd); nm.onchange = () => { upd(); if (!nm.value.trim()) nm.value = d.label; }; }
       if (dtab === 'cli' && (k.cli || k.host)) { head.remove(); return termSection(d, !!k.host); }
+      // v2.26: lock button in the window, and what is at the other end of each cable / Wi-Fi (click to go there)
+      { const lb = h(`<button type="button" class="dz-wlk ${isLocked(d.id) ? 'on' : ''}" aria-pressed="${isLocked(d.id)}" title="${isLocked(d.id) ? TT('Naka-lock: i-click para i-unlock', 'Locked: click to unlock') : TT('I-lock: hindi na magagalaw sa floor plan', 'Lock it in place on the floor plan')}">${isLocked(d.id) ? '🔒 ' + TT('Naka-lock', 'Locked') : '🔓 ' + TT('I-lock', 'Lock')}</button>`); lb.onclick = () => setLock(d.id, !isLocked(d.id)); head.appendChild(lb); }
+      if (!k.shape && !k.note) {
+        const ends = [];
+        D.links.forEach(l => { if (l.a !== d.id && l.b !== d.id) return; const me = l.a === d.id, pid = me ? l.b : l.a, pd = D.devs[pid]; if (!pd) return; ends.push({ id: pid, my: portLabel(d, me ? l.ai : l.bi), far: portLabel(pd, me ? l.bi : l.ai), st: linkStatus(l), t: l.t }); });
+        Object.entries(B.assoc).forEach(([c, a]) => { if (!a.ap) return; if (c === d.id && D.devs[a.ap]) ends.push({ id: a.ap, my: 'Wi-Fi', far: 'Wi-Fi', st: 'ok', t: 'wifi', m: a.d }); else if (a.ap === d.id && D.devs[c]) ends.push({ id: c, my: 'Wi-Fi', far: 'Wi-Fi', st: 'ok', t: 'wifi', m: a.d }); });
+        const fe = h(`<div class="dz-fe"><span class="dz-fe-h">${TT('Nasa kabilang dulo', 'At the other end')} <small class="muted">(${ends.length})</small></span>${ends.length ? `<div class="dz-fe-l">${ends.slice(0, 24).map(x => `<button type="button" class="dz-fe-i ${x.st}" data-fe="${x.id}" title="${TT('I-click para buksan', 'Click to open')} ${esc(L(x.id))}"><svg viewBox="-26 -22 52 44" aria-hidden="true">${iconSvg(D.devs[x.id].k)}</svg><span><b>${esc(L(x.id))}</b><small class="mono">${esc(x.my)} ↔ ${esc(x.far)}${x.m != null ? ' · ' + x.m + ' m' : ''}</small></span></button>`).join('')}${ends.length > 24 ? `<span class="tiny muted">+${ends.length - 24}</span>` : ''}</div>` : `<span class="tiny muted">${TT('Wala pang nakakabit. I-drag ang ⊕ papunta sa ibang device.', 'Nothing plugged in yet. Drag the ⊕ to another device.')}</span>`}</div>`);
+        fe.addEventListener('click', e => { const b = e.target.closest('[data-fe]'); if (!b || !D.devs[b.dataset.fe]) return; sel = { t: 'dev', id: b.dataset.fe }; dtab = 'cfg'; drawCanvas(); drawSide(); });
+        fe.addEventListener('pointerover', e => { const b = e.target.closest('[data-fe]'); svg.querySelectorAll('.dz-dev.fehov').forEach(x => x.classList.remove('fehov')); if (b) { const g = svg.querySelector(`[data-dev="${b.dataset.fe}"]`); if (g) g.classList.add('fehov'); } });
+        fe.addEventListener('pointerleave', () => svg.querySelectorAll('.dz-dev.fehov').forEach(x => x.classList.remove('fehov')));
+        panel.appendChild(fe);
+      }
       if (k.host) return hostPanel(d);
       if (bk(d.k) === 'isp') return ispPanel(d);
       if (bk(d.k) === 'unmanaged' || bk(d.k) === 'ips') return simplePanel(d);
@@ -20146,18 +20275,7 @@ interface g0/0.10
     }
     // v2.25: the Test panel (top bar, right end): source → destination, test type, then Run
     // v2.25: with the Test panel open, a click on the floor plan fills it: first the source (a PC, laptop or server), then the destination
-    function testPickDev(id) {
-      const f = panel.querySelector('form.dz-tst'), d = D.devs[id]; if (!f || !d) return false;
-      const isH = K[d.k].host && bk(d.k) !== 'lb', ip = devIps(B.net, id)[0];
-      const setDst = () => { if (!ip) { toast(TT(`${d.label}: walang IP, kaya hindi pwedeng destination.`, `${d.label} has no IP, so it cannot be the destination.`)); return false; } if (![...f.dst.options].some(o => o.value === ip)) f.dst.add(new Option(`${d.label} (${ip})`, ip), f.dst.options.length - 1); f.dst.value = ip; f.custom.hidden = true; testPick = 'src'; return true; };
-      let ok;
-      if (testPick === 'src' && isH) { f.src.value = id; testSrc = id; testPick = 'dst'; ok = true; }
-      else ok = setDst();
-      if (!ok) return true;
-      const el = testPick === 'dst' ? f.src : f.dst; el.closest('.fld').classList.remove('dz-flash'); void el.offsetWidth; el.closest('.fld').classList.add('dz-flash');
-      testPickHint(f); SND('tap'); return true;
-    }
-    function testPickHint(f) { const hEl = f.querySelector('.dz-tst-hint'); if (!hEl) return; f.querySelectorAll('.fld').forEach(x => x.classList.remove('dz-next')); (testPick === 'src' ? f.src : f.dst).closest('.fld').classList.add('dz-next'); hEl.innerHTML = testPick === 'src' ? TT('👆 I-click sa floor plan ang <b>source</b> (PC, laptop o server), tapos ang <b>destination</b>.', '👆 Click the <b>source</b> on the floor plan (PC, laptop or server), then the <b>destination</b>.') : TT('👆 Ngayon, i-click ang <b>destination</b> sa floor plan, o pindutin ang Patakbuhin.', '👆 Now click the <b>destination</b> on the floor plan, or press Run.'); }
+    function testPickHint(f) { const hEl = f.querySelector('.dz-tst-hint'); if (!hEl) return; f.querySelectorAll('.fld').forEach(x => x.classList.remove('dz-next')); (testPick === 'src' ? f.src : f.dst).closest('.fld').classList.add('dz-next'); hEl.innerHTML = testPick === 'src' ? TT('👆 I-click sa floor plan ang <b>source</b> (PC, laptop o server), tapos ang <b>destination</b>: tatakbo agad ang test.', '👆 Click the <b>source</b> on the floor plan (PC, laptop or server), then the <b>destination</b>: the test runs right away.') : TT('👆 Ngayon, i-click ang <b>destination</b> sa floor plan: tatakbo agad ang test.', '👆 Now click the <b>destination</b> on the floor plan: the test runs right away.'); }
     function panelTest() {
       const hostsL = Object.values(D.devs).filter(d => K[d.k].host && bk(d.k) !== 'lb');
       if (!hostsL.length) { panel.innerHTML = `<div class="dz-empty"><p class="small muted">${TT('Magdagdag muna ng PC, laptop o server para makapag-test.', 'Add a PC, laptop or server first to run a test.')}</p></div>`; return; }
@@ -20165,25 +20283,27 @@ interface g0/0.10
       const selH = sel && sel.t === 'dev' && D.devs[sel.id] && K[D.devs[sel.id].k].host && bk(D.devs[sel.id].k) !== 'lb' ? sel.id : null;
       const prevSrc = [testSrc, testRes && testRes.src, selH, hostsL[0].id].find(x => x && D.devs[x] && hostsL.includes(D.devs[x]));
       const myIp = (B.net.hosts[prevSrc] || {}).ip;
-      const prevDst = testRes && testRes.dst && tg.some(([ip]) => ip === testRes.dst) ? testRes.dst : (tg.find(([ip]) => { const o = ip !== myIp && ownerOf(B.net, ip); return o && D.devs[o] && K[D.devs[o].k].host; }) || tg.find(([ip]) => ip !== myIp) || [])[0];
+      const prevDst = testRes && testRes.dst && (tg.some(([ip]) => ip === testRes.dst) || testRes.dstId) ? testRes.dst : (tg.find(([ip]) => { const o = ip !== myIp && ownerOf(B.net, ip); return o && D.devs[o] && K[D.devs[o].k].host; }) || tg.find(([ip]) => ip !== myIp) || [])[0];
       const s = h(`<div class="stack" style="gap:12px"><form class="dz-form dz-tst">
         <div class="dz-tst-row">
           <label class="fld"><span><b class="dz-tst-n">1</b> Source <small class="muted">${TT('(mula)', '(from)')}</small></span><select name="src">${hostsL.map(d => `<option value="${d.id}" ${d.id === prevSrc ? 'selected' : ''}>${esc(d.label)}${(B.net.hosts[d.id] || {}).ip ? ' (' + B.net.hosts[d.id].ip + ')' : ''}</option>`).join('')}</select></label>
           <button type="button" class="btn ghost sm dz-swap" data-act="swap" title="${TT('Pagpalitin ang source at destination', 'Swap source and destination')}" aria-label="${TT('Pagpalitin ang source at destination', 'Swap source and destination')}">⇄</button>
-          <label class="fld"><span><b class="dz-tst-n">2</b> Destination <small class="muted">${TT('(papunta)', '(to)')}</small></span><select name="dst">${tg.map(([ip, n]) => `<option value="${ip}" ${ip === prevDst ? 'selected' : ''}>${esc(n)}</option>`).join('')}<option value="__c">${TT('Ibang IP…', 'Other IP…')}</option></select><input name="custom" placeholder="${TT('hal.', 'e.g.')} 10.1.1.1" hidden autocomplete="off" aria-label="Custom IP"></label>
-          <label class="fld"><span><b class="dz-tst-n">3</b> ${TT('Uri ng test', 'Test type')}</span><select name="svc">${Object.entries(SVCS).map(([k, v]) => `<option value="${k}" ${testRes && testRes.svc === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></label>
-          <button class="btn primary dz-tst-go" type="submit">${icon('play')}${TT('Patakbuhin', 'Run')}</button>
+          <label class="fld"><span><b class="dz-tst-n">2</b> Destination <small class="muted">${TT('(papunta)', '(to)')}</small></span><select name="dst">${tg.map(([ip, n]) => `<option value="${ip}" ${ip === prevDst ? 'selected' : ''}>${esc(n)}</option>`).join('')}${prevDst && !tg.some(([ip]) => ip === prevDst) && testRes && testRes.dstId && D.devs[testRes.dstId] ? `<option value="${prevDst}" selected>${esc(L(testRes.dstId))} (${prevDst})</option>` : ''}<option value="__c">${TT('Ibang IP…', 'Other IP…')}</option></select><input name="custom" placeholder="${TT('hal.', 'e.g.')} 10.1.1.1" hidden autocomplete="off" aria-label="Custom IP"></label>
+          <label class="fld"><span><b class="dz-tst-n">3</b> ${TT('Uri ng test', 'Test type')}</span><select name="svc">${Object.entries(SVCS).map(([k, v]) => `<option value="${k}" ${k === tSvc ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></label>
+          <button class="btn ghost sm dz-tst-go" type="submit" title="${TT('Ulitin ang test', 'Run the test again')}">↻ ${TT('Ulitin', 'Run again')}</button>
         </div><p class="tiny muted dz-tst-hint"></p></form><div class="dz-res"></div><div class="card stack dz-tst-all" style="gap:8px"><div class="row between" style="gap:10px;flex-wrap:wrap"><div><b>Operational test</b><div class="tiny muted">${TT("Pina-ping ang lahat ng host sa isa't isa, sa gateway, at sa Internet (kung may ISP).", 'Pings every host to each other, to the gateway, and to the Internet (if there is an ISP).')}</div></div><button class="btn sm" data-act="all">${TT('Subukan lahat', 'Test everything')}</button></div><div class="dz-mx"></div></div></div>`);
       panel.appendChild(s);
       const f = s.querySelector('form');
-      f.dst.onchange = () => { f.custom.hidden = f.dst.value !== '__c'; if (!f.custom.hidden) f.custom.focus(); };
-      f.src.onchange = () => { testSrc = f.src.value; }; testPickHint(f);
+      // v2.26: no Run button needed: a change of source, destination or test type runs the test again
+      const go = () => { const dst = f.dst.value === '__c' ? f.custom.value.trim() : f.dst.value; if (!dst || !f.src.value) return; testSrc = f.src.value; const o = ownerOf(B.net, dst); testRes = Object.assign(runTest(D, B, f.src.value, dst, f.svc.value), o && D.devs[o] ? { dstId: o } : {}); testPick = 'src'; actTest(testRes); showRes(); drawCanvas(); animate(testRes); SND(testRes.ok ? 'ping' : 'err'); testPickHint(f); };
+      f.dst.onchange = () => { f.custom.hidden = f.dst.value !== '__c'; if (!f.custom.hidden) f.custom.focus(); else go(); };
+      f.src.onchange = () => { testSrc = f.src.value; go(); }; f.svc.onchange = () => { tSvc = f.svc.value; go(); }; testPickHint(f);
       s.querySelector('[data-act=swap]').onclick = () => {
         // the destination becomes the source when it is a PC, laptop or server; the old source becomes the destination
         const dIp = f.dst.value === '__c' ? f.custom.value.trim() : f.dst.value, o = ownerOf(B.net, dIp), sIp = (B.net.hosts[f.src.value] || {}).ip;
         if (!o || !hostsL.some(x => x.id === o)) { toast(TT('Ang destination ay hindi PC, laptop o server, kaya hindi ito pwedeng maging source.', 'The destination is not a PC, laptop or server, so it cannot be the source.')); return; }
-        f.src.value = o; testSrc = o; if (sIp && [...f.dst.options].some(x => x.value === sIp)) { f.dst.value = sIp; f.custom.hidden = true; } };
-      f.onsubmit = e => { e.preventDefault(); const dst = f.dst.value === '__c' ? f.custom.value.trim() : f.dst.value; testSrc = f.src.value; testRes = runTest(D, B, f.src.value, dst, f.svc.value); actTest(testRes); showRes(); animate(testRes); SND(testRes.ok ? 'ping' : 'err'); };
+        f.src.value = o; testSrc = o; if (sIp && [...f.dst.options].some(x => x.value === sIp)) { f.dst.value = sIp; f.custom.hidden = true; } go(); };
+      f.onsubmit = e => { e.preventDefault(); go(); };
       const showRes = () => {
         const r = testRes; if (!r) return; const path = (r.chain || []).filter(x => D.devs[x]).map(x => esc(L(x)));
         s.querySelector('.dz-res').innerHTML = `<div class="dz-out ${r.ok ? 'ok' : 'bad'}"><div class="dz-tst-sum"><b>${r.ok ? TT((__EN?"✓ Works":'✓ Gumagana'), '✓ It works') : TT((__EN?"✕ Didn't reach":'✕ Hindi umabot'), "✕ It didn't get through")}</b><span class="tiny muted">${esc(L(r.src))} → ${esc(r.dst)} · ${esc((SVCS[r.svc] || SVCS.icmp)[0])}</span></div><p>${esc(r.msg)}</p>${path.length > 1 ? `<div class="tiny dz-tst-path">${path.join(' <span aria-hidden="true">→</span> ')}</div>` : ''}${r.hops && r.hops.length ? `<div class="tiny mono muted">Hops: ${r.hops.join(' → ')}</div>` : ''}</div>`;
@@ -20971,7 +21091,7 @@ interface g0/0.10
     const onKey = e => {
       if (!page.isConnected) return;
       if (e.key === 'Escape') {
-        if (ctxm) closeCtx(); else if (panMenu) { panMenu = false; } else if (pending) { endCable(); return; } else if (placing) { placing = null; placedN = 0; } else if (msel.size) { msel.clear(); } else if (sideOpen && !typing(e)) closeSide(); else if (full) toggleFull(false);
+        if (ctxm) closeCtx(); else if (panMenu) { panMenu = false; } else if (pending) { endCable(); return; } else if (tmode && !(sideOpen && tab === 'test')) { endTest(); return; } else if (placing) { placing = null; placedN = 0; } else if (msel.size) { msel.clear(); } else if (sideOpen && !typing(e)) closeSide(); else if (full) toggleFull(false);
         drawPal(); drawTools(); drawCanvas(); return;
       }
       if (typing(e)) return;
@@ -20979,6 +21099,7 @@ interface g0/0.10
       if (mod && !e.altKey && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); e.shiftKey ? doRedo() : doUndo(); return; }
       if (mod && (e.key === 'y' || e.key === 'Y')) { e.preventDefault(); doRedo(); return; }
       if (mod && (e.key === 'p' || e.key === 'P')) { e.preventDefault(); printPreview(); return; }
+      if (!mod && !e.altKey && (e.key === 'l' || e.key === 'L')) { const ids = msel.size ? [...msel].filter(x => D.devs[x]) : sel && sel.t === 'dev' && D.devs[sel.id] ? [sel.id] : []; if (!ids.length) return; e.preventDefault(); if (ids.length === 1) { setLock(ids[0], !isLocked(ids[0])); return; } const on = !ids.every(isLocked); ids.forEach(x => setLock(x, on, true)); persist(); drawAll(); SND('tap'); toast(on ? TT(`Naka-lock ang ${ids.length} napili.`, `Locked the ${ids.length} selected.`) : TT(`Na-unlock ang ${ids.length} napili.`, `Unlocked the ${ids.length} selected.`)); return; }
       if (mod && !e.shiftKey && (e.key === 's' || e.key === 'S')) { e.preventDefault(); ioAct('json'); return; }
       if (mod && (e.key === 'o' || e.key === 'O')) { e.preventDefault(); ioAct('open'); return; }
       if ((e.key === 'Delete' || e.key === 'Backspace') && msel.size > 1 && !mod) {
@@ -21320,7 +21441,7 @@ interface g0/0.10
     [t('Auto-design', 'Auto-design'), 'auto design cable config ip vlan dhcp nat automatic designer', () => t('Ang Auto-design (tab sa Network Designer) ang gumagawa ng cable, IP, VLAN, DHCP, NAT at Wi-Fi para sa mga device na inilagay mo. May "Gamitin lang ang meron ako" o "Puwedeng magdagdag". Kasama ito sa Essentials, Pro at Premium.', 'Auto-design (a Network Designer tab) does the cabling, IPs, VLANs, DHCP, NAT and Wi-Fi for the devices you placed, with "Use only what I have" or "May add". It comes with Essentials, Pro and Premium.'), '#designer'],
     [t('Paano gamitin ang Network Designer', 'How to use the Network Designer'), 'designer place device cable connect drag config cli ping test floor plan', () => t('Pumili ng device sa toolbar at i-click ang floor plan para ilagay. I-drag ang ⊕ papunta sa ibang device para mag-cable. I-double-click ang device para sa Config at CLI. Sa tab na Subukan, may ping at traceroute; sa Health, ang mga problema at paano ayusin. Ctrl+F para hanapin ang device, ? para sa shortcuts.', 'Pick a device in the toolbar and click the floor plan to place it. Drag ⊕ to another device to add a cable. Double-click a device for Config and the CLI. The Test tab has ping and traceroute; Health lists problems and fixes. Ctrl+F finds a device, ? shows the shortcuts.'), '#designer'],
     [t('Mga lab at challenge', 'Labs and challenges'), 'lab labs simulator challenge cli practice hands-on mission', () => t('Ang Lab Simulator ay may IOS CLI: i-type ang commands at sinusuri ng app ang bawat task. Ang Lab Challenges ay walang hint at may oras. Free: 1 lab at 1 challenge; Essentials: lahat ng Basic lab at 10 challenge; Pro: Basic at Intermediate at 70 challenge; Premium: lahat, walang limit.', 'The Lab Simulator has an IOS CLI: type the commands and the app checks every task. Lab Challenges have no hints and a timer. Free: 1 lab and 1 challenge; Essentials: all Basic labs and 10 challenges; Pro: Basic and Intermediate and 70 challenges; Premium: everything, unlimited.'), '#labs'],
-    [t('Practice exam', 'Practice exam'), 'exam practice mini 120 question score passing 825 real exam mode', () => t('May Mini exam (10 sa Free, 30 sa Essentials at Pro) at ang buong 120-question exam sa Premium. Pasado ang 825/1000. May confetti kapag pasado, at may Answer Key para sa pagrepaso.', 'There is a Mini exam (10 on Free, 30 on Essentials and Pro) and the full 120-question exam on Premium. 825/1000 passes. You get confetti when you pass, and the Answer Key helps you review.'), '#exam'],
+    [t('Practice exam', 'Practice exam'), 'exam practice mini 120 question score passing 825 real exam mode', () => t('May Mini exam (10 sa Free, 30 sa Essentials at Pro) at ang buong 120-question exam sa Pro at Premium. Pasado ang 825/1000. May confetti kapag pasado, at may Answer Key para sa pagrepaso.', 'There is a Mini exam (10 on Free, 30 on Essentials and Pro) and the full 120-question exam on Pro and Premium. 825/1000 passes. You get confetti when you pass, and the Answer Key helps you review.'), '#exam'],
     [t('Subnetting Trainer', 'Subnetting Trainer'), 'subnet subnetting trainer practice calculator', () => t('Ang Subnetting Trainer ay may practice, calculator at reference. Free: 3 tanong bawat araw; Essentials pataas: walang limit. Puwede rin akong tanungin: hal. "192.168.10.0/26".', 'The Subnetting Trainer has practice, a calculator and a reference. Free: 3 questions a day; Essentials and up: unlimited. You can ask me too, e.g. "192.168.10.0/26".'), '#subnet'],
     [t('Trainor Dashboard at progress', 'Trainor Dashboard and progress'), 'trainor trainer dashboard progress send sign-up code student trainee report', () => t('Ang trainee ay nagpapadala ng sign-up code o progress code (Aking Profile → Ipadala sa Admin o Trainor). Idinadagdag ito ng trainor sa Trainor Dashboard para makita ang lessons, quiz, labs at exam ng bawat trainee.', 'Trainees send a sign-up or progress code (My Profile → Send to your Admin or Trainor). The trainor adds it in the Trainor Dashboard to see each trainee\'s lessons, quizzes, labs and exam.'), '#trainer'],
     [t('Backup at paglipat ng device', 'Backup and moving to another device'), 'backup restore transfer move device file save data lipat', () => t('Admin → Backup at restore → I-save bilang file. Sa bagong device: Buksan ang file… → I-restore. Idinadagdag ang accounts at pinagsasama ang progress, walang nawawala.', 'Admin → Backup and restore → Save as file. On the new device: Open file… → Restore. Accounts are added and progress is merged, nothing is lost.'), ''],
@@ -21814,7 +21935,7 @@ window.startApp = () => {
   const lessonById = id => ALL.find(l => l.id === id);
   const LABS = window.LABS;
   const SND = n => { try { window.SFX && SFX.play(n); } catch (e) { } };
-  const toast = (msg) => { const t = h(`<div class="toast" role="status">${esc(msg)}</div>`); document.body.appendChild(t); setTimeout(() => t.remove(), 2200); };
+  const toast = (msg) => { document.querySelectorAll('body > .toast').forEach(x => x.remove()); /* v2.26: one toast at a time, the newest wins */ const t = h(`<div class="toast" role="status">${esc(msg)}</div>`); document.body.appendChild(t); setTimeout(() => t.remove(), 2200); };
   const pct = () => Math.round(100 * ALL.filter(l => S.done[l.id]).length / ALL.length);
 
   // ---------- Shell ----------
@@ -22966,7 +23087,7 @@ Mask ${bits(q.mask)}
     page.appendChild(opt);
     { const mb = opt.querySelector('[data-n="30"]'); if (mb && PRM) { mb.dataset.n = PRM.LIMITS.mini; mb.textContent = `Mini exam (${PRM.LIMITS.mini})`; } }
     const start = (n) => {
-      if (!n && PRM && !PRM.allowFullExam()) { main.innerHTML = ''; main.appendChild(PRM.lockCard('exam')); return; }
+      if (!n && PRM && !PRM.allowFullExam()) { main.innerHTML = ''; main.appendChild(PRM.lockCard('exam', 'pro')); return; }
       const mode = (opt.querySelector('input[name=exmode]:checked') || {}).value || 'real';
       const bk = $('#ex-bank'); if (bk && bk.checked) { EX = newSet(n || CORE, mode); saveEx(); route(); return; }
       let qs = EXAM.slice(0, CORE).map((_, i) => i); if ($('#ex-shuffle').checked) qs = shuffle(qs);
@@ -23143,7 +23264,7 @@ Mask ${bits(q.mask)}
     };
     if (PRM && !PRM.can('examKey')) {
       const e0 = T.e, c0 = T.c, q0 = T.q, full = PRM.fullKey();
-      T.e = () => body.appendChild(PRM.lockNote(TT('Premium ang sagot at paliwanag ng 120-question practice exam. Sa Free plan, makikita mo ang sagot ng Mini exam pagkatapos mong sagutin ito.', 'The answers and explanations of the 120-question practice exam are Premium. On the Free plan you see the Mini exam answers after you finish it.')));
+      T.e = () => body.appendChild(PRM.lockNote(TT('Kasama sa Pro at Premium ang sagot at paliwanag ng 120-question practice exam. Sa Free plan, makikita mo ang sagot ng Mini exam pagkatapos mong sagutin ito.', 'The answers and explanations of the 120-question practice exam come with Pro and Premium. On the Free plan you see the Mini exam answers after you finish it.')));
       if (!full) {
       T.c = () => { c0(); body.querySelectorAll('details').forEach(d => { const a = d.querySelector('a[href^="#lab-"]'); if (a && !(PRM.keyFree || PRM.labFree)(a.getAttribute('href').slice(5))) d.remove(); }); body.prepend(PRM.lockNote(TT('Sa Free plan, makikita ang solusyon ng mga libreng challenge lang.', 'On the Free plan you see the solutions of the free challenges only.'), { compact: true })); };
       T.q = () => { q0(); [...body.querySelectorAll(':scope > details')].forEach((d, i) => { if (CH[i] && !PRM.chapterFree(CH[i].id)) d.remove(); }); body.prepend(PRM.lockNote(TT('Sa Free plan, makikita ang sagot ng quiz sa Chapter 1–2 lang.', 'On the Free plan you see the quiz answers for Chapters 1–2 only.'), { compact: true })); };
